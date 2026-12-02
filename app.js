@@ -55,6 +55,54 @@
     return d.toISOString().slice(0, 10);
   }
 
+  const DEFAULT_RECIPES = {
+    'M-01': [
+      { nome: 'Pasticciotto / Cornetto artigianale', qty: 1, unita: 'pz', costoUnitario: 0.95 },
+      { nome: 'Caffetteria (caffè espresso e latte fresco)', qty: 1, unita: 'pz', costoUnitario: 0.45 },
+      { nome: 'Frutta fresca di stagione km 0', qty: 150, unita: 'g', costoUnitario: 2.80 },
+      { nome: 'Spremuta di agrumi / Succo bio', qty: 200, unita: 'ml', costoUnitario: 3.20 },
+      { nome: 'Pane, burro e confetture del territorio', qty: 1, unita: 'pz', costoUnitario: 0.65 }
+    ],
+    'M-02': [
+      { nome: 'Orecchiette fresche artigianali', qty: 120, unita: 'g', costoUnitario: 7.50 },
+      { nome: 'Cime di rapa fresche (peso lordo con scarto)', qty: 280, unita: 'g', costoUnitario: 3.80 },
+      { nome: 'Filetti di alici sott\'olio', qty: 20, unita: 'g', costoUnitario: 32.00 },
+      { nome: 'Olio EVO biologico del territorio', qty: 30, unita: 'ml', costoUnitario: 11.00 },
+      { nome: 'Pane raffermo tostato, mandorle, aglio e peperoncino', qty: 50, unita: 'g', costoUnitario: 12.00 }
+    ],
+    'M-03': [
+      { nome: 'Linguine di semola trafilate al bronzo', qty: 110, unita: 'g', costoUnitario: 3.80 },
+      { nome: 'Vongole veraci fresche', qty: 100, unita: 'g', costoUnitario: 18.00 },
+      { nome: 'Cozze locali fresche', qty: 120, unita: 'g', costoUnitario: 4.50 },
+      { nome: 'Gamberi / Scampi freschi', qty: 80, unita: 'g', costoUnitario: 24.00 },
+      { nome: 'Calamari puliti', qty: 60, unita: 'g', costoUnitario: 16.00 },
+      { nome: 'Pomodorini datterini, vino bianco e olio EVO', qty: 80, unita: 'g', costoUnitario: 5.50 }
+    ],
+    'M-04': [
+      { nome: 'Filetto di orata fresca del Mediterraneo', qty: 200, unita: 'g', costoUnitario: 22.00 },
+      { nome: 'Verdure di stagione grigliate (zucchine, melanzane, peperoni)', qty: 180, unita: 'g', costoUnitario: 3.80 },
+      { nome: 'Panure di erbe aromatiche e scorza di limone', qty: 35, unita: 'g', costoUnitario: 8.00 },
+      { nome: 'Olio EVO biologico', qty: 25, unita: 'ml', costoUnitario: 11.00 },
+      { nome: 'Patate al forno di contorno', qty: 150, unita: 'g', costoUnitario: 2.20 }
+    ],
+    'M-05': [
+      { nome: 'Bottiglia Vino DOC cantina del territorio (75 cl)', qty: 1, unita: 'pz', costoUnitario: 5.80 }
+    ],
+    'M-06': [
+      { nome: 'Spremuta fresca di arance e limoni bio', qty: 120, unita: 'ml', costoUnitario: 4.50 },
+      { nome: 'Acqua tonica / Ginger beer premium', qty: 1, unita: 'pz', costoUnitario: 0.95 },
+      { nome: 'Sciroppo artigianale, menta fresca e ghiaccio', qty: 1, unita: 'pz', costoUnitario: 0.45 }
+    ]
+  };
+
+  function getEffectiveIngredients(dish) {
+    if (Array.isArray(dish && dish.ingredienti) && dish.ingredienti.length) {
+      return dish.ingredienti.map((x) => ({ ...x }));
+    }
+    const preset = dish && dish.id ? DEFAULT_RECIPES[dish.id] : null;
+    return preset ? preset.map((x) => ({ ...x })) : [];
+  }
+
   function calcIngredientCost(ing) {
     const q = Number(ing.qty) || 0;
     const c = Number(ing.costoUnitario) || 0;
@@ -64,7 +112,7 @@
   }
 
   function calcDishFoodCost(dish) {
-    const ings = Array.isArray(dish && dish.ingredienti) ? dish.ingredienti : [];
+    const ings = getEffectiveIngredients(dish);
     const foodCost = ings.reduce((s, ing) => s + calcIngredientCost(ing), 0);
     const prezzoLordo = Number(dish && dish.prezzo) || 0;
     const prezzoNetto = prezzoLordo / 1.10;
@@ -1024,6 +1072,7 @@
           <strong>${Number(item.prezzo) > 0 ? eur(item.prezzo) : 'Incluso'}</strong>
           <div style="display:flex;gap:5px;">
             <button type="button" class="btn btn-outline btn-sm" data-fc-menu="${idx}" title="Calcola Food Cost & Distinta Base">🥗</button>
+            <button type="button" class="btn btn-outline btn-sm" data-edit-menu="${idx}" title="Modifica Piatto, Prezzo o Allergeni">✏️</button>
             <button type="button" class="btn btn-primary btn-sm" data-fb-add="${esc(item.id)}">➕ Aggiungi</button>
           </div>
         </div>
@@ -1553,12 +1602,11 @@
     const menu = [...(state.activeResort.menu_ristorante || [])];
     const dish = menu[menuIdx];
     if (!dish) return;
-    let ingredienti = Array.isArray(dish.ingredienti) && dish.ingredienti.length
-      ? dish.ingredienti.map((x) => ({ ...x }))
-      : [
-          { nome: 'Ingrediente principale (es. Pasta / Carne)', qty: 120, unita: 'g', costoUnitario: 3.50 },
-          { nome: 'Condimento / Olio EVO km 0', qty: 20, unita: 'ml', costoUnitario: 9.00 }
-        ];
+    const eff = getEffectiveIngredients(dish);
+    const isCustomEmpty = eff.length === 0;
+    let ingredienti = eff.length
+      ? eff
+      : [{ nome: '', qty: 100, unita: 'g', costoUnitario: 0 }];
     let targetPct = 30;
 
     function renderFcBody() {
@@ -1568,13 +1616,16 @@
       const badgeCls = fc.fcPct <= 30 ? 'badge-ok' : (fc.fcPct <= 38 ? 'badge-warn' : 'badge-danger');
       const giudizio = fc.prezzoLordo <= 0
         ? 'Piatto incluso nel trattamento (controllo costo puro)'
-        : (fc.fcPct <= 30 ? '🟢 Ottimale (target ≤ 30%)' : (fc.fcPct <= 38 ? '🟡 Attenzione (31–38%)' : '🔴 Fuori target (> 38%): rivedi dosi o prezzo!'));
+        : (fc.foodCost <= 0
+          ? '⚠️ Inserisci gli ingredienti reali e i loro costi, poi premi Ricalcola'
+          : (fc.fcPct <= 30 ? '🟢 Ottimale (target ≤ 30%)' : (fc.fcPct <= 38 ? '🟡 Attenzione (31–38%)' : '🔴 Fuori target (> 38%): rivedi dosi o prezzo!')));
 
       openModal(`
         <div class="modal-header">
           <h3>🥗 Scheda Food Cost & Distinta Base — ${esc(dish.nome)}</h3>
           <button class="btn btn-outline btn-sm" id="m-close">✕</button>
         </div>
+        ${isCustomEmpty && fc.foodCost <= 0 ? '<div class="warn-banner" style="padding:8px 12px;margin-bottom:10px;font-size:0.82rem;">📝 <strong>Nuovo piatto senza distinta base:</strong> inserisci ingredienti, quantità e prezzi €/kg (o €/L, €/pz), poi clicca <strong>Ricalcola</strong> per ottenere il Prezzo Consigliato!</div>' : ''}
         <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:12px;">
           <div class="kpi-card" style="padding:10px 12px;">
             <div class="kpi-label">Costo Porzione</div>
@@ -1590,7 +1641,7 @@
           </div>
           <div class="kpi-card" style="padding:10px 12px;">
             <div class="kpi-label">Prezzo Consigliato</div>
-            <div class="kpi-value" style="font-size:1.25rem;color:var(--brand);">${eur(prezzoConsigliatoLordo)}</div>
+            <div class="kpi-value" style="font-size:1.25rem;color:var(--brand);">${fc.foodCost > 0 ? eur(prezzoConsigliatoLordo) : '—'}</div>
           </div>
         </div>
         <div class="info-banner" style="padding:8px 12px;margin-bottom:12px;font-size:0.82rem;">
@@ -2168,6 +2219,7 @@
 
     $('btn-cfg-add-camera').onclick = () => openCameraEditorModal(-1);
     $('btn-cfg-add-piatto').onclick = () => openAddMenuModal(-1);
+    $('btn-fb-add-piatto').onclick = () => openAddMenuModal(-1);
     $('btn-cfg-add-spa').onclick = () => openAddSpaModal(-1);
     $('btn-cfg-add-servizio').onclick = () => openServizioEditorModal(-1);
 

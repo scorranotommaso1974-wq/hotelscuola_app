@@ -94,12 +94,67 @@ function getStarterTemplate(tipologia) {
   ];
 
   const baseMenu = [
-    { id: 'M-01', cat: 'Colazione & Buffet', nome: 'Colazione Tipica del Territorio', desc: 'Dolci artigianali, frutta di stagione e caffetteria', allergeni: 'Glutine, Latte, Uova', prezzo: 0 },
-    { id: 'M-02', cat: 'Primi Piatti', nome: 'Orecchiette alle Cime di Rapa & Briciole Croccanti', desc: 'Pasta fresca fatta a mano con olio EVO bio', allergeni: 'Glutine', prezzo: 16 },
-    { id: 'M-03', cat: 'Primi Piatti', nome: 'Linguine allo Scoglio del Mediterraneo', desc: 'Pescato locale del giorno con pomodorini datterini', allergeni: 'Glutine, Crostacei, Molluschi', prezzo: 22 },
-    { id: 'M-04', cat: 'Secondi Piatti', nome: 'Filetto di Orata in Crosta di Erbe Aromatiche', desc: 'Con verdure grigliate a km 0', allergeni: 'Pesce', prezzo: 24 },
-    { id: 'M-05', cat: 'Cantina & Bar', nome: 'Bottiglia Vino DOC Locale (75 cl)', desc: 'Selezione sommelier del territorio', allergeni: 'Solfiti', prezzo: 20 },
-    { id: 'M-06', cat: 'Cantina & Bar', nome: 'Cocktail Analcolico agli Agrumi Bio', desc: 'Servizio Lounge Bar & Piscina', allergeni: 'Nessuno', prezzo: 8 }
+    {
+      id: 'M-01', cat: 'Colazione & Buffet', nome: 'Colazione Tipica del Territorio',
+      desc: 'Dolci artigianali, frutta di stagione e caffetteria', allergeni: 'Glutine, Latte, Uova', prezzo: 0,
+      ingredienti: [
+        { nome: 'Pasticciotto / Cornetto artigianale', qty: 1, unita: 'pz', costoUnitario: 0.95 },
+        { nome: 'Caffetteria (caffè espresso e latte fresco)', qty: 1, unita: 'pz', costoUnitario: 0.45 },
+        { nome: 'Frutta fresca di stagione km 0', qty: 150, unita: 'g', costoUnitario: 2.80 },
+        { nome: 'Spremuta di agrumi / Succo bio', qty: 200, unita: 'ml', costoUnitario: 3.20 },
+        { nome: 'Pane, burro e confetture del territorio', qty: 1, unita: 'pz', costoUnitario: 0.65 }
+      ]
+    },
+    {
+      id: 'M-02', cat: 'Primi Piatti', nome: 'Orecchiette alle Cime di Rapa & Briciole Croccanti',
+      desc: 'Pasta fresca fatta a mano con olio EVO bio', allergeni: 'Glutine', prezzo: 16,
+      ingredienti: [
+        { nome: 'Orecchiette fresche artigianali', qty: 120, unita: 'g', costoUnitario: 7.50 },
+        { nome: 'Cime di rapa fresche (peso lordo con scarto)', qty: 280, unita: 'g', costoUnitario: 3.80 },
+        { nome: 'Filetti di alici sott\'olio', qty: 20, unita: 'g', costoUnitario: 32.00 },
+        { nome: 'Olio EVO biologico del territorio', qty: 30, unita: 'ml', costoUnitario: 11.00 },
+        { nome: 'Pane raffermo tostato, mandorle, aglio e peperoncino', qty: 50, unita: 'g', costoUnitario: 12.00 }
+      ]
+    },
+    {
+      id: 'M-03', cat: 'Primi Piatti', nome: 'Linguine allo Scoglio del Mediterraneo',
+      desc: 'Pescato locale del giorno con pomodorini datterini', allergeni: 'Glutine, Crostacei, Molluschi', prezzo: 22,
+      ingredienti: [
+        { nome: 'Linguine di semola trafilate al bronzo', qty: 110, unita: 'g', costoUnitario: 3.80 },
+        { nome: 'Vongole veraci fresche', qty: 100, unita: 'g', costoUnitario: 18.00 },
+        { nome: 'Cozze locali fresche', qty: 120, unita: 'g', costoUnitario: 4.50 },
+        { nome: 'Gamberi / Scampi freschi', qty: 80, unita: 'g', costoUnitario: 24.00 },
+        { nome: 'Calamari puliti', qty: 60, unita: 'g', costoUnitario: 16.00 },
+        { nome: 'Pomodorini datterini, vino bianco e olio EVO', qty: 80, unita: 'g', costoUnitario: 5.50 }
+      ]
+    },
+    {
+      id: 'M-04', cat: 'Secondi Piatti', nome: 'Filetto di Orata in Crosta di Erbe Aromatiche',
+      desc: 'Con verdure grigliate a km 0', allergeni: 'Pesce', prezzo: 24,
+      ingredienti: [
+        { nome: 'Filetto di orata fresca del Mediterraneo', qty: 200, unita: 'g', costoUnitario: 22.00 },
+        { nome: 'Verdure di stagione grigliate (zucchine, melanzane, peperoni)', qty: 180, unita: 'g', costoUnitario: 3.80 },
+        { nome: 'Panure di erbe aromatiche e scorza di limone', qty: 35, unita: 'g', costoUnitario: 8.00 },
+        { nome: 'Olio EVO biologico', qty: 25, unita: 'ml', costoUnitario: 11.00 },
+        { nome: 'Patate al forno di contorno', qty: 150, unita: 'g', costoUnitario: 2.20 }
+      ]
+    },
+    {
+      id: 'M-05', cat: 'Cantina & Bar', nome: 'Bottiglia Vino DOC Locale (75 cl)',
+      desc: 'Selezione sommelier del territorio', allergeni: 'Solfiti', prezzo: 20,
+      ingredienti: [
+        { nome: 'Bottiglia Vino DOC cantina del territorio (75 cl)', qty: 1, unita: 'pz', costoUnitario: 5.80 }
+      ]
+    },
+    {
+      id: 'M-06', cat: 'Cantina & Bar', nome: 'Cocktail Analcolico agli Agrumi Bio',
+      desc: 'Servizio Lounge Bar & Piscina', allergeni: 'Nessuno', prezzo: 8,
+      ingredienti: [
+        { nome: 'Spremuta fresca di arance e limoni bio', qty: 120, unita: 'ml', costoUnitario: 4.50 },
+        { nome: 'Acqua tonica / Ginger beer premium', qty: 1, unita: 'pz', costoUnitario: 0.95 },
+        { nome: 'Sciroppo artigianale, menta fresca e ghiaccio', qty: 1, unita: 'pz', costoUnitario: 0.45 }
+      ]
+    }
   ];
 
   const baseSpa = [
