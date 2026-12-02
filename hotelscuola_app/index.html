@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HotelScuola PMS — Gestionale Alberghiero Didattico</title>
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-brand" id="btn-brand-home" title="Torna all'Hub di Classe">
+      <div class="topbar-logo" id="top-logo">🏨</div>
+      <div>
+        <div class="topbar-title" id="top-title">HotelScuola PMS</div>
+        <div class="topbar-sub" id="top-sub">Laboratorio Alberghiero Privacy-by-Design</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="top-user-pill" class="pill-user hidden"></span>
+      <span id="top-wallet-pill" class="pill-wallet hidden"></span>
+      <button id="btn-nav-hub" class="btn btn-ghost-light btn-sm hidden">🏠 Hub Classe</button>
+      <button id="btn-nav-booking" class="btn btn-ghost-light btn-sm hidden">🌐 Booking Classe</button>
+      <a href="https://contascuola-app.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm">📊 ContaScuola ↗</a>
+      <button id="btn-nav-docente" class="btn btn-ghost-light btn-sm">🎓 Docente</button>
+      <button id="btn-logout" class="btn btn-ghost-light btn-sm hidden">🚪 Esci</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- STATUS DB BANNER (only shown if backend not yet configured) -->
+    <div id="db-status-banner" class="warn-banner hidden"></div>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 1: ACCESSO PRIVACY-BY-DESIGN                                -->
+    <!-- ================================================================ -->
+    <section id="view-auth" class="auth-wrap">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🏨 Accesso Laboratorio Turistico</h2>
+          <span class="badge badge-ok">GDPR Privacy-by-Design</span>
+        </div>
+
+        <div class="privacy-banner">
+          <span style="font-size:1.3rem;">🔒</span>
+          <div>
+            <strong>Zero account Google, zero email, zero Drive personali.</strong><br />
+            Inserisci solo il <strong>Codice Classe</strong> assegnato dal docente e il tuo <strong>Codice Studente</strong> pseudonimizzato (gli stessi usati su ContaScuola).
+          </div>
+        </div>
+
+        <div id="auth-slug-hint" class="info-banner hidden"></div>
+
+        <form id="form-login">
+          <div class="field">
+            <label for="inp-classe">Codice Classe</label>
+            <input id="inp-classe" type="text" placeholder="Es. DEVITI-3A" required autocomplete="off" />
+            <small>Esempio: DEVITI-3A (uguale a ContaScuola per il collegamento automatico).</small>
+          </div>
+          <div class="field">
+            <label for="inp-studente">Codice Studente</label>
+            <input id="inp-studente" type="text" placeholder="Es. 3A-07" required autocomplete="off" />
+            <small>Codice anonimo assegnato dal docente. Ogni studente riceve un Wallet virtuale di € 1.500,00.</small>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
+            🚀 Entra nell'Hub Turistico di Classe
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 2: HUB DI CLASSE                                            -->
+    <!-- ================================================================ -->
+    <section id="view-hub" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🏢 Le Mie Aziende Turistiche</h2>
+            <small style="color:var(--muted);">Gestisci il tuo resort o collabora in tempo reale con il tuo gruppo di lavoro.</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-open-create-resort" class="btn btn-primary">➕ Crea Nuova Azienda</button>
+            <button id="btn-open-join-resort" class="btn btn-outline">🤝 Unisciti a un Gruppo</button>
+            <button id="btn-hub-goto-booking" class="btn btn-accent">🌐 Esplora Vetrina & Prenota</button>
+          </div>
+        </div>
+        <div id="hub-my-resorts" class="hub-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🌐 Vetrina Turistica della Classe</h2>
+            <small style="color:var(--muted);">Prenota un soggiorno negli hotel dei tuoi compagni usando il tuo Wallet virtuale.</small>
+          </div>
+          <span id="hub-vetrina-count" class="badge badge-info">0 strutture</span>
+        </div>
+        <div id="hub-vetrina-preview" class="hub-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 3: GESTIONALE PMS DEL RESORT (7 SCHEDE)                     -->
+    <!-- ================================================================ -->
+    <section id="view-pms" class="hidden">
+      <!-- Resort Banner + Quick URL -->
+      <div class="card" id="pms-resort-header" style="padding:14px 18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div id="pms-hdr-emoji" style="font-size:2.1rem;">🌿</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2 id="pms-hdr-nome" style="margin:0;font-size:1.2rem;">Resort</h2>
+                <span id="pms-hdr-cat" class="badge badge-info">4★</span>
+                <span id="pms-hdr-cs-badge" class="badge badge-ok">🔗 Ponte ContaScuola Attivo</span>
+              </div>
+              <div id="pms-hdr-meta" style="font-size:0.8rem;color:var(--muted);"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button id="btn-pms-copy-booking" class="btn btn-outline btn-sm">🔗 Copia Link Vetrina</button>
+            <button id="btn-pms-refresh" class="btn btn-outline btn-sm">🔄 Aggiorna</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs Bar -->
+      <nav class="tabs-bar" id="pms-tabs">
+        <button class="tab-btn active" data-tab="frontdesk">🏨 Front Desk</button>
+        <button class="tab-btn" data-tab="housekeeping">🧹 Housekeeping</button>
+        <button class="tab-btn" data-tab="ristorante">🍽️ Ristorante & Bar</button>
+        <button class="tab-btn" data-tab="spa">💆 Spa & Benessere</button>
+        <button class="tab-btn" data-tab="tulps">🛂 Alloggiati & ISTAT</button>
+        <button class="tab-btn" data-tab="economato">📦 Economato</button>
+        <button class="tab-btn" data-tab="config">⚙️ Il Mio Resort</button>
+      </nav>
+
+      <!-- TAB 1: FRONT DESK -->
+      <div id="tab-frontdesk" class="tab-panel">
+        <div class="kpi-grid" id="fd-kpis"></div>
+
+        <!-- Arrivi online dal Booking di Classe -->
+        <div id="fd-booking-arrivals-card" class="card hidden" style="border-left:4px solid var(--accent);">
+          <div class="card-header">
+            <h3 class="card-title">🌐 Prenotazioni Online in Arrivo (Booking Classe)</h3>
+            <span class="badge badge-warn">In attesa di Check-in</span>
+          </div>
+          <div id="fd-booking-arrivals-list"></div>
+        </div>
+
+        <!-- Quadro Camere -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🛏️ Quadro Camere in Tempo Reale</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btn-open-checkin" class="btn btn-primary">➕ Nuovo Check-in</button>
+              <button id="btn-open-servizio-charge" class="btn btn-accent">🎯 Addebita Servizio Extra</button>
+              <button id="btn-print-rooming" class="btn btn-outline">🖨️ Stampa Rooming List</button>
+            </div>
+          </div>
+          <div id="fd-rooms-grid" class="rooms-grid"></div>
+        </div>
+
+        <!-- Planning Calendario Camere (Tableau 14 giorni) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">📅 Planning Calendario Camere (Tableau)</h3>
+              <small style="color:var(--muted);">Vista grafica anti-overbooking giorno per giorno. Clicca su una cella libera per un Check-in rapido.</small>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button id="btn-plan-prev" class="btn btn-outline btn-sm">← 7 gg</button>
+              <button id="btn-plan-today" class="btn btn-outline btn-sm">Oggi</button>
+              <button id="btn-plan-next" class="btn btn-outline btn-sm">7 gg →</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="fd-planning-wrap"></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:0.76rem;color:var(--muted);">
+            <span>🟢 <strong>Libera</strong> (clicca per Check-in)</span>
+            <span>🟦 <strong>In Casa</strong> (Check-In Eseguito)</span>
+            <span>🟧 <strong>Prenotata</strong> (Booking Classe)</span>
+          </div>
+        </div>
+
+        <!-- Registro Prenotazioni & Check-out -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📋 Registro Soggiorni & Check-out</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cod.</th>
+                  <th>Ospite</th>
+                  <th>Camera</th>
+                  <th>Date (Notti)</th>
+                  <th>Canale</th>
+                  <th>Soggiorno</th>
+                  <th>Extra</th>
+                  <th>Totale</th>
+                  <th>Stato</th>
+                  <th>Azioni</th>
+                </tr>
+              </thead>
+              <tbody id="fd-prenotazioni-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Documenti Fiscali Emessi -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🧾 Fatture & Documenti Commerciali Emessi</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Numero</th>
+                  <th>Tipo</th>
+                  <th>Data</th>
+                  <th>Cliente</th>
+                  <th>Imponibile</th>
+                  <th>IVA 10%</th>
+                  <th>Imp. Sogg. (Art. 15)</th>
+                  <th>Totale</th>
+                  <th>ContaScuola</th>
+                  <th>Stampa</th>
+                </tr>
+              </thead>
+              <tbody id="fd-fatture-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: HOUSEKEEPING -->
+      <div id="tab-housekeeping" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🧹 Quadro Governante & Stato Camere</h3>
+            <button id="btn-print-hk" class="btn btn-outline">🖨️ Stampa Foglio Governante</button>
+          </div>
+          <div id="hk-rooms-grid" class="rooms-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📝 Storico Interventi Housekeeping</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Data/Ora</th><th>Camera</th><th>Dettaglio</th><th>Esito</th><th>Operatore</th></tr>
+              </thead>
+              <tbody id="hk-log-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: RISTORANTE & BAR -->
+      <div id="tab-ristorante" class="tab-panel hidden">
+        <div class="split-2">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🍽️ Menù Ristorante, Allergeni & Food Cost</h3>
+              <button type="button" id="btn-fb-add-piatto" class="btn btn-outline btn-sm">➕ Nuovo Piatto</button>
+            </div>
+            <div id="fb-cat-filters" class="filter-pills"></div>
+            <div id="fb-menu-grid" class="catalog-grid"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🧾 Comanda & Addebito in Camera</h3>
+            </div>
+            <div class="field">
+              <label for="fb-select-pren">Camera / Ospite in Casa</label>
+              <select id="fb-select-pren"></select>
+            </div>
+            <div id="fb-cart-list" style="min-height:80px;margin:10px 0;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--border);font-weight:800;">
+              <span>Totale Comanda:</span>
+              <span id="fb-cart-total">€ 0,00</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button id="btn-fb-submit" class="btn btn-primary" style="flex:1;">✅ Invia Comanda & Addebita</button>
+              <button id="btn-fb-clear" class="btn btn-outline">Svuota</button>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+            <h4 style="margin:0 0 8px;">Ultime Comande</h4>
+            <div id="fb-log-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SPA & BENESSERE -->
+      <div id="tab-spa" class="tab-panel hidden">
+        <div class="split-2">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">💆 Catalogo Trattamenti Spa & Benessere</h3>
+            </div>
+            <div id="spa-catalog-grid" class="catalog-grid"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">📅 Prenotazione Spa & Addebito</h3>
+            </div>
+            <form id="form-spa-booking">
+              <div class="field">
+                <label for="spa-select-pren">Camera / Ospite in Casa</label>
+                <select id="spa-select-pren" required></select>
+              </div>
+              <div class="field">
+                <label for="spa-select-tratt">Trattamento Selezionato</label>
+                <select id="spa-select-tratt" required></select>
+              </div>
+              <div class="field">
+                <label for="spa-orario">Orario & Note</label>
+                <input id="spa-orario" type="text" placeholder="Es. Ore 16:30 — cabina 2" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">✅ Conferma Prenotazione Spa</button>
+            </form>
+            <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+            <h4 style="margin:0 0 8px;">Storico Spa</h4>
+            <div id="spa-log-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: ALLOGGIATI WEB (TULPS) & ISTAT C/59 -->
+      <div id="tab-tulps" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">🛂 Simulatore Alloggiati Web — Polizia di Stato (TULPS Art. 109)</h3>
+              <small style="color:var(--muted);">Trasmissione obbligatoria entro 24 ore dall'arrivo. Documento obbligatorio per codici 16, 17, 18 (facoltativo per 19 e 20).</small>
+            </div>
+            <button id="btn-new-schedina" class="btn btn-primary btn-sm">➕ Nuova Schedina Manuale</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cod.</th>
+                  <th>Tipo Alloggiato</th>
+                  <th>Ospite</th>
+                  <th>Documento</th>
+                  <th>Arrivo (gg)</th>
+                  <th>Stato PS</th>
+                  <th>Azioni</th>
+                </tr>
+              </thead>
+              <tbody id="tulps-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">📊 Movimentazione Turistica ISTAT — Modello C/59</h3>
+              <small style="color:var(--muted);">Rilevazione statistica giornaliera di arrivi, presenze, provenienza geografica e mezzo di trasporto.</small>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btn-print-istat" class="btn btn-outline btn-sm">🖨️ Stampa Modello C/59</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cod.</th>
+                  <th>Tipo</th>
+                  <th>Provenienza</th>
+                  <th>Mezzo</th>
+                  <th>Ospiti</th>
+                  <th>Notti</th>
+                  <th>Stato ISTAT</th>
+                  <th>Azione</th>
+                </tr>
+              </thead>
+              <tbody id="istat-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: ECONOMATO (CICLO PASSIVO -> CONTASCUOLA) -->
+      <div id="tab-economato" class="tab-panel hidden">
+        <div class="split-2">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">📦 Nuova Richiesta Acquisto / Fattura Passiva</h3>
+            </div>
+            <div class="info-banner">
+              <strong>Ponte Nativo Ciclo Passivo:</strong> ogni acquisto inviato da Economato compare istantaneamente nella <strong>Prima Nota di ContaScuola</strong> pronto per la registrazione in Partita Doppia!
+            </div>
+            <form id="form-rda">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="rda-data">Data Documento</label>
+                  <input id="rda-data" type="date" required />
+                </div>
+                <div class="field">
+                  <label for="rda-reparto">Reparto Richiedente</label>
+                  <select id="rda-reparto">
+                    <option value="Cucina & F&B">Cucina & F&B</option>
+                    <option value="Housekeeping & Lavanderia">Housekeeping & Lavanderia</option>
+                    <option value="Spa & Benessere">Spa & Benessere</option>
+                    <option value="Manutenzione & Utenze">Manutenzione & Utenze</option>
+                    <option value="Front Desk & Amministrazione">Front Desk & Amministrazione</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="rda-fornitore">Fornitore</label>
+                <input id="rda-fornitore" type="text" placeholder="Es. Ingrosso Carni Salento S.r.l." required />
+              </div>
+              <div class="field">
+                <label for="rda-desc">Descrizione Merce / Servizio</label>
+                <input id="rda-desc" type="text" placeholder="Es. Fornitura derrate alimentari 10 kg + olio EVO" required />
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="rda-imponibile">Imponibile (€)</label>
+                  <input id="rda-imponibile" type="number" step="0.01" min="0.01" required placeholder="100.00" />
+                </div>
+                <div class="field">
+                  <label for="rda-iva">Aliquota IVA (%)</label>
+                  <select id="rda-iva">
+                    <option value="4">4% (Beni prima necessità)</option>
+                    <option value="10" selected>10% (Alimentari / Servizi)</option>
+                    <option value="22">22% (Aliquota ordinaria)</option>
+                  </select>
+                </div>
+              </div>
+              <div id="rda-preview" style="padding:10px;background:var(--surface-soft);border-radius:10px;font-size:0.85rem;margin-bottom:12px;">
+                Imponibile: <strong>€ 0,00</strong> · IVA: <strong>€ 0,00</strong> · Totale: <strong>€ 0,00</strong>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="submit" data-mode="send" class="btn btn-primary" style="flex:1;">📤 Salva & Invia a ContaScuola</button>
+                <button type="button" id="btn-rda-draft" class="btn btn-outline">💾 Salva Bozza</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">📋 Registro Ordini & Fatture Passive</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cod.</th>
+                    <th>Data</th>
+                    <th>Reparto / Fornitore</th>
+                    <th>Imponibile + IVA</th>
+                    <th>Totale</th>
+                    <th>Stato</th>
+                    <th>Azione</th>
+                  </tr>
+                </thead>
+                <tbody id="rda-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 7: IL MIO RESORT (PERSONALIZZAZIONE TOTALE IN-APP) -->
+      <div id="tab-config" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🌐 Indirizzo Personalizzato & Identità Aziendale</h3>
+          </div>
+          <div class="url-share-box" style="margin-bottom:14px;">
+            <div>
+              <div style="font-size:0.72rem;color:#94a3b8;">LINK VETRINA BOOKING DEL TUO RESORT</div>
+              <div id="cfg-url-booking-preview"></div>
+            </div>
+            <button type="button" id="btn-cfg-copy-booking" class="btn btn-accent btn-sm">📋 Copia Link</button>
+          </div>
+          <form id="form-resort-identity">
+            <div class="form-grid">
+              <div class="field">
+                <label for="cfg-nome">Nome Struttura</label>
+                <input id="cfg-nome" type="text" required />
+              </div>
+              <div class="field">
+                <label for="cfg-slug">Indirizzo personalizzato (slug)</label>
+                <input id="cfg-slug" type="text" required />
+                <small>Solo lettere minuscole, numeri e trattini (es. masseria-ulivi-salento).</small>
+              </div>
+              <div class="field">
+                <label for="cfg-tipologia">Tipologia</label>
+                <select id="cfg-tipologia">
+                  <option value="Eco-Resort">Eco-Resort</option>
+                  <option value="Hotel">Hotel</option>
+                  <option value="Masseria">Masseria</option>
+                  <option value="B&B">B&B</option>
+                  <option value="Villaggio Turistico">Villaggio Turistico</option>
+                  <option value="Agriturismo">Agriturismo</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfg-categoria">Categoria / Stelle</label>
+                <input id="cfg-categoria" type="text" placeholder="Es. 4★ Superior" />
+              </div>
+              <div class="field">
+                <label for="cfg-emoji">Emoji / Logo</label>
+                <input id="cfg-emoji" type="text" maxlength="4" />
+              </div>
+              <div class="field">
+                <label for="cfg-colore1">Colore Primario</label>
+                <input id="cfg-colore1" type="color" style="height:40px;padding:3px;" />
+              </div>
+              <div class="field">
+                <label for="cfg-colore2">Colore Accento</label>
+                <input id="cfg-colore2" type="color" style="height:40px;padding:3px;" />
+              </div>
+              <div class="field">
+                <label for="cfg-comune">Comune</label>
+                <input id="cfg-comune" type="text" />
+              </div>
+              <div class="field">
+                <label for="cfg-questura">Questura Competente (TULPS)</label>
+                <input id="cfg-questura" type="text" />
+              </div>
+              <div class="field">
+                <label for="cfg-regione">Regione Default (ISTAT)</label>
+                <input id="cfg-regione" type="text" />
+              </div>
+              <div class="field">
+                <label for="cfg-piva">Partita IVA (simulata)</label>
+                <input id="cfg-piva" type="text" />
+              </div>
+              <div class="field">
+                <label for="cfg-tassa">Imposta di Soggiorno (€/ospite/notte)</label>
+                <input id="cfg-tassa" type="number" step="0.50" min="0" />
+              </div>
+              <div class="field">
+                <label for="cfg-trattamento">Trattamento Base</label>
+                <select id="cfg-trattamento">
+                  <option value="Solo Pernottamento">Solo Pernottamento</option>
+                  <option value="B&B">B&B</option>
+                  <option value="Mezza Pensione">Mezza Pensione</option>
+                  <option value="Pensione Completa">Pensione Completa</option>
+                  <option value="All-Inclusive">All-Inclusive</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfg-cs-classe">ContaScuola — Codice Classe</label>
+                <input id="cfg-cs-classe" type="text" />
+              </div>
+              <div class="field">
+                <label for="cfg-cs-studente">ContaScuola — Codice Studente</label>
+                <input id="cfg-cs-studente" type="text" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="cfg-desc">Descrizione per la Vetrina Booking di Classe</label>
+              <textarea id="cfg-desc" rows="2"></textarea>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:8px;">
+              <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:0.86rem;">
+                <input id="cfg-pubblico" type="checkbox" /> Pubblica nella Vetrina Booking di Classe
+              </label>
+              <button type="submit" class="btn btn-primary">💾 Salva Identità & Impostazioni</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Team / Collaborazione di Gruppo -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🤝 Team Aziendale (Modalità Gruppo)</h3>
+            <span class="badge badge-info">Codice Invito: <strong id="cfg-codice-invito" style="margin-left:4px;">---</strong></span>
+          </div>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">
+            Condividi il <strong>Codice Invito</strong> con i compagni del tuo gruppo: potranno entrare con il proprio Codice Studente e lavorare insieme a te in tempo reale su questo resort!
+          </p>
+          <div id="cfg-membri-list" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
+          <div style="display:flex;gap:8px;max-width:380px;">
+            <input id="cfg-add-membro" type="text" placeholder="Codice compagno (es. 3A-12)" style="flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;" />
+            <button type="button" id="btn-cfg-add-membro" class="btn btn-outline btn-sm">➕ Aggiungi</button>
+          </div>
+        </div>
+
+        <!-- Editor Camere -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🛏️ Camere & Tariffe del Resort</h3>
+            <button type="button" id="btn-cfg-add-camera" class="btn btn-primary btn-sm">➕ Aggiungi Camera</button>
+          </div>
+          <div id="cfg-camere-editor"></div>
+        </div>
+
+        <!-- Editor Menù Ristorante & Food Cost -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">🍽️ Menù Ristorante, Allergeni & Food Cost</h3>
+              <small style="color:var(--muted);">Personalizza categorie, piatti, allergeni e calcola il Food Cost % di ogni piatto con la distinta ingredienti.</small>
+            </div>
+            <button type="button" id="btn-cfg-add-piatto" class="btn btn-primary btn-sm">➕ Aggiungi Piatto</button>
+          </div>
+          <div id="cfg-menu-editor"></div>
+        </div>
+
+        <!-- Editor Catalogo Spa -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">💆 Catalogo Spa & Benessere</h3>
+            <button type="button" id="btn-cfg-add-spa" class="btn btn-primary btn-sm">➕ Aggiungi Trattamento</button>
+          </div>
+          <div id="cfg-spa-editor"></div>
+        </div>
+
+        <!-- Editor Servizi Extra & Esperienze (Hotel / Agriturismo) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">🎯 Servizi Extra & Esperienze (Trasporti, Agriturismo, Lido, Tour)</h3>
+              <small style="color:var(--muted);">Es. Degustazione olio/vino, Escursioni, Transfer, E-Bike, Fattoria didattica, Lido privato, Late Check-out.</small>
+            </div>
+            <button type="button" id="btn-cfg-add-servizio" class="btn btn-primary btn-sm">➕ Aggiungi Servizio</button>
+          </div>
+          <div id="cfg-servizi-editor"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 4: VETRINA & BOOKING DI CLASSE                              -->
+    <!-- ================================================================ -->
+    <section id="view-booking" class="hidden">
+      <div id="booking-directory-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🌐 Portale Booking della Classe</h2>
+              <small style="color:var(--muted);">Scegli una delle aziende turistiche create dai compagni e prenota con il tuo Wallet virtuale!</small>
+            </div>
+            <span id="booking-wallet-badge" class="badge badge-warn" style="font-size:0.9rem;padding:6px 12px;">💳 Saldo Wallet: € 1.500,00</span>
+          </div>
+          <div id="booking-directory-grid" class="hub-grid"></div>
+        </div>
+      </div>
+
+      <div id="booking-detail-panel" class="hidden">
+        <button id="btn-booking-back" class="btn btn-outline btn-sm" style="margin-bottom:12px;">← Torna a tutte le strutture</button>
+        <div id="booking-hero" class="card" style="color:#fff;"></div>
+        <div class="split-2">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:12px;">🛏️ Camere Disponibili & Servizi</h3>
+            <div id="booking-rooms-list"></div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+            <h4 style="margin:0 0 8px;">🍽️ Anteprima Ristorante & 💆 Spa</h4>
+            <div id="booking-extras-preview" style="font-size:0.84rem;color:var(--muted);"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:12px;">💳 Prenota col Wallet di Classe</h3>
+            <form id="form-booking-classe">
+              <div class="field">
+                <label for="bkg-cliente">Nominativo Ospite (fittizio / pseudonimo)</label>
+                <input id="bkg-cliente" type="text" required placeholder="Es. Ospite 3A-07" />
+              </div>
+              <div class="field">
+                <label for="bkg-camera">Camera Scelta</label>
+                <select id="bkg-camera" required></select>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="bkg-in">Check-in</label>
+                  <input id="bkg-in" type="date" required />
+                </div>
+                <div class="field">
+                  <label for="bkg-out">Check-out</label>
+                  <input id="bkg-out" type="date" required />
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="bkg-ospiti">Numero Ospiti</label>
+                  <input id="bkg-ospiti" type="number" min="1" max="8" value="2" required />
+                </div>
+                <div class="field">
+                  <label for="bkg-tratt">Trattamento</label>
+                  <input id="bkg-tratt" type="text" readonly />
+                </div>
+              </div>
+              <div id="bkg-price-summary" class="info-banner" style="margin-top:8px;">
+                Seleziona date e camera per il preventivo immediato.
+              </div>
+              <button type="submit" class="btn btn-accent" style="width:100%;">
+                ✅ Conferma Prenotazione & Paga dal Wallet
+              </button>
+            </form>
+            <div id="bkg-voucher-box" class="hidden" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 5: CONSOLE DOCENTE (PROTETTA DA PIN)                        -->
+    <!-- ================================================================ -->
+    <section id="view-docente" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🎓 Console Docente — Monitoraggio Classe</h2>
+            <small style="color:var(--muted);">Panoramica in tempo reale di tutte le aziende turistiche, KPI alberghieri, adempimenti TULPS/ISTAT e Wallet.</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input id="doc-classe-input" type="text" placeholder="Codice Classe (es. DEVITI-3A)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;width:170px;" />
+            <button id="btn-doc-reload" class="btn btn-primary btn-sm">🔄 Carica Classe</button>
+            <button id="btn-doc-export-csv" class="btn btn-outline btn-sm">📥 Esporta CSV</button>
+          </div>
+        </div>
+        <div id="doc-kpis" class="kpi-grid"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Azienda Turistica</th>
+                <th>Team (Invito)</th>
+                <th>Occ %</th>
+                <th>ADR</th>
+                <th>RevPAR</th>
+                <th>Fatturato</th>
+                <th>TULPS PS</th>
+                <th>ISTAT</th>
+                <th>Economato</th>
+                <th>Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="doc-resorts-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">💳 Gestione Wallet Virtuali della Classe</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Studente</th><th>Saldo Attuale</th><th>Totale Speso</th><th>Prenotazioni</th><th>Azioni Docente</th></tr>
+            </thead>
+            <tbody id="doc-wallets-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================ -->
+  <!-- MODALI                                                           -->
+  <!-- ================================================================ -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-box" id="modal-content"></div>
+  </div>
+
+  <!-- AREA STAMPA DEDICATA -->
+  <div id="areaStampaAttiva"></div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2456 @@
+/* ============================================================================
+ * HotelScuola PMS v1.0 — Frontend Controller (Vanilla JS, Privacy-by-Design)
+ * ============================================================================ */
+(function () {
+  'use strict';
+
+  const API_URL = '/api/pms';
+  const STORAGE_KEY = 'hotelscuola_session_v1';
+
+  const state = {
+    codiceClasse: '',
+    codiceStudente: '',
+    teacherPin: '',
+    wallet: null,
+    myResorts: [],
+    vetrinaResorts: [],
+    activeResort: null,
+    resortData: {
+      prenotazioni: [],
+      alloggiati: [],
+      istat: [],
+      fatture: [],
+      richieste_acquisto: [],
+      reparti_log: [],
+      class_wallets: []
+    },
+    activeTab: 'frontdesk',
+    planningOffsetDays: 0,
+    fbCatFilter: 'TUTTI',
+    fbCart: [],
+    bookingTargetResort: null,
+    docenteData: { report: [], wallets: [] },
+    routeIntent: { mode: null, slug: null }
+  };
+
+  // ---- HELPERS ----
+  const $ = (id) => document.getElementById(id);
+
+  function esc(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function eur(n) {
+    return '€ ' + (Number(n) || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function todayISO(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return d.toISOString().slice(0, 10);
+  }
+
+  const DEFAULT_RECIPES = {
+    'M-01': [
+      { nome: 'Pasticciotto / Cornetto artigianale', qty: 1, unita: 'pz', costoUnitario: 0.95 },
+      { nome: 'Caffetteria (caffè espresso e latte fresco)', qty: 1, unita: 'pz', costoUnitario: 0.45 },
+      { nome: 'Frutta fresca di stagione km 0', qty: 150, unita: 'g', costoUnitario: 2.80 },
+      { nome: 'Spremuta di agrumi / Succo bio', qty: 200, unita: 'ml', costoUnitario: 3.20 },
+      { nome: 'Pane, burro e confetture del territorio', qty: 1, unita: 'pz', costoUnitario: 0.65 }
+    ],
+    'M-02': [
+      { nome: 'Orecchiette fresche artigianali', qty: 120, unita: 'g', costoUnitario: 7.50 },
+      { nome: 'Cime di rapa fresche (peso lordo con scarto)', qty: 280, unita: 'g', costoUnitario: 3.80 },
+      { nome: 'Filetti di alici sott\'olio', qty: 20, unita: 'g', costoUnitario: 32.00 },
+      { nome: 'Olio EVO biologico del territorio', qty: 30, unita: 'ml', costoUnitario: 11.00 },
+      { nome: 'Pane raffermo tostato, mandorle, aglio e peperoncino', qty: 50, unita: 'g', costoUnitario: 12.00 }
+    ],
+    'M-03': [
+      { nome: 'Linguine di semola trafilate al bronzo', qty: 110, unita: 'g', costoUnitario: 3.80 },
+      { nome: 'Vongole veraci fresche', qty: 100, unita: 'g', costoUnitario: 18.00 },
+      { nome: 'Cozze locali fresche', qty: 120, unita: 'g', costoUnitario: 4.50 },
+      { nome: 'Gamberi / Scampi freschi', qty: 80, unita: 'g', costoUnitario: 24.00 },
+      { nome: 'Calamari puliti', qty: 60, unita: 'g', costoUnitario: 16.00 },
+      { nome: 'Pomodorini datterini, vino bianco e olio EVO', qty: 80, unita: 'g', costoUnitario: 5.50 }
+    ],
+    'M-04': [
+      { nome: 'Filetto di orata fresca del Mediterraneo', qty: 200, unita: 'g', costoUnitario: 22.00 },
+      { nome: 'Verdure di stagione grigliate (zucchine, melanzane, peperoni)', qty: 180, unita: 'g', costoUnitario: 3.80 },
+      { nome: 'Panure di erbe aromatiche e scorza di limone', qty: 35, unita: 'g', costoUnitario: 8.00 },
+      { nome: 'Olio EVO biologico', qty: 25, unita: 'ml', costoUnitario: 11.00 },
+      { nome: 'Patate al forno di contorno', qty: 150, unita: 'g', costoUnitario: 2.20 }
+    ],
+    'M-05': [
+      { nome: 'Bottiglia Vino DOC cantina del territorio (75 cl)', qty: 1, unita: 'pz', costoUnitario: 5.80 }
+    ],
+    'M-06': [
+      { nome: 'Spremuta fresca di arance e limoni bio', qty: 120, unita: 'ml', costoUnitario: 4.50 },
+      { nome: 'Acqua tonica / Ginger beer premium', qty: 1, unita: 'pz', costoUnitario: 0.95 },
+      { nome: 'Sciroppo artigianale, menta fresca e ghiaccio', qty: 1, unita: 'pz', costoUnitario: 0.45 }
+    ]
+  };
+
+  function getEffectiveIngredients(dish) {
+    if (Array.isArray(dish && dish.ingredienti) && dish.ingredienti.length) {
+      return dish.ingredienti.map((x) => ({ ...x }));
+    }
+    const preset = dish && dish.id ? DEFAULT_RECIPES[dish.id] : null;
+    return preset ? preset.map((x) => ({ ...x })) : [];
+  }
+
+  function calcIngredientCost(ing) {
+    const q = Number(ing.qty) || 0;
+    const c = Number(ing.costoUnitario) || 0;
+    const u = String(ing.unita || 'g');
+    if (u === 'g' || u === 'ml') return (q / 1000) * c;
+    return q * c;
+  }
+
+  function calcDishFoodCost(dish) {
+    const ings = getEffectiveIngredients(dish);
+    const foodCost = ings.reduce((s, ing) => s + calcIngredientCost(ing), 0);
+    const prezzoLordo = Number(dish && dish.prezzo) || 0;
+    const prezzoNetto = prezzoLordo / 1.10;
+    const fcPct = prezzoNetto > 0 && foodCost > 0 ? (foodCost / prezzoNetto) * 100 : 0;
+    const margine = prezzoNetto > 0 ? prezzoNetto - foodCost : 0;
+    return {
+      hasIngredients: ings.length > 0,
+      foodCost: Math.round(foodCost * 100) / 100,
+      prezzoLordo,
+      prezzoNetto: Math.round(prezzoNetto * 100) / 100,
+      fcPct: Math.round(fcPct * 10) / 10,
+      margine: Math.round(margine * 100) / 100
+    };
+  }
+
+  function formatDateTime(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function toast(msg, type = 'ok') {
+    const box = $('toast-container');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+  }
+
+  async function api(action, extra = {}) {
+    const payload = {
+      action,
+      codice_classe: extra.codice_classe || state.codiceClasse,
+      codice_studente: extra.codice_studente || state.codiceStudente,
+      teacher_pin: extra.teacher_pin !== undefined ? extra.teacher_pin : state.teacherPin,
+      ...extra
+    };
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.error) {
+      throw new Error(data.error || `Errore server (${res.status})`);
+    }
+    return data;
+  }
+
+  function applyTheme(primary = '#0f766e', accent = '#d97706') {
+    document.documentElement.style.setProperty('--brand', primary || '#0f766e');
+    document.documentElement.style.setProperty('--accent', accent || '#d97706');
+  }
+
+  function buildShareUrl(slug, type = 'booking') {
+    const origin = window.location.origin;
+    if (type === 'booking') return `${origin}/booking/${encodeURIComponent(slug)}`;
+    return `${origin}/r/${encodeURIComponent(slug)}`;
+  }
+
+  function copyText(txt, label = 'Link copiato!') {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast(label, 'ok')).catch(() => prompt('Copia il link:', txt));
+    } else {
+      prompt('Copia il link:', txt);
+    }
+  }
+
+  function openModal(html) {
+    $('modal-content').innerHTML = html;
+    $('modal-backdrop').classList.remove('hidden');
+  }
+
+  function closeModal() {
+    $('modal-backdrop').classList.add('hidden');
+    $('modal-content').innerHTML = '';
+  }
+
+  function printDocument(html) {
+    const area = $('areaStampaAttiva');
+    area.innerHTML = html;
+    setTimeout(() => window.print(), 120);
+  }
+
+  function showView(viewId) {
+    ['view-auth', 'view-hub', 'view-pms', 'view-booking', 'view-docente'].forEach((id) => {
+      $(id).classList.toggle('hidden', id !== viewId);
+    });
+    const loggedIn = Boolean(state.codiceClasse && state.codiceStudente);
+    $('top-user-pill').classList.toggle('hidden', !loggedIn);
+    $('top-wallet-pill').classList.toggle('hidden', !loggedIn || !state.wallet);
+    $('btn-nav-hub').classList.toggle('hidden', !loggedIn);
+    $('btn-nav-booking').classList.toggle('hidden', !loggedIn);
+    $('btn-logout').classList.toggle('hidden', !loggedIn);
+
+    if (loggedIn) {
+      $('top-user-pill').textContent = `👤 ${state.codiceStudente} · ${state.codiceClasse}`;
+      if (state.wallet) {
+        $('top-wallet-pill').textContent = `💳 Wallet: ${eur(state.wallet.saldo)}`;
+      }
+    }
+
+    if (viewId !== 'view-pms') {
+      applyTheme('#0f766e', '#d97706');
+      $('top-logo').textContent = '🏨';
+      $('top-title').textContent = 'HotelScuola PMS';
+      $('top-sub').textContent = 'Laboratorio Alberghiero Privacy-by-Design';
+    }
+  }
+
+  // ---- URL & SUBDOMAIN ROUTER ----
+  function detectRouteIntent() {
+    const url = new URL(window.location.href);
+    const qBooking = url.searchParams.get('booking');
+    const qResort = url.searchParams.get('resort');
+    const path = url.pathname.replace(/\/+$/, '');
+
+    if (qBooking) return { mode: 'booking', slug: qBooking.toLowerCase() };
+    if (qResort) return { mode: 'resort', slug: qResort.toLowerCase() };
+
+    const mBooking = path.match(/^\/booking\/([a-z0-9-]+)$/i);
+    if (mBooking) return { mode: 'booking', slug: mBooking[1].toLowerCase() };
+    if (path === '/booking') return { mode: 'booking_dir', slug: null };
+
+    const mResort = path.match(/^\/r\/([a-z0-9-]+)$/i);
+    if (mResort) return { mode: 'resort', slug: mResort[1].toLowerCase() };
+
+    // Predisposizione automatica per sottodomini personalizzati (es. masseria-ulivi.miodominio.it)
+    const host = url.hostname.toLowerCase();
+    const parts = host.split('.');
+    const isStandardHost = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.vercel.app') || /^\d+\.\d+\.\d+\.\d+$/.test(host);
+    if (!isStandardHost && parts.length >= 3) {
+      const sub = parts[0];
+      if (!['www', 'pms', 'app', 'hotelscuola'].includes(sub)) {
+        return { mode: 'booking', slug: sub };
+      }
+    }
+    return { mode: null, slug: null };
+  }
+
+  // ---- SESSION & HEALTH CHECK ----
+  async function checkBackendHealth() {
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      const banner = $('db-status-banner');
+      if (!data.configured) {
+        banner.innerHTML = '⚠️ <strong>Database Supabase non configurato su Vercel:</strong> imposta le variabili <code>SUPABASE_URL</code> e <code>SUPABASE_KEY</code> (le stesse di ContaScuola) nelle impostazioni del progetto Vercel.';
+        banner.classList.remove('hidden');
+      } else if (!data.pms_ready) {
+        banner.innerHTML = `⚠️ <strong>Schema PMS non ancora creato su Supabase:</strong> esegui il file <code>supabase/schema_hotelscuola.sql</code> nel tuo Supabase SQL Editor. (${esc(data.error || '')})`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    } catch (_) {
+      // ignore offline
+    }
+  }
+
+  function saveSession() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        codiceClasse: state.codiceClasse,
+        codiceStudente: state.codiceStudente
+      }));
+    } catch (_) {}
+  }
+
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const s = JSON.parse(raw);
+      if (s && s.codiceClasse && s.codiceStudente) {
+        state.codiceClasse = s.codiceClasse;
+        state.codiceStudente = s.codiceStudente;
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  // ---- HUB DI CLASSE ----
+  async function loadHub(skipRoute = false) {
+    try {
+      const data = await api('list_hub');
+      state.myResorts = data.myResorts || [];
+      state.vetrinaResorts = data.vetrinaResorts || [];
+      state.wallet = data.wallet || { saldo: 1500, speso_totale: 0, prenotazioni_fatte: 0 };
+
+      if (!skipRoute && state.routeIntent.slug) {
+        const intent = { ...state.routeIntent };
+        state.routeIntent = { mode: null, slug: null };
+        if (intent.mode === 'resort') {
+          const mine = state.myResorts.find((r) => r.slug === intent.slug);
+          if (mine) {
+            await openResortPms(mine.id);
+            return;
+          }
+        }
+        const target = state.vetrinaResorts.find((r) => r.slug === intent.slug);
+        if (target) {
+          openBookingDetail(target);
+          return;
+        }
+        try {
+          const pub = await api('get_resort_by_slug', { slug: intent.slug });
+          if (pub.resort) {
+            openBookingDetail(pub.resort);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      renderHub();
+      showView('view-hub');
+    } catch (err) {
+      toast(err.message, 'err');
+      showView('view-auth');
+    }
+  }
+
+  function renderHub() {
+    const myBox = $('hub-my-resorts');
+    if (!state.myResorts.length) {
+      myBox.innerHTML = `
+        <div class="info-banner" style="grid-column:1/-1;margin:0;">
+          👋 Non hai ancora un'azienda turistica nella classe <strong>${esc(state.codiceClasse)}</strong>.<br/>
+          Clicca <strong>➕ Crea Nuova Azienda</strong> per fondare il tuo Hotel/Eco-Resort/Masseria, oppure <strong>🤝 Unisciti a un Gruppo</strong> se lavori in team con un compagno!
+        </div>`;
+    } else {
+      myBox.innerHTML = state.myResorts.map((r) => {
+        const cams = Array.isArray(r.camere) ? r.camere : [];
+        const occ = cams.filter((c) => c.stato === 'Occupata').length;
+        const membri = Array.isArray(r.membri) ? r.membri : [r.owner_studente];
+        return `
+          <div class="resort-card">
+            <div class="resort-card-banner" style="background:linear-gradient(135deg, ${esc(r.colore_primario || '#0f766e')}, #0f172a);">
+              <div>
+                <div style="font-size:1.5rem;">${esc(r.logo_emoji || '🏨')}</div>
+                <div style="font-weight:800;font-size:1.05rem;">${esc(r.nome)}</div>
+                <div style="font-size:0.78rem;opacity:0.88;">${esc(r.tipologia)} · ${esc(r.categoria)} · ${esc(r.comune)}</div>
+              </div>
+              <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">/${esc(r.slug)}</span>
+            </div>
+            <div class="resort-card-body">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-info">🛏️ ${cams.length} camere (${occ} occ.)</span>
+                <span class="badge badge-neutral">🤝 Team: ${esc(membri.join(', '))}</span>
+                <span class="badge badge-ok">Invito: ${esc(r.codice_invito)}</span>
+              </div>
+              <div style="font-size:0.82rem;color:var(--muted);">${esc((r.descrizione || '').slice(0, 120))}</div>
+            </div>
+            <div class="resort-card-footer">
+              <button class="btn btn-primary btn-sm" data-open-pms="${r.id}">🖥️ Apri PMS</button>
+              <button class="btn btn-outline btn-sm" data-open-vetrina-slug="${esc(r.slug)}">🌐 Vetrina</button>
+              <button class="btn btn-outline btn-sm" data-copy-slug="${esc(r.slug)}">🔗 Copia Link</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    $('hub-vetrina-count').textContent = `${state.vetrinaResorts.length} strutture attive`;
+    const vetBox = $('hub-vetrina-preview');
+    if (!state.vetrinaResorts.length) {
+      vetBox.innerHTML = '<div style="color:var(--muted);font-size:0.88rem;">Nessuna struttura pubblicata ancora in classe.</div>';
+    } else {
+      vetBox.innerHTML = state.vetrinaResorts.map((r) => renderVetrinaCard(r)).join('');
+    }
+  }
+
+  function renderVetrinaCard(r) {
+    const cams = Array.isArray(r.camere) ? r.camere : [];
+    const minPrice = cams.length ? Math.min(...cams.map((c) => Number(c.tariffa) || 0)) : 0;
+    return `
+      <div class="resort-card">
+        <div class="resort-card-banner" style="background:linear-gradient(135deg, ${esc(r.colore_primario || '#0f766e')}, ${esc(r.colore_accento || '#d97706')});">
+          <div>
+            <div style="font-size:1.4rem;">${esc(r.logo_emoji || '🏨')}</div>
+            <div style="font-weight:800;font-size:1.02rem;">${esc(r.nome)}</div>
+            <div style="font-size:0.78rem;opacity:0.9;">${esc(r.tipologia)} ${esc(r.categoria)} · ${esc(r.comune)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.7rem;opacity:0.85;">DA</div>
+            <div style="font-weight:800;font-size:1.05rem;">${eur(minPrice)}</div>
+            <div style="font-size:0.68rem;opacity:0.85;">/notte</div>
+          </div>
+        </div>
+        <div class="resort-card-body">
+          <div style="font-size:0.83rem;color:#334155;">${esc((r.descrizione || 'Struttura turistica didattica.').slice(0, 140))}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+            <span class="badge badge-neutral">🛏️ ${cams.length} camere</span>
+            <span class="badge badge-info">${esc(r.trattamento_base || 'B&B')}</span>
+            <span class="badge badge-ok">Gestita da ${esc((r.membri || [r.owner_studente]).join(', '))}</span>
+          </div>
+        </div>
+        <div class="resort-card-footer">
+          <button class="btn btn-accent btn-sm" style="flex:1;" data-open-vetrina-slug="${esc(r.slug)}">🌐 Visita & Prenota col Wallet</button>
+        </div>
+      </div>`;
+  }
+
+  // ---- MODALI CREA & UNISCITI RESORT ----
+  function openCreateResortModal() {
+    openModal(`
+      <div class="modal-header">
+        <h3>➕ Crea la Tua Azienda Turistica</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-create-resort">
+        <div class="form-grid">
+          <div class="field">
+            <label>Nome della Struttura *</label>
+            <input name="nome" required placeholder="Es. Masseria Ulivi del Salento" />
+          </div>
+          <div class="field">
+            <label>Indirizzo Personalizzato (slug)</label>
+            <input name="slug" placeholder="Es. masseria-ulivi (opzionale)" />
+            <small>Diventerà il link della tua azienda sul portale!</small>
+          </div>
+          <div class="field">
+            <label>Tipologia Struttura</label>
+            <select name="tipologia">
+              <option value="Eco-Resort">🌿 Eco-Resort</option>
+              <option value="Hotel">🏨 Hotel</option>
+              <option value="Masseria">🫒 Masseria / Dimora Storica</option>
+              <option value="B&B">🏡 B&B Boutique</option>
+              <option value="Villaggio Turistico">🏖️ Villaggio Turistico</option>
+              <option value="Agriturismo">🍇 Agriturismo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Categoria / Stelle</label>
+            <input name="categoria" value="4★" />
+          </div>
+          <div class="field">
+            <label>Comune</label>
+            <input name="comune" value="Casarano (LE)" />
+          </div>
+          <div class="field">
+            <label>Questura (TULPS)</label>
+            <input name="questura" value="Questura di Lecce" />
+          </div>
+          <div class="field">
+            <label>Imposta di Soggiorno (€/ospite/notte)</label>
+            <input name="imposta_soggiorno" type="number" step="0.50" min="0" value="2.00" />
+          </div>
+          <div class="field">
+            <label>Trattamento Base</label>
+            <select name="trattamento_base">
+              <option value="B&B">B&B</option>
+              <option value="Mezza Pensione">Mezza Pensione</option>
+              <option value="Pensione Completa">Pensione Completa</option>
+              <option value="All-Inclusive">All-Inclusive</option>
+              <option value="Solo Pernottamento">Solo Pernottamento</option>
+            </select>
+          </div>
+        </div>
+        <div class="info-banner" style="margin-top:8px;">
+          ✨ La struttura verrà creata subito con camere, menù ristorante (con allergeni) e catalogo Spa pronti da personalizzare nella scheda <strong>⚙️ Il Mio Resort</strong>!
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">🚀 Crea Azienda & Apri PMS</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-create-resort').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const resort = Object.fromEntries(fd.entries());
+      try {
+        const res = await api('create_resort', { resort });
+        closeModal();
+        toast(`Struttura "${res.resort.nome}" creata! Codice invito team: ${res.resort.codice_invito}`, 'ok');
+        await loadHub(true);
+        await openResortPms(res.resort.id);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+  }
+
+  function openJoinResortModal() {
+    openModal(`
+      <div class="modal-header">
+        <h3>🤝 Unisciti a un Resort di Gruppo</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-join">
+        <div class="field">
+          <label>Codice Invito del Gruppo</label>
+          <input name="codice_invito" required placeholder="Es. MASS-4821" style="text-transform:uppercase;" />
+          <small>Chiedi il Codice Invito al compagno che ha creato il resort (si trova nella scheda ⚙️ Il Mio Resort).</small>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">🤝 Entra nel Team</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-join').onsubmit = async (e) => {
+      e.preventDefault();
+      const code = new FormData(e.target).get('codice_invito');
+      try {
+        const res = await api('join_resort', { codice_invito: code });
+        closeModal();
+        toast(`Ora fai parte del team di "${res.resort.nome}"!`, 'ok');
+        await loadHub(true);
+        await openResortPms(res.resort.id);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+  }
+
+  // ---- APERTURA & RENDERING PMS DEL RESORT ----
+  async function openResortPms(resortId) {
+    try {
+      const data = await api('load_resort_full', { resort_id: resortId });
+      state.activeResort = data.resort;
+      state.resortData = {
+        prenotazioni: data.prenotazioni || [],
+        alloggiati: data.alloggiati || [],
+        istat: data.istat || [],
+        fatture: data.fatture || [],
+        richieste_acquisto: data.richieste_acquisto || [],
+        reparti_log: data.reparti_log || [],
+        class_wallets: data.class_wallets || []
+      };
+      state.fbCart = [];
+      renderPmsAll();
+      showView('view-pms');
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function renderPmsAll() {
+    const r = state.activeResort;
+    if (!r) return;
+    applyTheme(r.colore_primario || '#0f766e', r.colore_accento || '#d97706');
+    $('top-logo').textContent = r.logo_emoji || '🏨';
+    $('top-title').textContent = r.nome;
+    $('top-sub').textContent = `${r.tipologia} ${r.categoria} · /${r.slug}`;
+
+    $('pms-hdr-emoji').textContent = r.logo_emoji || '🏨';
+    $('pms-hdr-nome').textContent = r.nome;
+    $('pms-hdr-cat').textContent = `${r.tipologia} ${r.categoria}`;
+    const csActive = Boolean(r.contascuola_classe && r.contascuola_studente);
+    $('pms-hdr-cs-badge').textContent = csActive
+      ? `🔗 ContaScuola: ${r.contascuola_classe} / ${r.contascuola_studente}`
+      : '⚠️ Ponte ContaScuola non impostato';
+    $('pms-hdr-cs-badge').className = csActive ? 'badge badge-ok' : 'badge badge-warn';
+    $('pms-hdr-meta').textContent = `${r.comune} · ${r.questura} · Imp. Sogg. ${eur(r.imposta_soggiorno)}/osp/notte · Team: ${(r.membri || [r.owner_studente]).join(', ')}`;
+
+    renderFrontDesk();
+    renderHousekeeping();
+    renderRistorante();
+    renderSpa();
+    renderTulpsIstat();
+    renderEconomato();
+    renderConfigTab();
+  }
+
+  function switchPmsTab(tabName) {
+    state.activeTab = tabName;
+    document.querySelectorAll('#pms-tabs .tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === tabName);
+    });
+    document.querySelectorAll('#view-pms .tab-panel').forEach((p) => {
+      p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
+    });
+  }
+
+  // ---- TAB 1: FRONT DESK ----
+  function renderFrontDesk() {
+    const r = state.activeResort;
+    const cams = Array.isArray(r.camere) ? r.camere : [];
+    const prens = state.resortData.prenotazioni;
+    const fatts = state.resortData.fatture;
+
+    const camTot = cams.length;
+    const camOcc = cams.filter((c) => c.stato === 'Occupata').length;
+    const occPct = camTot > 0 ? Math.round((camOcc / camTot) * 100) : 0;
+    const fatturato = fatts.reduce((s, f) => s + Number(f.totale_documento || 0), 0);
+    const activePrens = prens.filter((p) => p.stato !== 'Annullata');
+    const roomRev = activePrens.reduce((s, p) => s + Number(p.totale_soggiorno || 0), 0);
+    const nightsSold = activePrens.reduce((s, p) => s + Number(p.notti || 0), 0);
+    const adr = nightsSold > 0 ? roomRev / nightsSold : 0;
+    const revpar = camTot > 0 ? (adr * occPct) / 100 : 0;
+    const pendingBooking = prens.filter((p) => p.stato === 'Confermata Booking');
+
+    $('fd-kpis').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Occupazione (Occ)</div>
+        <div class="kpi-value">${occPct}%</div>
+        <div class="kpi-sub">${camOcc} occupate su ${camTot} camere</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ADR (Tariffa Media)</div>
+        <div class="kpi-value">${eur(adr)}</div>
+        <div class="kpi-sub">${nightsSold} notti vendute</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">RevPAR</div>
+        <div class="kpi-value">${eur(revpar)}</div>
+        <div class="kpi-sub">Ricavo per camera disp.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Fatturato Emesso</div>
+        <div class="kpi-value">${eur(fatturato)}</div>
+        <div class="kpi-sub">${fatts.length} documenti fiscali</div>
+      </div>
+    `;
+
+    // Arrivi da Booking di Classe
+    const arrCard = $('fd-booking-arrivals-card');
+    if (pendingBooking.length > 0) {
+      arrCard.classList.remove('hidden');
+      $('fd-booking-arrivals-list').innerHTML = pendingBooking.map((p) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <strong>${esc(p.codice_prenotazione)}</strong> · ${esc(p.cliente)}
+            <span class="badge badge-info">Cam. ${esc(p.numero_camera)} (${esc(p.tipologia_camera)})</span>
+            <span class="badge badge-warn">Wallet ${esc(p.wallet_studente || '')}</span>
+            <div style="font-size:0.8rem;color:var(--muted);">${esc(p.check_in)} → ${esc(p.check_out)} (${p.notti} notti, ${p.numero_ospiti} ospiti) · Soggiorno ${eur(p.totale_soggiorno)}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" data-confirm-booking="${p.id}">✅ Effettua Check-in</button>
+        </div>
+      `).join('');
+    } else {
+      arrCard.classList.add('hidden');
+    }
+
+    // Quadro Camere
+    $('fd-rooms-grid').innerHTML = cams.map((c) => {
+      const cls = c.stato === 'Occupata' ? 'occ' : (c.stato === 'Manutenzione' ? 'maint' : 'disp');
+      const pulBadge = c.statoPulizia === 'Pulita'
+        ? 'badge-ok'
+        : (c.statoPulizia === 'Manutenzione' ? 'badge-danger' : 'badge-warn');
+      const ospite = prens.find((p) => String(p.id_camera) === String(c.id) && p.stato === 'Check-In Eseguito');
+      return `
+        <div class="room-tile ${cls}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:1.05rem;">Cam. ${esc(c.numero)}</strong>
+            <span class="badge ${c.stato === 'Occupata' ? 'badge-danger' : 'badge-ok'}">${esc(c.stato)}</span>
+          </div>
+          <div style="font-size:0.82rem;color:#334155;">${esc(c.tipologia)} · Max ${c.posti || 2} pax</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:800;">${eur(c.tariffa)}<small style="font-weight:400;">/notte</small></span>
+            <span class="badge ${pulBadge}">🧹 ${esc(c.statoPulizia || 'Pulita')}</span>
+          </div>
+          ${ospite
+            ? `<div style="font-size:0.78rem;background:rgba(255,255,255,0.75);padding:6px 8px;border-radius:8px;margin-top:4px;">
+                 👤 <strong>${esc(ospite.cliente)}</strong><br/>Out: ${esc(ospite.check_out)} · Conto: ${eur(ospite.totale_conto)}
+               </div>`
+            : `<button class="btn btn-outline btn-sm" style="margin-top:4px;" data-quick-checkin="${esc(c.id)}">➕ Check-in qui</button>`}
+        </div>`;
+    }).join('');
+
+    // Tabella Prenotazioni
+    const pBody = $('fd-prenotazioni-body');
+    if (!prens.length) {
+      pBody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;">Nessuna prenotazione registrata. Clicca "+ Nuovo Check-in" per iniziare.</td></tr>';
+    } else {
+      pBody.innerHTML = prens.map((p) => {
+        const badgeCls = p.stato === 'Saldato (Check-Out)' ? 'badge-ok' : (p.stato === 'Confermata Booking' ? 'badge-warn' : 'badge-info');
+        let actionBtn = '<span style="color:var(--muted);font-size:0.78rem;">Chiuso</span>';
+        if (p.stato === 'Confermata Booking') {
+          actionBtn = `<button class="btn btn-primary btn-sm" data-confirm-booking="${p.id}">✅ Check-in</button>`;
+        } else if (p.stato === 'Check-In Eseguito') {
+          actionBtn = `<button class="btn btn-accent btn-sm" data-open-checkout="${p.id}">🧾 Check-out</button>`;
+        }
+        return `
+          <tr>
+            <td><strong>${esc(p.codice_prenotazione)}</strong></td>
+            <td>${esc(p.cliente)}<div style="font-size:0.74rem;color:var(--muted);">${p.numero_ospiti} ospiti · ${esc(p.trattamento)}</div></td>
+            <td>Cam. ${esc(p.numero_camera)}</td>
+            <td>${esc(p.check_in)} → ${esc(p.check_out)} (${p.notti}n)</td>
+            <td><span class="badge badge-neutral">${esc(p.canale)}</span></td>
+            <td>${eur(p.totale_soggiorno)}</td>
+            <td>${eur(p.extra_servizi)}</td>
+            <td><strong>${eur(p.totale_conto)}</strong></td>
+            <td><span class="badge ${badgeCls}">${esc(p.stato)}</span></td>
+            <td>${actionBtn}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    // Planning Calendario 14 giorni (Tableau)
+    renderPlanningTableau();
+
+    // Tabella Fatture
+    const fBody = $('fd-fatture-body');
+    if (!fatts.length) {
+      fBody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:16px;">Nessun documento fiscale ancora emesso.</td></tr>';
+    } else {
+      fBody.innerHTML = fatts.map((f) => `
+        <tr>
+          <td><strong>${esc(f.numero_documento)}</strong></td>
+          <td>${esc(f.tipo_documento)}</td>
+          <td>${esc(f.data_emissione)}</td>
+          <td>${esc(f.cliente)}</td>
+          <td>${eur(f.imponibile)}</td>
+          <td>${eur(f.iva)}</td>
+          <td>${eur(f.imposta_soggiorno)}</td>
+          <td><strong>${eur(f.totale_documento)}</strong></td>
+          <td>${f.inviata_contascuola ? '<span class="badge badge-ok">✅ Inviata</span>' : '<span class="badge badge-neutral">Locale</span>'}</td>
+          <td><button class="btn btn-outline btn-sm" data-print-fattura="${f.id}">🖨️</button></td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function renderPlanningTableau() {
+    const r = state.activeResort;
+    const wrap = $('fd-planning-wrap');
+    if (!r || !wrap) return;
+    const cams = Array.isArray(r.camere) ? r.camere : [];
+    const activePrens = (state.resortData.prenotazioni || []).filter(
+      (p) => p.stato === 'Check-In Eseguito' || p.stato === 'Confermata Booking'
+    );
+    const todayStr = todayISO(0);
+    const days = [];
+    for (let i = 0; i < 14; i++) {
+      const iso = todayISO(state.planningOffsetDays + i);
+      const d = new Date(iso + 'T12:00:00');
+      const wd = d.toLocaleDateString('it-IT', { weekday: 'short' });
+      const ddmm = d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
+      days.push({ iso, wd, ddmm, isToday: iso === todayStr });
+    }
+
+    const headCols = days.map((d) =>
+      `<th class="${d.isToday ? 'tableau-today' : ''}"><div>${esc(d.wd)}</div><div>${esc(d.ddmm)}</div></th>`
+    ).join('');
+
+    const bodyRows = cams.map((c) => {
+      const cells = days.map((d) => {
+        const match = activePrens.find(
+          (p) => String(p.id_camera) === String(c.id) && p.check_in <= d.iso && d.iso < p.check_out
+        );
+        if (match) {
+          const cls = match.stato === 'Confermata Booking' ? 'tableau-cell-bkg' : 'tableau-cell-occ';
+          const shortName = String(match.cliente || 'Ospite').split(/\s+/)[0].slice(0, 9);
+          return `<td class="${cls}" title="${esc(match.cliente)} (${esc(match.check_in)} → ${esc(match.check_out)}) · ${esc(match.stato)}">${esc(shortName)}</td>`;
+        }
+        return `<td class="tableau-cell-free" data-plan-cell="${esc(c.id)}" data-plan-date="${d.iso}" title="Cam. ${esc(c.numero)} libera il ${d.ddmm} — clicca per Check-in">·</td>`;
+      }).join('');
+      return `<tr><td class="tableau-room-col">Cam. ${esc(c.numero)}<div style="font-size:0.68rem;font-weight:400;color:var(--muted);">${esc(c.tipologia)}</div></td>${cells}</tr>`;
+    }).join('');
+
+    wrap.innerHTML = `<table class="tableau-table"><thead><tr><th class="tableau-room-col">Camera</th>${headCols}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+  }
+
+  function openChargeServizioModal() {
+    const r = state.activeResort;
+    const activePrens = (state.resortData.prenotazioni || []).filter((p) => p.stato === 'Check-In Eseguito');
+    if (!activePrens.length) {
+      toast('Nessuna camera attualmente occupata per addebitare un servizio.', 'warn');
+      return;
+    }
+    const servizi = Array.isArray(r.servizi) ? r.servizi : [];
+    if (!servizi.length) {
+      toast('Nessun servizio configurato. Aggiungili nella scheda ⚙️ Il Mio Resort!', 'warn');
+      return;
+    }
+    openModal(`
+      <div class="modal-header">
+        <h3>🎯 Addebita Servizio Extra / Esperienza in Camera</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-srv-charge">
+        <div class="field">
+          <label>Camera / Ospite in Casa *</label>
+          <select name="prenotazione_id" required>
+            ${activePrens.map((p) => `<option value="${p.id}">Cam. ${esc(p.numero_camera)} — ${esc(p.cliente)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label>Servizio / Esperienza *</label>
+          <select name="servizio_id" required>
+            ${servizi.map((s) => `<option value="${esc(s.id)}">${esc(s.descrizione)} — ${eur(s.prezzo)} (${esc(s.tipoAddebito || 'Una tantum')})</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Quantità (giorni / persone / unità)</label>
+            <input name="qty" type="number" min="1" max="30" value="1" required />
+          </div>
+          <div class="field">
+            <label>Note (opzionale)</label>
+            <input name="note" placeholder="Es. Degustazione ore 18:00" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%;margin-top:6px;">✅ Addebita sul Conto Camera</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-srv-charge').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const srv = servizi.find((s) => String(s.id) === String(fd.get('servizio_id')));
+      if (!srv) return;
+      const qty = Math.max(1, parseInt(fd.get('qty'), 10) || 1);
+      const note = String(fd.get('note') || '').trim();
+      const importo = Math.round((Number(srv.prezzo) || 0) * qty * 100) / 100;
+      try {
+        await api('add_extra_charge', {
+          resort_id: r.id,
+          prenotazione_id: Number(fd.get('prenotazione_id')),
+          reparto: 'Servizi Extra',
+          dettaglio: `${qty}× ${srv.descrizione}${note ? ' (' + note + ')' : ''}`,
+          importo
+        });
+        closeModal();
+        toast(`Servizio "${srv.descrizione}" (${eur(importo)}) addebitato in camera!`, 'ok');
+        await openResortPms(r.id);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+  }
+
+  function openCheckinModal(preselectedCamId = '', preselectedDate = '') {
+    const r = state.activeResort;
+    const freeCams = (r.camere || []).filter((c) => c.stato !== 'Occupata' && c.stato !== 'Manutenzione');
+    if (!freeCams.length) {
+      toast('Nessuna camera disponibile al momento! Effettua prima un check-out.', 'warn');
+      return;
+    }
+    const wallets = state.resortData.class_wallets || [];
+    const inVal = preselectedDate || todayISO(0);
+    const outDateObj = new Date(inVal + 'T12:00:00');
+    outDateObj.setDate(outDateObj.getDate() + 2);
+    const outVal = outDateObj.toISOString().slice(0, 10);
+
+    openModal(`
+      <div class="modal-header">
+        <h3>➕ Nuovo Check-in Diretto (Front Desk)</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-checkin">
+        <div class="form-grid">
+          <div class="field">
+            <label>Camera Disponibile *</label>
+            <select name="id_camera" required>
+              ${freeCams.map((c) => `<option value="${esc(c.id)}" ${String(c.id) === String(preselectedCamId) ? 'selected' : ''}>Cam. ${esc(c.numero)} — ${esc(c.tipologia)} (${eur(c.tariffa)}/notte)</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Nominativo Ospite (fittizio) *</label>
+            <input name="cliente" required placeholder="Es. Mario Rossi" />
+          </div>
+          <div class="field">
+            <label>Check-in *</label>
+            <input name="check_in" type="date" value="${esc(inVal)}" required />
+          </div>
+          <div class="field">
+            <label>Check-out *</label>
+            <input name="check_out" type="date" value="${esc(outVal)}" required />
+          </div>
+          <div class="field">
+            <label>Numero Ospiti</label>
+            <input name="numero_ospiti" type="number" min="1" max="8" value="2" required />
+          </div>
+          <div class="field">
+            <label>Trattamento</label>
+            <input name="trattamento" value="${esc(r.trattamento_base || 'B&B')}" />
+          </div>
+          <div class="field">
+            <label>Canale Prenotazione</label>
+            <select name="canale">
+              <option value="Diretto">Diretto / Walk-in</option>
+              <option value="OTA">OTA (Booking / Expedia)</option>
+              <option value="Agenzia">Agenzia di Viaggio</option>
+              <option value="Gruppo">Gruppo Turistico</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Addebita Wallet Compagno (Opzionale)</label>
+            <select name="wallet_studente">
+              <option value="">-- Nessun Wallet (ospite simulato) --</option>
+              ${wallets.map((w) => `<option value="${esc(w.codice_studente)}">${esc(w.codice_studente)} (Saldo: ${eur(w.saldo)})</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Paese Residenza (ISTAT)</label>
+            <input name="paese_residenza" value="Italia" />
+          </div>
+          <div class="field">
+            <label>Regione / Mezzo (ISTAT)</label>
+            <input name="regione_residenza" value="${esc(r.regione_default || 'Puglia')}" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">✅ Conferma Check-in + Genera Bozza TULPS & ISTAT</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-checkin').onsubmit = async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      try {
+        await api('create_checkin', { resort_id: r.id, payload });
+        closeModal();
+        toast('Check-in registrato! Generata automaticamente bozza Alloggiati Web e ISTAT C/59.', 'ok');
+        await openResortPms(r.id);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+  }
+
+  function openCheckoutModal(prenId) {
+    const r = state.activeResort;
+    const p = state.resortData.prenotazioni.find((x) => Number(x.id) === Number(prenId));
+    if (!p) return;
+    const totServ = Number(p.totale_soggiorno || 0) + Number(p.extra_servizi || 0);
+    const imp = totServ / 1.10;
+    const iva = totServ - imp;
+    const tassa = (Number(p.notti) || 1) * (Number(p.numero_ospiti) || 1) * (Number(r.imposta_soggiorno) || 0);
+    const totDoc = totServ + tassa;
+
+    openModal(`
+      <div class="modal-header">
+        <h3>🧾 Check-out & Emissione Documento Fiscale</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <div class="info-banner">
+        <strong>${esc(p.cliente)}</strong> · Camera ${esc(p.numero_camera)} (${p.notti} notti, ${p.numero_ospiti} ospiti)<br/>
+        Soggiorno: <strong>${eur(p.totale_soggiorno)}</strong> + Extra: <strong>${eur(p.extra_servizi)}</strong> = <strong>${eur(totServ)}</strong> (Imponibile ${eur(imp)} + IVA 10% ${eur(iva)})<br/>
+        Imposta di soggiorno (<em>Esclusa Art. 15 DPR 633/72</em>): <strong>${eur(tassa)}</strong><br/>
+        <span style="font-size:1.05rem;">Totale Documento: <strong>${eur(totDoc)}</strong></span>
+      </div>
+      <form id="m-form-checkout">
+        <div class="form-grid">
+          <div class="field">
+            <label>Tipo Documento</label>
+            <select name="tipo_documento">
+              <option value="Documento Commerciale">Documento Commerciale (Privato)</option>
+              <option value="Fattura">Fattura (Azienda / P.IVA)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Metodo di Pagamento</label>
+            <select name="metodo_pagamento">
+              <option value="POS / Carta">POS / Carta di Credito</option>
+              <option value="Bonifico Bancario">Bonifico Bancario</option>
+              <option value="Contanti">Contanti</option>
+              <option value="Wallet Classe">Wallet Virtuale Classe</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Codice Fiscale / P.IVA Cliente (opzionale)</label>
+          <input name="piva_cf_cliente" placeholder="Es. 01234567890" />
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.86rem;margin:10px 0 14px;">
+          <input type="checkbox" name="invia_contascuola" checked />
+          🔗 Invia automaticamente a ContaScuola (${esc(r.contascuola_classe || r.codice_classe)} / ${esc(r.contascuola_studente || r.owner_studente)})
+        </label>
+        <button type="submit" class="btn btn-accent" style="width:100%;">✅ Completa Check-out & Emetti Documento</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-checkout').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        const res = await api('checkout_and_invoice', {
+          resort_id: r.id,
+          prenotazione_id: p.id,
+          tipo_documento: fd.get('tipo_documento'),
+          metodo_pagamento: fd.get('metodo_pagamento'),
+          piva_cf_cliente: fd.get('piva_cf_cliente'),
+          invia_contascuola: fd.get('invia_contascuola') === 'on'
+        });
+        closeModal();
+        const csMsg = res.bridge && res.bridge.inviato
+          ? ' + inviata in Prima Nota ContaScuola!'
+          : '';
+        toast(`Emesso ${res.fattura.numero_documento}${csMsg}`, 'ok');
+        await openResortPms(r.id);
+        printFattura(res.fattura);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+  }
+
+  // ---- TAB 2: HOUSEKEEPING ----
+  function renderHousekeeping() {
+    const r = state.activeResort;
+    const cams = Array.isArray(r.camere) ? r.camere : [];
+    $('hk-rooms-grid').innerHTML = cams.map((c) => {
+      const st = c.statoPulizia || 'Pulita';
+      const cls = st === 'Pulita' ? 'disp' : (st === 'Manutenzione' ? 'maint' : 'occ');
+      return `
+        <div class="room-tile ${cls}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Cam. ${esc(c.numero)}</strong>
+            <span class="badge badge-neutral">${esc(c.stato)}</span>
+          </div>
+          <div style="font-size:0.8rem;color:var(--muted);">${esc(c.tipologia)}</div>
+          <div style="font-weight:700;font-size:0.84rem;">Stato: ${esc(st)}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+            <button class="btn btn-outline btn-sm" data-hk-cam="${esc(c.id)}" data-hk-st="Pulita">✅ Pulita</button>
+            <button class="btn btn-outline btn-sm" data-hk-cam="${esc(c.id)}" data-hk-st="Da Pulire">🧹 Da Pulire</button>
+            <button class="btn btn-outline btn-sm" data-hk-cam="${esc(c.id)}" data-hk-st="In Corso">⏳ In Corso</button>
+            <button class="btn btn-outline btn-sm" data-hk-cam="${esc(c.id)}" data-hk-st="Manutenzione">🔧 Guasto</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    const logs = (state.resortData.reparti_log || []).filter((l) => l.reparto === 'Housekeeping');
+    $('hk-log-body').innerHTML = logs.length
+      ? logs.map((l) => `<tr><td>${esc(formatDateTime(l.created_at))}</td><td>Cam. ${esc(l.camera)}</td><td>${esc(l.dettaglio)}</td><td><span class="badge badge-info">${esc(l.stato)}</span></td><td>${esc(l.operatore)}</td></tr>`).join('')
+      : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Nessun intervento registrato.</td></tr>';
+  }
+
+  // ---- TAB 3: RISTORANTE & BAR ----
+  function renderRistorante() {
+    const r = state.activeResort;
+    const menu = Array.isArray(r.menu_ristorante) ? r.menu_ristorante : [];
+    const cats = ['TUTTI', ...Array.from(new Set(menu.map((m) => String(m.cat || 'Portate'))))];
+    if (!cats.includes(state.fbCatFilter)) state.fbCatFilter = 'TUTTI';
+
+    const filtersBox = $('fb-cat-filters');
+    if (filtersBox) {
+      filtersBox.innerHTML = cats.map((cat) => `
+        <button type="button" class="pill-btn ${state.fbCatFilter === cat ? 'active' : ''}" data-fb-cat="${esc(cat)}">
+          ${cat === 'TUTTI' ? 'Tutte le categorie' : esc(cat)}
+        </button>
+      `).join('');
+    }
+
+    const filtered = state.fbCatFilter === 'TUTTI'
+      ? menu.map((item, idx) => ({ item, idx }))
+      : menu.map((item, idx) => ({ item, idx })).filter(({ item }) => String(item.cat || 'Portate') === state.fbCatFilter);
+
+    $('fb-menu-grid').innerHTML = filtered.length ? filtered.map(({ item, idx }) => {
+      const fc = calcDishFoodCost(item);
+      const fcBadge = fc.hasIngredients && fc.prezzoLordo > 0
+        ? `<span class="badge ${fc.fcPct <= 30 ? 'badge-ok' : (fc.fcPct <= 38 ? 'badge-warn' : 'badge-danger')}" title="Costo porzione ${eur(fc.foodCost)} · Margine netto ${eur(fc.margine)}">🥗 FC ${fc.fcPct}%</span>`
+        : '';
+      return `
+      <div class="catalog-item">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-neutral">${esc(item.cat || 'Portata')}</span>
+            ${fcBadge}
+          </div>
+          <div style="font-weight:800;margin-top:5px;">${esc(item.nome)}</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${esc(item.desc || '')}</div>
+          ${item.allergeni ? `<div style="margin-top:6px;"><span class="badge badge-allergen">⚠️ Allergeni: ${esc(item.allergeni)}</span></div>` : ''}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;">
+          <strong>${Number(item.prezzo) > 0 ? eur(item.prezzo) : 'Incluso'}</strong>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn btn-outline btn-sm" data-fc-menu="${idx}" title="Calcola Food Cost & Distinta Base">🥗</button>
+            <button type="button" class="btn btn-outline btn-sm" data-edit-menu="${idx}" title="Modifica Piatto, Prezzo o Allergeni">✏️</button>
+            <button type="button" class="btn btn-primary btn-sm" data-fb-add="${esc(item.id)}">➕ Aggiungi</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('') : '<div style="color:var(--muted);font-size:0.86rem;">Nessun piatto in questa categoria.</div>';
+
+    const activePrens = state.resortData.prenotazioni.filter((p) => p.stato === 'Check-In Eseguito');
+    $('fb-select-pren').innerHTML = activePrens.length
+      ? activePrens.map((p) => `<option value="${p.id}">Cam. ${esc(p.numero_camera)} — ${esc(p.cliente)}</option>`).join('')
+      : '<option value="">-- Nessuna camera occupata --</option>';
+
+    renderFbCart();
+
+    const logs = (state.resortData.reparti_log || []).filter((l) => l.reparto === 'Ristorante');
+    $('fb-log-list').innerHTML = logs.length
+      ? logs.slice(0, 8).map((l) => `<div style="font-size:0.8rem;padding:7px 0;border-bottom:1px solid var(--border);"><strong>Cam. ${esc(l.camera)}</strong> (${esc(l.cliente)}) · ${esc(l.dettaglio)} · <strong>${eur(l.importo)}</strong></div>`).join('')
+      : '<div style="font-size:0.8rem;color:var(--muted);">Nessuna comanda ancora inviata.</div>';
+  }
+
+  function renderFbCart() {
+    const box = $('fb-cart-list');
+    if (!state.fbCart.length) {
+      box.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;">Seleziona i piatti dal menù a sinistra per comporre la comanda.</div>';
+      $('fb-cart-total').textContent = eur(0);
+      return;
+    }
+    const tot = state.fbCart.reduce((s, x) => s + Number(x.prezzo || 0) * x.qty, 0);
+    box.innerHTML = state.fbCart.map((x, idx) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">
+        <div><strong>${x.qty}×</strong> ${esc(x.nome)}</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span>${eur(Number(x.prezzo || 0) * x.qty)}</span>
+          <button class="btn btn-outline btn-sm" data-fb-rem="${idx}">✕</button>
+        </div>
+      </div>
+    `).join('');
+    $('fb-cart-total').textContent = eur(tot);
+  }
+
+  // ---- TAB 4: SPA & BENESSERE ----
+  function renderSpa() {
+    const r = state.activeResort;
+    const spa = Array.isArray(r.catalogo_spa) ? r.catalogo_spa : [];
+    $('spa-catalog-grid').innerHTML = spa.map((item) => `
+      <div class="catalog-item">
+        <div>
+          <span class="badge badge-info">${esc(item.cat || 'Benessere')} ${item.durata ? '· ' + esc(item.durata) : ''}</span>
+          <div style="font-weight:800;margin-top:5px;">${esc(item.nome)}</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${esc(item.desc || '')}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+          <strong>${Number(item.prezzo) > 0 ? eur(item.prezzo) : 'Incluso'}</strong>
+          <button class="btn btn-outline btn-sm" data-spa-pick="${esc(item.id)}">Seleziona</button>
+        </div>
+      </div>
+    `).join('');
+
+    const activePrens = state.resortData.prenotazioni.filter((p) => p.stato === 'Check-In Eseguito');
+    $('spa-select-pren').innerHTML = activePrens.length
+      ? activePrens.map((p) => `<option value="${p.id}">Cam. ${esc(p.numero_camera)} — ${esc(p.cliente)}</option>`).join('')
+      : '<option value="">-- Nessuna camera occupata --</option>';
+
+    $('spa-select-tratt').innerHTML = spa.map((s) => `<option value="${esc(s.id)}">${esc(s.nome)} (${Number(s.prezzo) > 0 ? eur(s.prezzo) : 'Incluso'})</option>`).join('');
+
+    const logs = (state.resortData.reparti_log || []).filter((l) => l.reparto === 'Spa');
+    $('spa-log-list').innerHTML = logs.length
+      ? logs.slice(0, 8).map((l) => `<div style="font-size:0.8rem;padding:7px 0;border-bottom:1px solid var(--border);"><strong>Cam. ${esc(l.camera)}</strong> (${esc(l.cliente)}) · ${esc(l.dettaglio)} · <strong>${eur(l.importo)}</strong></div>`).join('')
+      : '<div style="font-size:0.8rem;color:var(--muted);">Nessun trattamento Spa prenotato.</div>';
+  }
+
+  // ---- TAB 5: ALLOGGIATI WEB (TULPS) & ISTAT ----
+  function renderTulpsIstat() {
+    const all = state.resortData.alloggiati || [];
+    $('tulps-table-body').innerHTML = all.length
+      ? all.map((s) => {
+          const sent = s.stato_invio === 'Inviata a Questura';
+          return `
+            <tr>
+              <td><strong>${esc(s.codice_schedina)}</strong></td>
+              <td>${esc(s.tipo_alloggiato)}</td>
+              <td><strong>${esc(s.cognome)} ${esc(s.nome)}</strong><div style="font-size:0.74rem;color:var(--muted);">${esc(s.cittadinanza)} · ${esc(s.sesso)}</div></td>
+              <td>${esc(s.tipo_documento || '-')} ${esc(s.numero_documento || '(mancante)')}</td>
+              <td>${esc(s.data_arrivo)} (${s.giorni_permanenza} gg)</td>
+              <td><span class="badge ${sent ? 'badge-ok' : 'badge-warn'}">${esc(s.stato_invio)}</span>${s.protocollo_ps ? `<div style="font-size:0.72rem;color:var(--muted);">${esc(s.protocollo_ps)}</div>` : ''}</td>
+              <td style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" data-edit-schedina="${s.id}">${sent ? '✏️ Vedi' : '📤 Compila & Invia'}</button>
+                ${sent ? `<button class="btn btn-outline btn-sm" data-print-schedina="${s.id}">🖨️</button>` : ''}
+              </td>
+            </tr>`;
+        }).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:14px;">Nessuna schedina PS. Le bozze si generano in automatico ad ogni Check-in!</td></tr>';
+
+    const ist = state.resortData.istat || [];
+    $('istat-table-body').innerHTML = ist.length
+      ? ist.map((m) => {
+          const sent = m.stato_invio === 'Trasmesso ISTAT';
+          return `
+            <tr>
+              <td><strong>${esc(m.codice_movimento)}</strong></td>
+              <td><span class="badge ${m.tipo_movimento === 'Arrivo' ? 'badge-info' : 'badge-neutral'}">${esc(m.tipo_movimento)}</span></td>
+              <td>${esc(m.paese_residenza)} ${m.regione_residenza ? '(' + esc(m.regione_residenza) + ')' : ''}</td>
+              <td>${esc(m.mezzo_trasporto)}</td>
+              <td>${m.numero_ospiti}</td>
+              <td>${m.notti_previste}</td>
+              <td><span class="badge ${sent ? 'badge-ok' : 'badge-warn'}">${esc(m.stato_invio)}</span></td>
+              <td>${sent ? '✅' : `<button class="btn btn-primary btn-sm" data-send-istat="${m.id}">📤 Trasmetti</button>`}</td>
+            </tr>`;
+        }).join('')
+      : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">Nessuna movimentazione ISTAT registrata.</td></tr>';
+  }
+
+  function openSchedinaModal(schedina = null) {
+    const r = state.activeResort;
+    const s = schedina || {
+      tipo_alloggiato: '16 - Ospite Singolo',
+      cognome: '',
+      nome: '',
+      sesso: 'M',
+      data_nascita: '1990-05-15',
+      comune_nascita: r.comune || '',
+      cittadinanza: 'Italiana',
+      tipo_documento: 'Carta Identità',
+      numero_documento: '',
+      luogo_rilascio: r.comune || '',
+      data_arrivo: todayISO(0),
+      giorni_permanenza: 2
+    };
+    const tipi = [
+      '16 - Ospite Singolo',
+      '17 - Capo Famiglia',
+      '18 - Capo Gruppo',
+      '19 - Familiare (doc. non richiesto)',
+      '20 - Membro Gruppo (doc. non richiesto)'
+    ];
+    openModal(`
+      <div class="modal-header">
+        <h3>🛂 Schedina Alloggiati Web (TULPS Art. 109)</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-schedina">
+        <div class="form-grid">
+          <div class="field">
+            <label>Tipo Alloggiato *</label>
+            <select name="tipo_alloggiato">
+              ${tipi.map((t) => `<option value="${esc(t)}" ${s.tipo_alloggiato === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Sesso</label>
+            <select name="sesso">
+              <option value="M" ${s.sesso === 'M' ? 'selected' : ''}>M</option>
+              <option value="F" ${s.sesso === 'F' ? 'selected' : ''}>F</option>
+            </select>
+          </div>
+          <div class="field"><label>Cognome *</label><input name="cognome" required value="${esc(s.cognome)}" /></div>
+          <div class="field"><label>Nome *</label><input name="nome" required value="${esc(s.nome)}" /></div>
+          <div class="field"><label>Data di Nascita</label><input name="data_nascita" type="date" value="${esc(s.data_nascita || '')}" /></div>
+          <div class="field"><label>Comune / Stato Nascita</label><input name="comune_nascita" value="${esc(s.comune_nascita || '')}" /></div>
+          <div class="field"><label>Cittadinanza</label><input name="cittadinanza" value="${esc(s.cittadinanza || 'Italiana')}" /></div>
+          <div class="field">
+            <label>Tipo Documento</label>
+            <select name="tipo_documento">
+              <option value="Carta Identità" ${s.tipo_documento === 'Carta Identità' ? 'selected' : ''}>Carta d'Identità (IDENT)</option>
+              <option value="Passaporto" ${s.tipo_documento === 'Passaporto' ? 'selected' : ''}>Passaporto (PASOR)</option>
+              <option value="Patente" ${s.tipo_documento === 'Patente' ? 'selected' : ''}>Patente (PATEN)</option>
+            </select>
+          </div>
+          <div class="field"><label>Numero Documento (obbl. 16/17/18)</label><input name="numero_documento" value="${esc(s.numero_documento || '')}" placeholder="Es. CA12345AB" /></div>
+          <div class="field"><label>Luogo Rilascio</label><input name="luogo_rilascio" value="${esc(s.luogo_rilascio || '')}" /></div>
+          <div class="field"><label>Data Arrivo</label><input name="data_arrivo" type="date" value="${esc(s.data_arrivo || todayISO(0))}" /></div>
+          <div class="field"><label>Giorni Permanenza</label><input name="giorni_permanenza" type="number" min="1" value="${s.giorni_permanenza || 1}" /></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">📤 Trasmetti alla Questura (${esc(r.questura)})</button>
+          <button type="button" id="m-btn-save-draft" class="btn btn-outline">💾 Salva Bozza</button>
+        </div>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    const submitSchedina = async (invia) => {
+      const fd = new FormData($('m-form-schedina'));
+      const schedinaObj = Object.fromEntries(fd.entries());
+      if (s.id) schedinaObj.id = s.id;
+      try {
+        const res = await api('save_alloggiati', { resort_id: r.id, schedina: schedinaObj, invia });
+        closeModal();
+        toast(invia ? `Schedina inviata! Protocollo ${res.schedina.protocollo_ps}` : 'Bozza schedina salvata.', 'ok');
+        await openResortPms(r.id);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+    $('m-form-schedina').onsubmit = (e) => { e.preventDefault(); submitSchedina(true); };
+    $('m-btn-save-draft').onclick = () => submitSchedina(false);
+  }
+
+  // ---- TAB 6: ECONOMATO ----
+  function renderEconomato() {
+    if (!$('rda-data').value) $('rda-data').value = todayISO(0);
+    const list = state.resortData.richieste_acquisto || [];
+    $('rda-table-body').innerHTML = list.length
+      ? list.map((x) => {
+          const sent = x.stato === 'Inviata a ContaScuola';
+          return `
+            <tr>
+              <td><strong>${esc(x.codice_rda)}</strong></td>
+              <td>${esc(x.data_richiesta)}</td>
+              <td><strong>${esc(x.fornitore)}</strong><div style="font-size:0.75rem;color:var(--muted);">${esc(x.reparto)} · ${esc(x.descrizione)}</div></td>
+              <td>${eur(x.imponibile)} + IVA ${x.aliquota_iva}% (${eur(x.iva)})</td>
+              <td><strong>${eur(x.totale)}</strong></td>
+              <td><span class="badge ${sent ? 'badge-ok' : 'badge-warn'}">${esc(x.stato)}</span>${x.numero_fattura_passiva ? `<div style="font-size:0.72rem;color:var(--muted);">${esc(x.numero_fattura_passiva)}</div>` : ''}</td>
+              <td>${sent ? '✅' : `<button class="btn btn-primary btn-sm" data-send-rda="${x.id}">📤 Invia</button>`}</td>
+            </tr>`;
+        }).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px;">Nessuna richiesta di acquisto ancora registrata.</td></tr>';
+  }
+
+  function updateRdaPreview() {
+    const imp = Number($('rda-imponibile').value) || 0;
+    const aliq = Number($('rda-iva').value) || 10;
+    const iva = Math.round(imp * aliq) / 100;
+    const tot = imp + iva;
+    $('rda-preview').innerHTML = `Imponibile: <strong>${eur(imp)}</strong> · IVA ${aliq}%: <strong>${eur(iva)}</strong> · Totale Fattura Passiva: <strong>${eur(tot)}</strong>`;
+  }
+
+  // ---- TAB 7: CONFIGURAZIONE RESORT IN-APP ----
+  function renderConfigTab() {
+    const r = state.activeResort;
+    if (!r) return;
+    $('cfg-url-booking-preview').textContent = buildShareUrl(r.slug, 'booking');
+    $('cfg-nome').value = r.nome || '';
+    $('cfg-slug').value = r.slug || '';
+    $('cfg-tipologia').value = r.tipologia || 'Eco-Resort';
+    $('cfg-categoria').value = r.categoria || '4★';
+    $('cfg-emoji').value = r.logo_emoji || '🌿';
+    $('cfg-colore1').value = r.colore_primario || '#0f766e';
+    $('cfg-colore2').value = r.colore_accento || '#d97706';
+    $('cfg-comune').value = r.comune || '';
+    $('cfg-questura').value = r.questura || '';
+    $('cfg-regione').value = r.regione_default || '';
+    $('cfg-piva').value = r.p_iva || '';
+    $('cfg-tassa').value = r.imposta_soggiorno ?? 2;
+    $('cfg-trattamento').value = r.trattamento_base || 'B&B';
+    $('cfg-cs-classe').value = r.contascuola_classe || r.codice_classe || '';
+    $('cfg-cs-studente').value = r.contascuola_studente || r.owner_studente || '';
+    $('cfg-desc').value = r.descrizione || '';
+    $('cfg-pubblico').checked = r.pubblico_in_vetrina !== false;
+    $('cfg-codice-invito').textContent = r.codice_invito || '---';
+
+    const membri = Array.isArray(r.membri) ? r.membri : [r.owner_studente];
+    $('cfg-membri-list').innerHTML = membri.map((m) => `
+      <span class="badge badge-info" style="font-size:0.84rem;padding:5px 10px;">
+        👤 ${esc(m)} ${m === r.owner_studente ? '(Fondatore)' : `<button type="button" style="border:none;background:none;cursor:pointer;font-weight:800;color:#b91c1c;" data-rem-membro="${esc(m)}">×</button>`}
+      </span>
+    `).join('');
+
+    // Camere Editor
+    const cams = Array.isArray(r.camere) ? r.camere : [];
+    $('cfg-camere-editor').innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Numero</th><th>Tipologia</th><th>Posti</th><th>Tariffa/Notte</th><th>Descrizione</th><th>Azioni</th></tr></thead>
+          <tbody>
+            ${cams.map((c, idx) => `
+              <tr>
+                <td><strong>${esc(c.numero)}</strong></td>
+                <td>${esc(c.tipologia)}</td>
+                <td>${c.posti || 2}</td>
+                <td><strong>${eur(c.tariffa)}</strong></td>
+                <td>${esc(c.descrizione || '')}</td>
+                <td>
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-cam="${idx}">✏️</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-del-cam="${idx}">🗑️</button>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
+    // Menu Editor (con Modifica & Food Cost)
+    const menu = Array.isArray(r.menu_ristorante) ? r.menu_ristorante : [];
+    $('cfg-menu-editor').innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Categoria</th><th>Piatto / Bevanda</th><th>Allergeni</th><th>Prezzo</th><th>Food Cost</th><th>Azioni</th></tr></thead>
+          <tbody>
+            ${menu.map((m, idx) => {
+              const fc = calcDishFoodCost(m);
+              const fcHtml = fc.hasIngredients
+                ? `<span class="badge ${fc.fcPct <= 30 ? 'badge-ok' : (fc.fcPct <= 38 ? 'badge-warn' : 'badge-danger')}">${eur(fc.foodCost)} (${fc.fcPct}%)</span>`
+                : '<span style="font-size:0.74rem;color:var(--muted);">Non calcolato</span>';
+              return `
+              <tr>
+                <td>${esc(m.cat)}</td>
+                <td><strong>${esc(m.nome)}</strong><div style="font-size:0.75rem;color:var(--muted);">${esc(m.desc || '')}</div></td>
+                <td>${esc(m.allergeni || 'Nessuno')}</td>
+                <td><strong>${Number(m.prezzo) > 0 ? eur(m.prezzo) : 'Incluso'}</strong></td>
+                <td>${fcHtml}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="btn btn-outline btn-sm" data-fc-menu="${idx}" title="Calcola Food Cost">🥗</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-menu="${idx}" title="Modifica Piatto">✏️</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-del-menu="${idx}" title="Elimina">🗑️</button>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
+    // Spa Editor (con Modifica)
+    const spa = Array.isArray(r.catalogo_spa) ? r.catalogo_spa : [];
+    $('cfg-spa-editor').innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Categoria</th><th>Trattamento</th><th>Durata</th><th>Prezzo</th><th>Azioni</th></tr></thead>
+          <tbody>
+            ${spa.map((s, idx) => `
+              <tr>
+                <td>${esc(s.cat)}</td>
+                <td><strong>${esc(s.nome)}</strong><div style="font-size:0.75rem;color:var(--muted);">${esc(s.desc || '')}</div></td>
+                <td>${esc(s.durata || '-')}</td>
+                <td><strong>${Number(s.prezzo) > 0 ? eur(s.prezzo) : 'Incluso'}</strong></td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-spa="${idx}" title="Modifica Trattamento">✏️</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-del-spa="${idx}" title="Elimina">🗑️</button>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
+    // Servizi Extra & Esperienze Editor
+    const servizi = Array.isArray(r.servizi) ? r.servizi : [];
+    const srvBox = $('cfg-servizi-editor');
+    if (srvBox) {
+      srvBox.innerHTML = servizi.length ? `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Categoria</th><th>Servizio / Esperienza</th><th>Tipo Addebito</th><th>Prezzo</th><th>Azioni</th></tr></thead>
+            <tbody>
+              ${servizi.map((sv, idx) => `
+                <tr>
+                  <td><span class="badge badge-neutral">${esc(sv.cat || 'Extra')}</span></td>
+                  <td><strong>${esc(sv.descrizione)}</strong></td>
+                  <td>${esc(sv.tipoAddebito || 'Una tantum')}</td>
+                  <td><strong>${Number(sv.prezzo) > 0 ? eur(sv.prezzo) : 'Incluso'}</strong></td>
+                  <td style="white-space:nowrap;">
+                    <button type="button" class="btn btn-outline btn-sm" data-edit-srv="${idx}" title="Modifica Servizio">✏️</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-del-srv="${idx}" title="Elimina">🗑️</button>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : '<div style="color:var(--muted);font-size:0.84rem;">Nessun servizio extra configurato. Clicca "+ Aggiungi Servizio" per inserire esperienze (es. Degustazione olio/vino, Transfer, E-Bike, Lido).</div>';
+    }
+  }
+
+  async function saveResortPatch(patch, okMsg = 'Modifiche salvate!') {
+    const r = state.activeResort;
+    try {
+      const res = await api('update_resort_config', { resort_id: r.id, patch });
+      state.activeResort = res.resort;
+      toast(okMsg, 'ok');
+      renderPmsAll();
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function openCameraEditorModal(editIdx = -1) {
+    const cams = [...(state.activeResort.camere || [])];
+    const c = editIdx >= 0 ? cams[editIdx] : { id: 'C-' + Date.now(), numero: String(100 + cams.length + 1), tipologia: 'Superior', posti: 2, tariffa: 140, stato: 'Disponibile', statoPulizia: 'Pulita', descrizione: '' };
+    openModal(`
+      <div class="modal-header">
+        <h3>${editIdx >= 0 ? '✏️ Modifica Camera' : '➕ Nuova Camera'}</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-cam">
+        <div class="form-grid">
+          <div class="field"><label>Numero Camera *</label><input name="numero" required value="${esc(c.numero)}" /></div>
+          <div class="field"><label>Tipologia *</label><input name="tipologia" required value="${esc(c.tipologia)}" /></div>
+          <div class="field"><label>Posti Letto</label><input name="posti" type="number" min="1" max="10" value="${c.posti || 2}" /></div>
+          <div class="field"><label>Tariffa per Notte (€) *</label><input name="tariffa" type="number" step="1" min="1" required value="${c.tariffa}" /></div>
+        </div>
+        <div class="field"><label>Descrizione per Vetrina</label><input name="descrizione" value="${esc(c.descrizione || '')}" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">💾 Salva Camera</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-cam').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const updated = {
+        ...c,
+        numero: String(fd.get('numero')).trim(),
+        tipologia: String(fd.get('tipologia')).trim(),
+        posti: parseInt(fd.get('posti'), 10) || 2,
+        tariffa: Number(fd.get('tariffa')) || 100,
+        descrizione: String(fd.get('descrizione') || '').trim()
+      };
+      if (editIdx >= 0) cams[editIdx] = updated;
+      else cams.push(updated);
+      closeModal();
+      await saveResortPatch({ camere: cams }, 'Elenco camere aggiornato!');
+    };
+  }
+
+  function openAddMenuModal(editIdx = -1) {
+    const menu = [...(state.activeResort.menu_ristorante || [])];
+    const m = editIdx >= 0 ? menu[editIdx] : { id: 'M-' + Date.now(), cat: 'Primi Piatti', nome: '', desc: '', allergeni: '', prezzo: 18, ingredienti: [] };
+    openModal(`
+      <div class="modal-header">
+        <h3>${editIdx >= 0 ? '✏️ Modifica Piatto / Bevanda' : '🍽️ Aggiungi Piatto al Menù'}</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-menu">
+        <div class="form-grid">
+          <div class="field"><label>Categoria (es. Primi, Colazione, Bar, Senza Glutine)</label><input name="cat" value="${esc(m.cat)}" required /></div>
+          <div class="field"><label>Nome Piatto *</label><input name="nome" required value="${esc(m.nome)}" placeholder="Es. Risotto ai Frutti di Mare" /></div>
+          <div class="field"><label>Prezzo (€ — 0 se incluso)</label><input name="prezzo" type="number" step="0.50" min="0" value="${m.prezzo ?? 18}" /></div>
+          <div class="field"><label>Allergeni (Reg. UE 1169/2011)</label><input name="allergeni" value="${esc(m.allergeni || '')}" placeholder="Es. Glutine, Crostacei" /></div>
+        </div>
+        <div class="field"><label>Descrizione</label><input name="desc" value="${esc(m.desc || '')}" placeholder="Ingredienti principali e filiera" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">💾 ${editIdx >= 0 ? 'Salva Modifiche Piatto' : 'Aggiungi al Menù'}</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-menu').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const updated = {
+        ...m,
+        cat: String(fd.get('cat')).trim(),
+        nome: String(fd.get('nome')).trim(),
+        desc: String(fd.get('desc') || '').trim(),
+        allergeni: String(fd.get('allergeni') || '').trim(),
+        prezzo: Number(fd.get('prezzo')) || 0
+      };
+      if (editIdx >= 0) menu[editIdx] = updated;
+      else menu.push(updated);
+      closeModal();
+      await saveResortPatch({ menu_ristorante: menu }, editIdx >= 0 ? 'Piatto aggiornato!' : 'Piatto aggiunto al menù!');
+    };
+  }
+
+  function openAddSpaModal(editIdx = -1) {
+    const spa = [...(state.activeResort.catalogo_spa || [])];
+    const s = editIdx >= 0 ? spa[editIdx] : { id: 'S-' + Date.now(), cat: 'Massaggi', nome: '', durata: '50 min', desc: '', prezzo: 55 };
+    openModal(`
+      <div class="modal-header">
+        <h3>${editIdx >= 0 ? '✏️ Modifica Trattamento Spa' : '💆 Aggiungi Trattamento Spa'}</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-spa">
+        <div class="form-grid">
+          <div class="field"><label>Categoria</label><input name="cat" value="${esc(s.cat)}" required /></div>
+          <div class="field"><label>Nome Trattamento *</label><input name="nome" required value="${esc(s.nome)}" placeholder="Es. Massaggio Hot Stone" /></div>
+          <div class="field"><label>Durata</label><input name="durata" value="${esc(s.durata || '')}" /></div>
+          <div class="field"><label>Prezzo (€ — 0 se incluso)</label><input name="prezzo" type="number" step="1" min="0" value="${s.prezzo ?? 55}" /></div>
+        </div>
+        <div class="field"><label>Descrizione</label><input name="desc" value="${esc(s.desc || '')}" placeholder="Dettaglio esperienza benessere" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">💾 ${editIdx >= 0 ? 'Salva Modifiche Trattamento' : 'Aggiungi al Catalogo Spa'}</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-spa').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const updated = {
+        ...s,
+        cat: String(fd.get('cat')).trim(),
+        nome: String(fd.get('nome')).trim(),
+        durata: String(fd.get('durata') || '').trim(),
+        desc: String(fd.get('desc') || '').trim(),
+        prezzo: Number(fd.get('prezzo')) || 0
+      };
+      if (editIdx >= 0) spa[editIdx] = updated;
+      else spa.push(updated);
+      closeModal();
+      await saveResortPatch({ catalogo_spa: spa }, editIdx >= 0 ? 'Trattamento Spa aggiornato!' : 'Trattamento aggiunto al catalogo Spa!');
+    };
+  }
+
+  function openServizioEditorModal(editIdx = -1) {
+    const servizi = [...(state.activeResort.servizi || [])];
+    const sv = editIdx >= 0 ? servizi[editIdx] : { id: 'SRV-' + Date.now(), cat: 'Esperienze', descrizione: '', prezzo: 25, tipoAddebito: 'A persona' };
+    const tipi = ['Una tantum', 'Al giorno', 'A persona', 'A pacchetto'];
+    openModal(`
+      <div class="modal-header">
+        <h3>${editIdx >= 0 ? '✏️ Modifica Servizio Extra / Esperienza' : '🎯 Nuovo Servizio Extra / Esperienza'}</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-srv">
+        <div class="form-grid">
+          <div class="field"><label>Categoria (es. Agriturismo, Esperienze, Trasporti, Lido)</label><input name="cat" value="${esc(sv.cat || 'Esperienze')}" required /></div>
+          <div class="field"><label>Descrizione Servizio *</label><input name="descrizione" required value="${esc(sv.descrizione)}" placeholder="Es. Degustazione Olio EVO & Vini in Cantina" /></div>
+          <div class="field"><label>Prezzo (€ — 0 se incluso)</label><input name="prezzo" type="number" step="0.50" min="0" value="${sv.prezzo ?? 25}" /></div>
+          <div class="field">
+            <label>Modalità Addebito</label>
+            <select name="tipoAddebito">
+              ${tipi.map((t) => `<option value="${esc(t)}" ${sv.tipoAddebito === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">💾 Salva Servizio</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-srv').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const updated = {
+        ...sv,
+        cat: String(fd.get('cat')).trim() || 'Extra',
+        descrizione: String(fd.get('descrizione')).trim(),
+        prezzo: Number(fd.get('prezzo')) || 0,
+        tipoAddebito: String(fd.get('tipoAddebito') || 'Una tantum')
+      };
+      if (editIdx >= 0) servizi[editIdx] = updated;
+      else servizi.push(updated);
+      closeModal();
+      await saveResortPatch({ servizi }, editIdx >= 0 ? 'Servizio aggiornato!' : 'Servizio aggiunto!');
+    };
+  }
+
+  function openFoodCostModal(menuIdx) {
+    const menu = [...(state.activeResort.menu_ristorante || [])];
+    const dish = menu[menuIdx];
+    if (!dish) return;
+    const eff = getEffectiveIngredients(dish);
+    const isCustomEmpty = eff.length === 0;
+    let ingredienti = eff.length
+      ? eff
+      : [{ nome: '', qty: 100, unita: 'g', costoUnitario: 0 }];
+    let targetPct = 30;
+
+    function renderFcBody() {
+      const fc = calcDishFoodCost({ ...dish, ingredienti });
+      const prezzoConsigliatoNetto = targetPct > 0 ? fc.foodCost / (targetPct / 100) : 0;
+      const prezzoConsigliatoLordo = Math.round(prezzoConsigliatoNetto * 1.10 * 2) / 2; // arrotondato ai 50 cent
+      const badgeCls = fc.fcPct <= 30 ? 'badge-ok' : (fc.fcPct <= 38 ? 'badge-warn' : 'badge-danger');
+      const giudizio = fc.prezzoLordo <= 0
+        ? 'Piatto incluso nel trattamento (controllo costo puro)'
+        : (fc.foodCost <= 0
+          ? '⚠️ Inserisci gli ingredienti reali e i loro costi, poi premi Ricalcola'
+          : (fc.fcPct <= 30 ? '🟢 Ottimale (target ≤ 30%)' : (fc.fcPct <= 38 ? '🟡 Attenzione (31–38%)' : '🔴 Fuori target (> 38%): rivedi dosi o prezzo!')));
+
+      openModal(`
+        <div class="modal-header">
+          <h3>🥗 Scheda Food Cost & Distinta Base — ${esc(dish.nome)}</h3>
+          <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+        </div>
+        ${isCustomEmpty && fc.foodCost <= 0 ? '<div class="warn-banner" style="padding:8px 12px;margin-bottom:10px;font-size:0.82rem;">📝 <strong>Nuovo piatto senza distinta base:</strong> inserisci ingredienti, quantità e prezzi €/kg (o €/L, €/pz), poi clicca <strong>Ricalcola</strong> per ottenere il Prezzo Consigliato!</div>' : ''}
+        <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:12px;">
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-label">Costo Porzione</div>
+            <div class="kpi-value" style="font-size:1.25rem;">${eur(fc.foodCost)}</div>
+          </div>
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-label">Food Cost %</div>
+            <div class="kpi-value" style="font-size:1.25rem;"><span class="badge ${badgeCls}" style="font-size:0.95rem;">${fc.fcPct}%</span></div>
+          </div>
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-label">Margine Netto</div>
+            <div class="kpi-value" style="font-size:1.25rem;">${eur(fc.margine)}</div>
+          </div>
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-label">Prezzo Consigliato</div>
+            <div class="kpi-value" style="font-size:1.25rem;color:var(--brand);">${fc.foodCost > 0 ? eur(prezzoConsigliatoLordo) : '—'}</div>
+          </div>
+        </div>
+        <div class="info-banner" style="padding:8px 12px;margin-bottom:12px;font-size:0.82rem;">
+          Listino attuale: <strong>${eur(fc.prezzoLordo)}</strong> (netto IVA 10%: ${eur(fc.prezzoNetto)}) · ${giudizio}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <strong style="font-size:0.88rem;">Distinta Ingredienti (per 1 porzione)</strong>
+          <label style="font-size:0.8rem;font-weight:700;">
+            Target Food Cost %:
+            <input id="fc-target-pct" type="number" min="10" max="60" value="${targetPct}" style="width:62px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;margin-left:4px;" />
+          </label>
+        </div>
+        <div class="table-wrap" style="margin-bottom:10px;">
+          <table>
+            <thead><tr><th>Ingrediente</th><th>Quantità</th><th>Unità</th><th>Costo €/kg,L,pz</th><th>Subtotale</th><th></th></tr></thead>
+            <tbody>
+              ${ingredienti.map((ing, i) => `
+                <tr>
+                  <td><input data-fc-f="nome" data-fc-i="${i}" value="${esc(ing.nome)}" style="width:100%;padding:5px 7px;border:1px solid #cbd5e1;border-radius:6px;" /></td>
+                  <td><input data-fc-f="qty" data-fc-i="${i}" type="number" step="0.01" min="0" value="${ing.qty}" style="width:72px;padding:5px 6px;border:1px solid #cbd5e1;border-radius:6px;" /></td>
+                  <td>
+                    <select data-fc-f="unita" data-fc-i="${i}" style="padding:5px;border:1px solid #cbd5e1;border-radius:6px;">
+                      ${['g', 'kg', 'ml', 'L', 'pz'].map((u) => `<option value="${u}" ${ing.unita === u ? 'selected' : ''}>${u}</option>`).join('')}
+                    </select>
+                  </td>
+                  <td><input data-fc-f="costoUnitario" data-fc-i="${i}" type="number" step="0.05" min="0" value="${ing.costoUnitario}" style="width:78px;padding:5px 6px;border:1px solid #cbd5e1;border-radius:6px;" /></td>
+                  <td><strong>${eur(calcIngredientCost(ing))}</strong></td>
+                  <td><button type="button" class="btn btn-danger btn-sm" data-fc-del="${i}">✕</button></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button type="button" id="fc-add-row" class="btn btn-outline btn-sm">➕ Aggiungi Ingrediente</button>
+          <button type="button" id="fc-recalc" class="btn btn-outline btn-sm">🔄 Ricalcola</button>
+          <button type="button" id="fc-print" class="btn btn-outline btn-sm">🖨️ Stampa Scheda Food Cost</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="fc-save" class="btn btn-primary" style="flex:1;">💾 Salva Scheda Food Cost</button>
+          <button type="button" id="fc-save-apply" class="btn btn-accent">💾 Salva & Applica Prezzo (${eur(prezzoConsigliatoLordo)})</button>
+        </div>
+      `);
+
+      $('m-close').onclick = closeModal;
+      const syncInputs = () => {
+        const tEl = $('fc-target-pct');
+        if (tEl) targetPct = Math.max(10, Math.min(60, Number(tEl.value) || 30));
+        document.querySelectorAll('[data-fc-f]').forEach((inp) => {
+          const idx = Number(inp.dataset.fcI);
+          const field = inp.dataset.fcF;
+          if (!ingredienti[idx]) return;
+          ingredienti[idx][field] = (field === 'qty' || field === 'costoUnitario') ? (Number(inp.value) || 0) : inp.value;
+        });
+      };
+      $('fc-add-row').onclick = () => {
+        syncInputs();
+        ingredienti.push({ nome: '', qty: 50, unita: 'g', costoUnitario: 4.00 });
+        renderFcBody();
+      };
+      $('fc-recalc').onclick = () => { syncInputs(); renderFcBody(); };
+      document.querySelectorAll('[data-fc-del]').forEach((btn) => {
+        btn.onclick = () => {
+          syncInputs();
+          ingredienti.splice(Number(btn.dataset.fcDel), 1);
+          renderFcBody();
+        };
+      });
+      $('fc-print').onclick = () => {
+        syncInputs();
+        const r = state.activeResort;
+        const fcNow = calcDishFoodCost({ ...dish, ingredienti });
+        printDocument(`
+          <h2>${esc(r.logo_emoji)} ${esc(r.nome)} — SCHEDA RICETTA & FOOD COST</h2>
+          <p><strong>Piatto:</strong> ${esc(dish.nome)} (${esc(dish.cat)}) · <strong>Allergeni:</strong> ${esc(dish.allergeni || 'Nessuno')}</p>
+          <table>
+            <thead><tr><th>Ingrediente</th><th>Quantità</th><th>Costo Unit. (€/kg,L,pz)</th><th style="text-align:right;">Costo Porzione</th></tr></thead>
+            <tbody>
+              ${ingredienti.map((ing) => `<tr><td>${esc(ing.nome)}</td><td>${ing.qty} ${esc(ing.unita)}</td><td>${eur(ing.costoUnitario)}</td><td style="text-align:right;">${eur(calcIngredientCost(ing))}</td></tr>`).join('')}
+            </tbody>
+          </table>
+          <p><strong>Costo Porzione (Food Cost diretto):</strong> ${eur(fcNow.foodCost)} · <strong>Prezzo Listino (IVA 10% incl.):</strong> ${eur(fcNow.prezzoLordo)} · <strong>Food Cost %:</strong> ${fcNow.fcPct}% · <strong>Margine Netto:</strong> ${eur(fcNow.margine)}</p>
+        `);
+      };
+      const doSave = async (applyPrice) => {
+        syncInputs();
+        const cleanIngs = ingredienti.filter((x) => String(x.nome || '').trim() !== '');
+        const fcFinal = calcDishFoodCost({ ...dish, ingredienti: cleanIngs });
+        const consigliato = Math.round((fcFinal.foodCost / (targetPct / 100)) * 1.10 * 2) / 2;
+        menu[menuIdx] = {
+          ...dish,
+          ingredienti: cleanIngs,
+          prezzo: applyPrice && consigliato > 0 ? consigliato : dish.prezzo
+        };
+        closeModal();
+        await saveResortPatch(
+          { menu_ristorante: menu },
+          applyPrice ? `Food Cost salvato e prezzo aggiornato a ${eur(consigliato)}!` : 'Scheda Food Cost salvata!'
+        );
+      };
+      $('fc-save').onclick = () => doSave(false);
+      $('fc-save-apply').onclick = () => doSave(true);
+    }
+
+    renderFcBody();
+  }
+
+  // ---- VIEW 4: VETRINA & BOOKING DI CLASSE ----
+  function openBookingDirectory() {
+    $('booking-directory-panel').classList.remove('hidden');
+    $('booking-detail-panel').classList.add('hidden');
+    $('booking-wallet-badge').textContent = `💳 Saldo Wallet: ${eur(state.wallet ? state.wallet.saldo : 1500)}`;
+    $('booking-directory-grid').innerHTML = state.vetrinaResorts.length
+      ? state.vetrinaResorts.map((r) => renderVetrinaCard(r)).join('')
+      : '<div class="info-banner" style="grid-column:1/-1;">Nessuna azienda turistica pubblicata ancora nella tua classe.</div>';
+    showView('view-booking');
+  }
+
+  function openBookingDetail(resort) {
+    state.bookingTargetResort = resort;
+    applyTheme(resort.colore_primario || '#0f766e', resort.colore_accento || '#d97706');
+    $('booking-directory-panel').classList.add('hidden');
+    $('booking-detail-panel').classList.remove('hidden');
+    $('bkg-voucher-box').classList.add('hidden');
+
+    $('booking-hero').style.background = `linear-gradient(135deg, ${resort.colore_primario || '#0f766e'}, #0f172a)`;
+    $('booking-hero').innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="font-size:2.6rem;">${esc(resort.logo_emoji || '🏨')}</div>
+          <div>
+            <h2 style="margin:0;font-size:1.45rem;">${esc(resort.nome)} <span style="font-size:0.9rem;opacity:0.9;">${esc(resort.categoria)}</span></h2>
+            <div style="font-size:0.86rem;opacity:0.9;">${esc(resort.tipologia)} · ${esc(resort.comune)} · Trattamento: ${esc(resort.trattamento_base)}</div>
+            <p style="margin:6px 0 0;font-size:0.86rem;opacity:0.92;max-width:680px;">${esc(resort.descrizione || '')}</p>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="badge" style="background:rgba(255,255,255,0.2);color:#fff;font-size:0.82rem;">/${esc(resort.slug)}</div>
+          <div style="font-size:0.78rem;opacity:0.85;margin-top:6px;">Imposta soggiorno: ${eur(resort.imposta_soggiorno)}/osp/notte</div>
+        </div>
+      </div>`;
+
+    const cams = Array.isArray(resort.camere) ? resort.camere : [];
+    $('booking-rooms-list').innerHTML = cams.map((c) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;">
+        <div>
+          <strong>Cam. ${esc(c.numero)} — ${esc(c.tipologia)}</strong> (max ${c.posti || 2} ospiti)
+          <div style="font-size:0.78rem;color:var(--muted);">${esc(c.descrizione || '')}</div>
+        </div>
+        <div style="text-align:right;">
+          <strong>${eur(c.tariffa)}</strong><div style="font-size:0.72rem;color:var(--muted);">/notte</div>
+        </div>
+      </div>
+    `).join('');
+
+    const menu = (resort.menu_ristorante || []).slice(0, 5).map((m) => `${m.nome} (${Number(m.prezzo) > 0 ? eur(m.prezzo) : 'Incluso'})`).join(' · ');
+    const spa = (resort.catalogo_spa || []).slice(0, 4).map((s) => `${s.nome} (${Number(s.prezzo) > 0 ? eur(s.prezzo) : 'Incluso'})`).join(' · ');
+    const srvs = (resort.servizi || []).slice(0, 5).map((sv) => `${sv.descrizione} (${Number(sv.prezzo) > 0 ? eur(sv.prezzo) : 'Incluso'})`).join(' · ');
+    $('booking-extras-preview').innerHTML = `
+      <div><strong>🍽️ Ristorante:</strong> ${esc(menu || 'Su richiesta')}</div>
+      <div style="margin-top:5px;"><strong>💆 Spa & Benessere:</strong> ${esc(spa || 'Su richiesta')}</div>
+      <div style="margin-top:5px;"><strong>🎯 Servizi Extra & Esperienze:</strong> ${esc(srvs || 'Su richiesta')}</div>`;
+
+    $('bkg-cliente').value = `Ospite ${state.codiceStudente || 'Turista'}`;
+    $('bkg-camera').innerHTML = cams.map((c) => `<option value="${esc(c.id)}" data-price="${c.tariffa}">Cam. ${esc(c.numero)} — ${esc(c.tipologia)} (${eur(c.tariffa)}/notte)</option>`).join('');
+    $('bkg-in').value = todayISO(1);
+    $('bkg-out').value = todayISO(3);
+    $('bkg-tratt').value = resort.trattamento_base || 'B&B';
+    updateBookingSummary();
+    showView('view-booking');
+  }
+
+  function updateBookingSummary() {
+    const r = state.bookingTargetResort;
+    if (!r) return;
+    const camId = $('bkg-camera').value;
+    const cam = (r.camere || []).find((c) => String(c.id) === String(camId));
+    const d1 = new Date($('bkg-in').value);
+    const d2 = new Date($('bkg-out').value);
+    const notti = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    const ospiti = parseInt($('bkg-ospiti').value, 10) || 1;
+    if (!cam || notti <= 0) {
+      $('bkg-price-summary').innerHTML = '⚠️ Seleziona una data di Check-out successiva al Check-in.';
+      return;
+    }
+    const sogg = notti * (Number(cam.tariffa) || 0);
+    const tassa = notti * ospiti * (Number(r.imposta_soggiorno) || 0);
+    const saldo = state.wallet ? Number(state.wallet.saldo) : 0;
+    $('bkg-price-summary').innerHTML = `
+      <strong>${notti} notti</strong> × ${eur(cam.tariffa)} = <strong>${eur(sogg)}</strong> (addebitati subito dal Wallet)<br/>
+      Imposta di soggiorno stimata in loco (<em>Esclusa Art. 15</em>): <strong>${eur(tassa)}</strong><br/>
+      Tuo saldo Wallet attuale: <strong>${eur(saldo)}</strong> ${saldo < sogg ? '❌ (Insufficiente!)' : '✅'}
+    `;
+  }
+
+  // ---- VIEW 5: CONSOLE DOCENTE ----
+  function openDocentePinModal() {
+    if (state.teacherPin) {
+      loadDocenteConsole();
+      return;
+    }
+    openModal(`
+      <div class="modal-header">
+        <h3>🎓 Accesso Console Docente</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-doc-pin">
+        <div class="field">
+          <label>Codice Classe da Monitorare</label>
+          <input name="classe" required value="${esc(state.codiceClasse || 'DEVITI-3A')}" />
+        </div>
+        <div class="field">
+          <label>PIN Docente</label>
+          <input name="pin" type="password" required placeholder="Predefinito: 2026" />
+          <small>Puoi cambiare il PIN nelle variabili d'ambiente Vercel impostando <code>DOCENTE_PIN</code>.</small>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">🔓 Apri Console Docente</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-doc-pin').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const cls = String(fd.get('classe') || '').trim().toUpperCase();
+      const pin = String(fd.get('pin') || '').trim();
+      try {
+        const res = await api('teacher_overview', { codice_classe: cls, teacher_pin: pin });
+        state.teacherPin = pin;
+        $('doc-classe-input').value = cls;
+        state.docenteData = { report: res.report || [], wallets: res.wallets || [] };
+        closeModal();
+        renderDocenteConsole();
+        showView('view-docente');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+  }
+
+  async function loadDocenteConsole() {
+    const cls = ($('doc-classe-input').value || state.codiceClasse || 'DEVITI-3A').trim().toUpperCase();
+    $('doc-classe-input').value = cls;
+    try {
+      const res = await api('teacher_overview', { codice_classe: cls, teacher_pin: state.teacherPin });
+      state.docenteData = { report: res.report || [], wallets: res.wallets || [] };
+      renderDocenteConsole();
+      showView('view-docente');
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function renderDocenteConsole() {
+    const rep = state.docenteData.report || [];
+    const wals = state.docenteData.wallets || [];
+    const avgOcc = rep.length ? Math.round(rep.reduce((s, r) => s + r.occupazione_pct, 0) / rep.length) : 0;
+    const totFatt = rep.reduce((s, r) => s + r.fatturato, 0);
+    const totPs = rep.reduce((s, r) => s + r.alloggiati_inviati, 0);
+
+    $('doc-kpis').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Aziende Create</div><div class="kpi-value">${rep.length}</div><div class="kpi-sub">Classe ${esc($('doc-classe-input').value)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Occupazione Media</div><div class="kpi-value">${avgOcc}%</div><div class="kpi-sub">Media tutte le strutture</div></div>
+      <div class="kpi-card"><div class="kpi-label">Fatturato Classe</div><div class="kpi-value">${eur(totFatt)}</div><div class="kpi-sub">Documenti emessi</div></div>
+      <div class="kpi-card"><div class="kpi-label">Schedine PS Inviate</div><div class="kpi-value">${totPs}</div><div class="kpi-sub">Adempimenti TULPS Art. 109</div></div>
+    `;
+
+    $('doc-resorts-body').innerHTML = rep.length
+      ? rep.map((r) => `
+        <tr>
+          <td><strong>${esc(r.logo_emoji)} ${esc(r.nome)}</strong><div style="font-size:0.74rem;color:var(--muted);">/${esc(r.slug)} · ${esc(r.tipologia)} ${esc(r.categoria)}</div></td>
+          <td>${esc((r.membri || []).join(', '))}<div style="font-size:0.72rem;color:var(--muted);">Invito: ${esc(r.codice_invito)}</div></td>
+          <td><strong>${r.occupazione_pct}%</strong> (${r.camere_occupate}/${r.camere_totali})</td>
+          <td>${eur(r.adr)}</td>
+          <td>${eur(r.revpar)}</td>
+          <td><strong>${eur(r.fatturato)}</strong></td>
+          <td><span class="badge badge-ok">${r.alloggiati_inviati} ok</span> ${r.alloggiati_pendenti ? `<span class="badge badge-warn">${r.alloggiati_pendenti} da inv.</span>` : ''}</td>
+          <td>${r.istat_trasmessi}</td>
+          <td>${r.rda_inviate} RDA</td>
+          <td style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" data-doc-open-pms="${r.id}">👁️ Apri</button>
+            <button class="btn btn-danger btn-sm" data-doc-del-resort="${r.id}" data-doc-del-name="${esc(r.nome)}">🗑️</button>
+          </td>
+        </tr>`).join('')
+      : '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;">Nessun resort creato ancora in questa classe.</td></tr>';
+
+    $('doc-wallets-body').innerHTML = wals.length
+      ? wals.map((w) => `
+        <tr>
+          <td><strong>${esc(w.codice_studente)}</strong></td>
+          <td><strong>${eur(w.saldo)}</strong></td>
+          <td>${eur(w.speso_totale)}</td>
+          <td>${w.prenotazioni_fatte}</td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" data-wal-id="${w.id}" data-wal-new="${Number(w.saldo) + 500}">+ € 500</button>
+            <button class="btn btn-outline btn-sm" data-wal-id="${w.id}" data-wal-new="1500">Reset € 1.500</button>
+          </td>
+        </tr>`).join('')
+      : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Nessun Wallet attivo nella classe.</td></tr>';
+  }
+
+  function exportDocenteCsv() {
+    const rep = state.docenteData.report || [];
+    if (!rep.length) return toast('Nessun dato da esportare.', 'warn');
+    const headers = ['Resort', 'Slug', 'Tipologia', 'Team', 'Camere', 'Occupate', 'Occ%', 'ADR', 'RevPAR', 'Fatturato', 'TULPS_Inviate', 'ISTAT_Trasmessi', 'Economato_RDA'];
+    const rows = rep.map((r) => [
+      r.nome, r.slug, r.tipologia, (r.membri || []).join(' '), r.camere_totali, r.camere_occupate,
+      r.occupazione_pct, r.adr, r.revpar, r.fatturato, r.alloggiati_inviati, r.istat_trasmessi, r.rda_inviate
+    ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+    const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Report_HotelScuola_${$('doc-classe-input').value}_${todayISO()}.csv`;
+    a.click();
+  }
+
+  // ---- STAMPE PROFESSIONALI (@media print) ----
+  function printFattura(f) {
+    const r = state.activeResort;
+    const voci = Array.isArray(f.dettaglio_voci) ? f.dettaglio_voci : [];
+    printDocument(`
+      <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:16px;">
+        <div>
+          <h2 style="margin:0;">${esc(r.logo_emoji)} ${esc(r.nome)}</h2>
+          <div>${esc(r.tipologia)} ${esc(r.categoria)} — ${esc(r.comune)}</div>
+          <div>P.IVA (didattica): ${esc(r.p_iva)}</div>
+        </div>
+        <div style="text-align:right;">
+          <h3 style="margin:0;">${esc(f.tipo_documento).toUpperCase()}</h3>
+          <div><strong>N. ${esc(f.numero_documento)}</strong></div>
+          <div>Data: ${esc(f.data_emissione)}</div>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <strong>Intestatario:</strong> ${esc(f.cliente)} ${f.piva_cf_cliente ? `· CF/P.IVA: ${esc(f.piva_cf_cliente)}` : ''}<br/>
+        <strong>Pagamento:</strong> ${esc(f.metodo_pagamento)}
+      </div>
+      <table>
+        <thead><tr><th>Descrizione</th><th>Regime IVA</th><th style="text-align:right;">Importo</th></tr></thead>
+        <tbody>
+          ${voci.map((v) => `<tr><td>${esc(v.descrizione)}</td><td>${esc(v.aliquota)}</td><td style="text-align:right;">${eur(v.importo)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <div style="margin-left:auto;width:320px;margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Imponibile IVA 10%:</span><strong>${eur(f.imponibile)}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>IVA 10%:</span><strong>${eur(f.iva)}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Imp. Soggiorno (Escl. Art. 15 DPR 633/72):</span><strong>${eur(f.imposta_soggiorno)}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:2px solid #0f172a;font-size:1.15em;"><span>TOTALE DOCUMENTO:</span><strong>${eur(f.totale_documento)}</strong></div>
+      </div>
+      <p style="margin-top:24px;font-size:0.85em;color:#475569;">Documento simulato a fini didattici — HotelScuola PMS (I.T.E. Turismo).</p>
+    `);
+  }
+
+  function printRoomingList() {
+    const r = state.activeResort;
+    const prens = state.resortData.prenotazioni.filter((p) => p.stato !== 'Annullata');
+    printDocument(`
+      <h2>${esc(r.logo_emoji)} ${esc(r.nome)} — ROOMING LIST FRONT DESK</h2>
+      <p>Data stampa: ${todayISO()} · Comune: ${esc(r.comune)}</p>
+      <table>
+        <thead><tr><th>Cod.</th><th>Camera</th><th>Ospite</th><th>Check-in / Check-out</th><th>Pax</th><th>Tratt.</th><th>Stato</th><th>Totale</th></tr></thead>
+        <tbody>
+          ${prens.map((p) => `<tr><td>${esc(p.codice_prenotazione)}</td><td>${esc(p.numero_camera)} (${esc(p.tipologia_camera)})</td><td>${esc(p.cliente)}</td><td>${esc(p.check_in)} → ${esc(p.check_out)} (${p.notti}n)</td><td>${p.numero_ospiti}</td><td>${esc(p.trattamento)}</td><td>${esc(p.stato)}</td><td>${eur(p.totale_conto)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    `);
+  }
+
+  function printHousekeepingSheet() {
+    const r = state.activeResort;
+    const cams = r.camere || [];
+    printDocument(`
+      <h2>${esc(r.logo_emoji)} ${esc(r.nome)} — FOGLIO GOVERNANTE HOUSEKEEPING</h2>
+      <p>Data: ${todayISO()} · Operatore ai piani: _____________________</p>
+      <table>
+        <thead><tr><th>Camera</th><th>Tipologia</th><th>Occupazione</th><th>Stato Pulizia</th><th>Controllo Governante</th><th>Note</th></tr></thead>
+        <tbody>
+          ${cams.map((c) => `<tr><td><strong>${esc(c.numero)}</strong></td><td>${esc(c.tipologia)}</td><td>${esc(c.stato)}</td><td>${esc(c.statoPulizia || 'Pulita')}</td><td>☐ OK  ☐ Rifare</td><td></td></tr>`).join('')}
+        </tbody>
+      </table>
+    `);
+  }
+
+  function printSchedinaPs(s) {
+    const r = state.activeResort;
+    printDocument(`
+      <h2>POLIZIA DI STATO — RICEVUTA ALLOGGIATI WEB (Simulazione Didattica)</h2>
+      <p><strong>Struttura:</strong> ${esc(r.nome)} (${esc(r.comune)}) · <strong>Questura:</strong> ${esc(r.questura)}</p>
+      <p><strong>Protocollo Telematico:</strong> ${esc(s.protocollo_ps || 'BOZZA')} · <strong>Schedina:</strong> ${esc(s.codice_schedina)}</p>
+      <table>
+        <tbody>
+          <tr><th>Tipo Alloggiato</th><td>${esc(s.tipo_alloggiato)}</td><th>Data Arrivo / Giorni</th><td>${esc(s.data_arrivo)} (${s.giorni_permanenza} gg)</td></tr>
+          <tr><th>Cognome e Nome</th><td>${esc(s.cognome)} ${esc(s.nome)} (${esc(s.sesso)})</td><th>Cittadinanza</th><td>${esc(s.cittadinanza)}</td></tr>
+          <tr><th>Nascita</th><td>${esc(s.data_nascita || '-')} · ${esc(s.comune_nascita || '-')}</td><th>Documento</th><td>${esc(s.tipo_documento)} ${esc(s.numero_documento || '-')} (${esc(s.luogo_rilascio || '-')})</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.85em;">Adempimento simulato ai sensi dell'Art. 109 T.U.L.P.S. (R.D. 773/1931).</p>
+    `);
+  }
+
+  function printIstatReport() {
+    const r = state.activeResort;
+    const list = state.resortData.istat || [];
+    printDocument(`
+      <h2>ISTAT — MODELLO C/59 MOVIMENTAZIONE TURISTICA (Simulazione)</h2>
+      <p><strong>Struttura:</strong> ${esc(r.nome)} (${esc(r.tipologia)} ${esc(r.categoria)}) · <strong>Comune:</strong> ${esc(r.comune)}</p>
+      <table>
+        <thead><tr><th>Cod.</th><th>Movimento</th><th>Paese / Regione</th><th>Mezzo</th><th>Ospiti</th><th>Notti</th><th>Stato</th></tr></thead>
+        <tbody>
+          ${list.map((m) => `<tr><td>${esc(m.codice_movimento)}</td><td>${esc(m.tipo_movimento)}</td><td>${esc(m.paese_residenza)} ${esc(m.regione_residenza || '')}</td><td>${esc(m.mezzo_trasporto)}</td><td>${m.numero_ospiti}</td><td>${m.notti_previste}</td><td>${esc(m.stato_invio)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    `);
+  }
+
+  // ---- EVENT WIRING ----
+  function wireEvents() {
+    $('form-login').onsubmit = async (e) => {
+      e.preventDefault();
+      state.codiceClasse = $('inp-classe').value.trim().toUpperCase();
+      state.codiceStudente = $('inp-studente').value.trim().toUpperCase();
+      if (!state.codiceClasse || !state.codiceStudente) return;
+      saveSession();
+      await loadHub();
+    };
+
+    $('btn-logout').onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state.codiceClasse = '';
+      state.codiceStudente = '';
+      state.teacherPin = '';
+      state.activeResort = null;
+      showView('view-auth');
+    };
+
+    $('btn-brand-home').onclick = () => { if (state.codiceClasse) loadHub(true); };
+    $('btn-nav-hub').onclick = () => loadHub(true);
+    $('btn-nav-booking').onclick = () => openBookingDirectory();
+    $('btn-hub-goto-booking').onclick = () => openBookingDirectory();
+    $('btn-nav-docente').onclick = () => openDocentePinModal();
+    $('btn-open-create-resort').onclick = () => openCreateResortModal();
+    $('btn-open-join-resort').onclick = () => openJoinResortModal();
+
+    $('btn-pms-refresh').onclick = () => { if (state.activeResort) openResortPms(state.activeResort.id); };
+    $('btn-pms-copy-booking').onclick = () => {
+      if (state.activeResort) copyText(buildShareUrl(state.activeResort.slug, 'booking'), 'Link Vetrina Booking copiato!');
+    };
+    $('btn-cfg-copy-booking').onclick = () => {
+      if (state.activeResort) copyText(buildShareUrl(state.activeResort.slug, 'booking'), 'Link Vetrina Booking copiato!');
+    };
+
+    $('pms-tabs').onclick = (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (btn && btn.dataset.tab) switchPmsTab(btn.dataset.tab);
+    };
+
+    $('btn-open-checkin').onclick = () => openCheckinModal();
+    $('btn-open-servizio-charge').onclick = () => openChargeServizioModal();
+    $('btn-plan-prev').onclick = () => { state.planningOffsetDays -= 7; renderPlanningTableau(); };
+    $('btn-plan-today').onclick = () => { state.planningOffsetDays = 0; renderPlanningTableau(); };
+    $('btn-plan-next').onclick = () => { state.planningOffsetDays += 7; renderPlanningTableau(); };
+    $('btn-print-rooming').onclick = () => printRoomingList();
+    $('btn-print-hk').onclick = () => printHousekeepingSheet();
+    $('btn-new-schedina').onclick = () => openSchedinaModal(null);
+    $('btn-print-istat').onclick = () => printIstatReport();
+
+    // Ristorante Cart Submit
+    $('btn-fb-clear').onclick = () => { state.fbCart = []; renderFbCart(); };
+    $('btn-fb-submit').onclick = async () => {
+      const prenId = Number($('fb-select-pren').value);
+      if (!prenId) return toast('Seleziona una camera occupata!', 'warn');
+      if (!state.fbCart.length) return toast('Aggiungi almeno un piatto alla comanda!', 'warn');
+      const tot = state.fbCart.reduce((s, x) => s + Number(x.prezzo || 0) * x.qty, 0);
+      const det = state.fbCart.map((x) => `${x.qty}× ${x.nome}`).join(', ');
+      try {
+        await api('add_extra_charge', {
+          resort_id: state.activeResort.id,
+          prenotazione_id: prenId,
+          reparto: 'Ristorante',
+          dettaglio: det,
+          importo: tot
+        });
+        state.fbCart = [];
+        toast(`Comanda registrata (${eur(tot)}) e addebitata in camera!`, 'ok');
+        await openResortPms(state.activeResort.id);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+
+    // Spa Form Submit
+    $('form-spa-booking').onsubmit = async (e) => {
+      e.preventDefault();
+      const prenId = Number($('spa-select-pren').value);
+      if (!prenId) return toast('Seleziona una camera occupata!', 'warn');
+      const trattId = $('spa-select-tratt').value;
+      const tratt = (state.activeResort.catalogo_spa || []).find((s) => String(s.id) === String(trattId));
+      if (!tratt) return;
+      const orario = $('spa-orario').value.trim();
+      try {
+        await api('add_extra_charge', {
+          resort_id: state.activeResort.id,
+          prenotazione_id: prenId,
+          reparto: 'Spa',
+          dettaglio: `${tratt.nome}${orario ? ' (' + orario + ')' : ''}`,
+          importo: Number(tratt.prezzo) || 0
+        });
+        $('spa-orario').value = '';
+        toast('Trattamento Spa prenotato e addebitato in camera!', 'ok');
+        await openResortPms(state.activeResort.id);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+
+    // Economato RDA
+    $('rda-imponibile').oninput = updateRdaPreview;
+    $('rda-iva').onchange = updateRdaPreview;
+    const submitRda = async (inviaSubito) => {
+      const rda = {
+        data_richiesta: $('rda-data').value || todayISO(0),
+        reparto: $('rda-reparto').value,
+        fornitore: $('rda-fornitore').value,
+        descrizione: $('rda-desc').value,
+        imponibile: Number($('rda-imponibile').value) || 0,
+        aliquota_iva: Number($('rda-iva').value) || 10
+      };
+      try {
+        const res = await api('save_rda', { resort_id: state.activeResort.id, rda, invia_subito: inviaSubito });
+        $('rda-fornitore').value = '';
+        $('rda-desc').value = '';
+        $('rda-imponibile').value = '';
+        updateRdaPreview();
+        toast(inviaSubito && res.bridge?.inviato
+          ? `Fattura passiva ${res.rda.numero_fattura_passiva} inviata in Prima Nota ContaScuola!`
+          : `Richiesta ${res.rda.codice_rda} salvata!`, 'ok');
+        await openResortPms(state.activeResort.id);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+    $('form-rda').onsubmit = (e) => { e.preventDefault(); submitRda(true); };
+    $('btn-rda-draft').onclick = () => submitRda(false);
+
+    // Config Identità Resort
+    $('form-resort-identity').onsubmit = async (e) => {
+      e.preventDefault();
+      await saveResortPatch({
+        nome: $('cfg-nome').value,
+        slug: $('cfg-slug').value,
+        tipologia: $('cfg-tipologia').value,
+        categoria: $('cfg-categoria').value,
+        logo_emoji: $('cfg-emoji').value,
+        colore_primario: $('cfg-colore1').value,
+        colore_accento: $('cfg-colore2').value,
+        comune: $('cfg-comune').value,
+        questura: $('cfg-questura').value,
+        regione_default: $('cfg-regione').value,
+        p_iva: $('cfg-piva').value,
+        imposta_soggiorno: Number($('cfg-tassa').value) || 0,
+        trattamento_base: $('cfg-trattamento').value,
+        contascuola_classe: $('cfg-cs-classe').value,
+        contascuola_studente: $('cfg-cs-studente').value,
+        descrizione: $('cfg-desc').value,
+        pubblico_in_vetrina: $('cfg-pubblico').checked
+      }, 'Identità e impostazioni del Resort aggiornate!');
+    };
+
+    $('btn-cfg-add-membro').onclick = async () => {
+      const code = $('cfg-add-membro').value.trim().toUpperCase();
+      if (!code) return;
+      const membri = [...(state.activeResort.membri || [state.activeResort.owner_studente]), code];
+      $('cfg-add-membro').value = '';
+      await saveResortPatch({ membri }, `Compagno ${code} aggiunto al team!`);
+    };
+
+    $('btn-cfg-add-camera').onclick = () => openCameraEditorModal(-1);
+    $('btn-cfg-add-piatto').onclick = () => openAddMenuModal(-1);
+    $('btn-fb-add-piatto').onclick = () => openAddMenuModal(-1);
+    $('btn-cfg-add-spa').onclick = () => openAddSpaModal(-1);
+    $('btn-cfg-add-servizio').onclick = () => openServizioEditorModal(-1);
+
+    // Booking Classe
+    $('btn-booking-back').onclick = () => openBookingDirectory();
+    ['bkg-camera', 'bkg-in', 'bkg-out', 'bkg-ospiti'].forEach((id) => {
+      $(id).addEventListener('change', updateBookingSummary);
+    });
+    $('form-booking-classe').onsubmit = async (e) => {
+      e.preventDefault();
+      const r = state.bookingTargetResort;
+      if (!r) return;
+      try {
+        const res = await api('booking_classe_create', {
+          resort_id: r.id,
+          payload: {
+            cliente: $('bkg-cliente').value,
+            id_camera: $('bkg-camera').value,
+            check_in: $('bkg-in').value,
+            check_out: $('bkg-out').value,
+            numero_ospiti: $('bkg-ospiti').value,
+            trattamento: $('bkg-tratt').value
+          }
+        });
+        state.wallet = res.wallet;
+        $('top-wallet-pill').textContent = `💳 Wallet: ${eur(state.wallet.saldo)}`;
+        toast(`Prenotazione ${res.prenotazione.codice_prenotazione} confermata!`, 'ok');
+        const p = res.prenotazione;
+        $('bkg-voucher-box').classList.remove('hidden');
+        $('bkg-voucher-box').innerHTML = `
+          <div class="privacy-banner" style="flex-direction:column;">
+            <strong>🎉 Prenotazione Confermata — ${esc(p.codice_prenotazione)}</strong>
+            <div>Struttura: ${esc(r.nome)} · Cam. ${esc(p.numero_camera)} (${esc(p.tipologia_camera)})</div>
+            <div>Date: ${esc(p.check_in)} → ${esc(p.check_out)} (${p.notti} notti) · Pagato dal Wallet: ${eur(p.totale_soggiorno)}</div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-print-voucher" style="margin-top:6px;">🖨️ Stampa Voucher Prenotazione</button>
+          </div>`;
+        $('btn-print-voucher').onclick = () => printDocument(`
+          <h2>VOUCHER DI CONFERMA PRENOTAZIONE — ${esc(p.codice_prenotazione)}</h2>
+          <p><strong>Struttura:</strong> ${esc(r.logo_emoji)} ${esc(r.nome)} (${esc(r.comune)})</p>
+          <p><strong>Ospite:</strong> ${esc(p.cliente)} (Wallet ${esc(state.codiceStudente)})</p>
+          <table>
+            <tbody>
+              <tr><th>Camera</th><td>${esc(p.numero_camera)} — ${esc(p.tipologia_camera)}</td></tr>
+              <tr><th>Check-in / Check-out</th><td>${esc(p.check_in)} → ${esc(p.check_out)} (${p.notti} notti, ${p.numero_ospiti} ospiti)</td></tr>
+              <tr><th>Trattamento</th><td>${esc(p.trattamento)}</td></tr>
+              <tr><th>Importo Saldato (Wallet Classe)</th><td><strong>${eur(p.totale_soggiorno)}</strong></td></tr>
+              <tr><th>Imposta Soggiorno in loco (Escl. Art. 15)</th><td>${eur(res.tassa_stimata)}</td></tr>
+            </tbody>
+          </table>
+        `);
+        updateBookingSummary();
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+
+    // Docente Console
+    $('btn-doc-reload').onclick = () => loadDocenteConsole();
+    $('btn-doc-export-csv').onclick = () => exportDocenteCsv();
+
+    // Backdrop click to close modal
+    $('modal-backdrop').onclick = (e) => {
+      if (e.target === $('modal-backdrop')) closeModal();
+    };
+
+    // DELEGATED CLICK HANDLER FOR ALL DYNAMIC LISTS
+    document.body.addEventListener('click', async (e) => {
+      const el = e.target.closest('[data-open-pms], [data-open-vetrina-slug], [data-copy-slug], [data-quick-checkin], [data-plan-cell], [data-confirm-booking], [data-open-checkout], [data-print-fattura], [data-hk-cam], [data-fb-cat], [data-fb-add], [data-fb-rem], [data-fc-menu], [data-spa-pick], [data-edit-schedina], [data-print-schedina], [data-send-istat], [data-send-rda], [data-rem-membro], [data-edit-cam], [data-del-cam], [data-edit-menu], [data-del-menu], [data-edit-spa], [data-del-spa], [data-edit-srv], [data-del-srv], [data-doc-open-pms], [data-doc-del-resort], [data-wal-id]');
+      if (!el) return;
+
+      if (el.dataset.openPms) return openResortPms(Number(el.dataset.openPms));
+      if (el.dataset.openVetrinaSlug) {
+        const slug = el.dataset.openVetrinaSlug;
+        const found = state.vetrinaResorts.find((r) => r.slug === slug) || state.myResorts.find((r) => r.slug === slug);
+        if (found) return openBookingDetail(found);
+      }
+      if (el.dataset.copySlug) return copyText(buildShareUrl(el.dataset.copySlug, 'booking'), 'Link Vetrina copiato!');
+      if (el.dataset.quickCheckin) return openCheckinModal(el.dataset.quickCheckin);
+      if (el.dataset.planCell) return openCheckinModal(el.dataset.planCell, el.dataset.planDate || '');
+
+      if (el.dataset.confirmBooking) {
+        try {
+          await api('confirm_booking_checkin', { resort_id: state.activeResort.id, prenotazione_id: Number(el.dataset.confirmBooking) });
+          toast('Check-in da Booking confermato! Generate bozze TULPS & ISTAT.', 'ok');
+          return openResortPms(state.activeResort.id);
+        } catch (err) { return toast(err.message, 'err'); }
+      }
+
+      if (el.dataset.openCheckout) return openCheckoutModal(Number(el.dataset.openCheckout));
+
+      if (el.dataset.printFattura) {
+        const f = state.resortData.fatture.find((x) => Number(x.id) === Number(el.dataset.printFattura));
+        if (f) printFattura(f);
+        return;
+      }
+
+      if (el.dataset.hkCam) {
+        try {
+          await api('update_housekeeping', {
+            resort_id: state.activeResort.id,
+            id_camera: el.dataset.hkCam,
+            stato_pulizia: el.dataset.hkSt
+          });
+          toast(`Stato pulizia aggiornato a "${el.dataset.hkSt}".`, 'ok');
+          return openResortPms(state.activeResort.id);
+        } catch (err) { return toast(err.message, 'err'); }
+      }
+
+      if (el.dataset.fbCat !== undefined) {
+        state.fbCatFilter = el.dataset.fbCat;
+        return renderRistorante();
+      }
+      if (el.dataset.fbAdd) {
+        const item = (state.activeResort.menu_ristorante || []).find((m) => String(m.id) === String(el.dataset.fbAdd));
+        if (!item) return;
+        const ex = state.fbCart.find((x) => x.id === item.id);
+        if (ex) ex.qty += 1;
+        else state.fbCart.push({ ...item, qty: 1 });
+        return renderFbCart();
+      }
+      if (el.dataset.fbRem !== undefined) {
+        state.fbCart.splice(Number(el.dataset.fbRem), 1);
+        return renderFbCart();
+      }
+      if (el.dataset.fcMenu !== undefined) return openFoodCostModal(Number(el.dataset.fcMenu));
+
+      if (el.dataset.spaPick) {
+        $('spa-select-tratt').value = el.dataset.spaPick;
+        return;
+      }
+
+      if (el.dataset.editSchedina) {
+        const s = state.resortData.alloggiati.find((x) => Number(x.id) === Number(el.dataset.editSchedina));
+        return openSchedinaModal(s);
+      }
+      if (el.dataset.printSchedina) {
+        const s = state.resortData.alloggiati.find((x) => Number(x.id) === Number(el.dataset.printSchedina));
+        if (s) printSchedinaPs(s);
+        return;
+      }
+
+      if (el.dataset.sendIstat) {
+        try {
+          await api('save_istat', { resort_id: state.activeResort.id, movimento: { id: Number(el.dataset.sendIstat) }, trasmetti: true });
+          toast('Movimento trasmesso all\'ISTAT!', 'ok');
+          return openResortPms(state.activeResort.id);
+        } catch (err) { return toast(err.message, 'err'); }
+      }
+
+      if (el.dataset.sendRda) {
+        try {
+          const res = await api('invia_rda_contascuola', { resort_id: state.activeResort.id, rda_id: Number(el.dataset.sendRda) });
+          toast(`Fattura passiva ${res.numero_fattura_passiva} inviata in ContaScuola!`, 'ok');
+          return openResortPms(state.activeResort.id);
+        } catch (err) { return toast(err.message, 'err'); }
+      }
+
+      if (el.dataset.remMembro) {
+        const rem = el.dataset.remMembro;
+        const membri = (state.activeResort.membri || []).filter((m) => m !== rem);
+        return saveResortPatch({ membri }, `Membro ${rem} rimosso dal team.`);
+      }
+
+      if (el.dataset.editCam !== undefined) return openCameraEditorModal(Number(el.dataset.editCam));
+      if (el.dataset.delCam !== undefined) {
+        const cams = [...(state.activeResort.camere || [])];
+        if (cams.length <= 1) return toast('Il resort deve avere almeno 1 camera.', 'warn');
+        cams.splice(Number(el.dataset.delCam), 1);
+        return saveResortPatch({ camere: cams }, 'Camera rimossa.');
+      }
+      if (el.dataset.editMenu !== undefined) return openAddMenuModal(Number(el.dataset.editMenu));
+      if (el.dataset.delMenu !== undefined) {
+        const menu = [...(state.activeResort.menu_ristorante || [])];
+        menu.splice(Number(el.dataset.delMenu), 1);
+        return saveResortPatch({ menu_ristorante: menu }, 'Piatto rimosso dal menù.');
+      }
+      if (el.dataset.editSpa !== undefined) return openAddSpaModal(Number(el.dataset.editSpa));
+      if (el.dataset.delSpa !== undefined) {
+        const spa = [...(state.activeResort.catalogo_spa || [])];
+        spa.splice(Number(el.dataset.delSpa), 1);
+        return saveResortPatch({ catalogo_spa: spa }, 'Trattamento rimosso dal catalogo Spa.');
+      }
+      if (el.dataset.editSrv !== undefined) return openServizioEditorModal(Number(el.dataset.editSrv));
+      if (el.dataset.delSrv !== undefined) {
+        const servizi = [...(state.activeResort.servizi || [])];
+        servizi.splice(Number(el.dataset.delSrv), 1);
+        return saveResortPatch({ servizi }, 'Servizio rimosso.');
+      }
+
+      if (el.dataset.docOpenPms) return openResortPms(Number(el.dataset.docOpenPms));
+      if (el.dataset.docDelResort) {
+        if (!confirm(`Vuoi eliminare definitivamente "${el.dataset.docDelName}" e tutti i suoi dati?`)) return;
+        try {
+          await api('teacher_delete_resort', { resort_id: Number(el.dataset.docDelResort) });
+          toast('Resort eliminato.', 'ok');
+          return loadDocenteConsole();
+        } catch (err) { return toast(err.message, 'err'); }
+      }
+      if (el.dataset.walId) {
+        try {
+          await api('teacher_wallet_update', { wallet_id: Number(el.dataset.walId), nuovo_saldo: Number(el.dataset.walNew) });
+          toast(`Saldo Wallet aggiornato a ${eur(el.dataset.walNew)}!`, 'ok');
+          return loadDocenteConsole();
+        } catch (err) { return toast(err.message, 'err'); }
+      }
+    });
+  }
+
+  // ---- BOOTSTRAP ----
+  async function init() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    state.routeIntent = detectRouteIntent();
+    wireEvents();
+    checkBackendHealth();
+
+    if (state.routeIntent.slug) {
+      const hint = $('auth-slug-hint');
+      hint.innerHTML = `🌐 Stai aprendo la struttura <strong>/${esc(state.routeIntent.slug)}</strong>. Accedi con Codice Classe e Codice Studente per prenotare col tuo Wallet o aprire il gestionale!`;
+      hint.classList.remove('hidden');
+    }
+
+    if (loadSession()) {
+      $('inp-classe').value = state.codiceClasse;
+      $('inp-studente').value = state.codiceStudente;
+      await loadHub();
+    } else {
+      showView('view-auth');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
