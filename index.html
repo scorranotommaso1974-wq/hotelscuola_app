@@ -157,10 +157,32 @@
             <h3 class="card-title">🛏️ Quadro Camere in Tempo Reale</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button id="btn-open-checkin" class="btn btn-primary">➕ Nuovo Check-in</button>
+              <button id="btn-open-servizio-charge" class="btn btn-accent">🎯 Addebita Servizio Extra</button>
               <button id="btn-print-rooming" class="btn btn-outline">🖨️ Stampa Rooming List</button>
             </div>
           </div>
           <div id="fd-rooms-grid" class="rooms-grid"></div>
+        </div>
+
+        <!-- Planning Calendario Camere (Tableau 14 giorni) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">📅 Planning Calendario Camere (Tableau)</h3>
+              <small style="color:var(--muted);">Vista grafica anti-overbooking giorno per giorno. Clicca su una cella libera per un Check-in rapido.</small>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button id="btn-plan-prev" class="btn btn-outline btn-sm">← 7 gg</button>
+              <button id="btn-plan-today" class="btn btn-outline btn-sm">Oggi</button>
+              <button id="btn-plan-next" class="btn btn-outline btn-sm">7 gg →</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="fd-planning-wrap"></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:0.76rem;color:var(--muted);">
+            <span>🟢 <strong>Libera</strong> (clicca per Check-in)</span>
+            <span>🟦 <strong>In Casa</strong> (Check-In Eseguito)</span>
+            <span>🟧 <strong>Prenotata</strong> (Booking Classe)</span>
+          </div>
         </div>
 
         <!-- Registro Prenotazioni & Check-out -->
@@ -245,8 +267,9 @@
         <div class="split-2">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">🍽️ Menù Ristorante & Allergeni (Reg. UE 1169/2011)</h3>
+              <h3 class="card-title">🍽️ Menù Ristorante, Allergeni & Food Cost</h3>
             </div>
+            <div id="fb-cat-filters" class="filter-pills"></div>
             <div id="fb-menu-grid" class="catalog-grid"></div>
           </div>
           <div class="card">
@@ -577,10 +600,13 @@
           <div id="cfg-camere-editor"></div>
         </div>
 
-        <!-- Editor Menù Ristorante -->
+        <!-- Editor Menù Ristorante & Food Cost -->
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">🍽️ Menù Ristorante & Allergeni</h3>
+            <div>
+              <h3 class="card-title">🍽️ Menù Ristorante, Allergeni & Food Cost</h3>
+              <small style="color:var(--muted);">Personalizza categorie, piatti, allergeni e calcola il Food Cost % di ogni piatto con la distinta ingredienti.</small>
+            </div>
             <button type="button" id="btn-cfg-add-piatto" class="btn btn-primary btn-sm">➕ Aggiungi Piatto</button>
           </div>
           <div id="cfg-menu-editor"></div>
@@ -593,6 +619,18 @@
             <button type="button" id="btn-cfg-add-spa" class="btn btn-primary btn-sm">➕ Aggiungi Trattamento</button>
           </div>
           <div id="cfg-spa-editor"></div>
+        </div>
+
+        <!-- Editor Servizi Extra & Esperienze (Hotel / Agriturismo) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">🎯 Servizi Extra & Esperienze (Trasporti, Agriturismo, Lido, Tour)</h3>
+              <small style="color:var(--muted);">Es. Degustazione olio/vino, Escursioni, Transfer, E-Bike, Fattoria didattica, Lido privato, Late Check-out.</small>
+            </div>
+            <button type="button" id="btn-cfg-add-servizio" class="btn btn-primary btn-sm">➕ Aggiungi Servizio</button>
+          </div>
+          <div id="cfg-servizi-editor"></div>
         </div>
       </div>
     </section>

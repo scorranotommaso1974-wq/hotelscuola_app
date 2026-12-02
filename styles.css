@@ -577,6 +577,73 @@ tbody tr:hover { background: #f8fafc; }
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* ---- FILTER PILLS ---- */
+.filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.pill-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.pill-btn:hover { border-color: var(--brand); color: var(--text); }
+.pill-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+/* ---- PLANNING TABLEAU (14 GIORNI) ---- */
+.tableau-table th, .tableau-table td {
+  text-align: center;
+  padding: 6px 5px;
+  font-size: 0.75rem;
+  min-width: 56px;
+  border: 1px solid var(--border);
+}
+.tableau-table th.tableau-room-col, .tableau-table td.tableau-room-col {
+  text-align: left;
+  min-width: 130px;
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 2;
+  font-weight: 700;
+}
+.tableau-today {
+  background: #fef9c3 !important;
+  color: #854d0e !important;
+}
+.tableau-cell-free {
+  background: #f0fdf4;
+  color: #15803d;
+  cursor: pointer;
+}
+.tableau-cell-free:hover { background: #dcfce7; }
+.tableau-cell-occ {
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90px;
+}
+.tableau-cell-bkg {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90px;
+}
+
 /* ---- PRINT ENGINE ---- */
 #areaStampaAttiva { display: none; }
 

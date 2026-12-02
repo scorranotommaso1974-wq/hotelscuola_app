@@ -25,6 +25,8 @@
       class_wallets: []
     },
     activeTab: 'frontdesk',
+    planningOffsetDays: 0,
+    fbCatFilter: 'TUTTI',
     fbCart: [],
     bookingTargetResort: null,
     docenteData: { report: [], wallets: [] },
@@ -51,6 +53,31 @@
     const d = new Date();
     d.setDate(d.getDate() + offsetDays);
     return d.toISOString().slice(0, 10);
+  }
+
+  function calcIngredientCost(ing) {
+    const q = Number(ing.qty) || 0;
+    const c = Number(ing.costoUnitario) || 0;
+    const u = String(ing.unita || 'g');
+    if (u === 'g' || u === 'ml') return (q / 1000) * c;
+    return q * c;
+  }
+
+  function calcDishFoodCost(dish) {
+    const ings = Array.isArray(dish && dish.ingredienti) ? dish.ingredienti : [];
+    const foodCost = ings.reduce((s, ing) => s + calcIngredientCost(ing), 0);
+    const prezzoLordo = Number(dish && dish.prezzo) || 0;
+    const prezzoNetto = prezzoLordo / 1.10;
+    const fcPct = prezzoNetto > 0 && foodCost > 0 ? (foodCost / prezzoNetto) * 100 : 0;
+    const margine = prezzoNetto > 0 ? prezzoNetto - foodCost : 0;
+    return {
+      hasIngredients: ings.length > 0,
+      foodCost: Math.round(foodCost * 100) / 100,
+      prezzoLordo,
+      prezzoNetto: Math.round(prezzoNetto * 100) / 100,
+      fcPct: Math.round(fcPct * 10) / 10,
+      margine: Math.round(margine * 100) / 100
+    };
   }
 
   function formatDateTime(iso) {
@@ -627,6 +654,9 @@
       }).join('');
     }
 
+    // Planning Calendario 14 giorni (Tableau)
+    renderPlanningTableau();
+
     // Tabella Fatture
     const fBody = $('fd-fatture-body');
     if (!fatts.length) {
@@ -649,7 +679,116 @@
     }
   }
 
-  function openCheckinModal(preselectedCamId = '') {
+  function renderPlanningTableau() {
+    const r = state.activeResort;
+    const wrap = $('fd-planning-wrap');
+    if (!r || !wrap) return;
+    const cams = Array.isArray(r.camere) ? r.camere : [];
+    const activePrens = (state.resortData.prenotazioni || []).filter(
+      (p) => p.stato === 'Check-In Eseguito' || p.stato === 'Confermata Booking'
+    );
+    const todayStr = todayISO(0);
+    const days = [];
+    for (let i = 0; i < 14; i++) {
+      const iso = todayISO(state.planningOffsetDays + i);
+      const d = new Date(iso + 'T12:00:00');
+      const wd = d.toLocaleDateString('it-IT', { weekday: 'short' });
+      const ddmm = d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
+      days.push({ iso, wd, ddmm, isToday: iso === todayStr });
+    }
+
+    const headCols = days.map((d) =>
+      `<th class="${d.isToday ? 'tableau-today' : ''}"><div>${esc(d.wd)}</div><div>${esc(d.ddmm)}</div></th>`
+    ).join('');
+
+    const bodyRows = cams.map((c) => {
+      const cells = days.map((d) => {
+        const match = activePrens.find(
+          (p) => String(p.id_camera) === String(c.id) && p.check_in <= d.iso && d.iso < p.check_out
+        );
+        if (match) {
+          const cls = match.stato === 'Confermata Booking' ? 'tableau-cell-bkg' : 'tableau-cell-occ';
+          const shortName = String(match.cliente || 'Ospite').split(/\s+/)[0].slice(0, 9);
+          return `<td class="${cls}" title="${esc(match.cliente)} (${esc(match.check_in)} → ${esc(match.check_out)}) · ${esc(match.stato)}">${esc(shortName)}</td>`;
+        }
+        return `<td class="tableau-cell-free" data-plan-cell="${esc(c.id)}" data-plan-date="${d.iso}" title="Cam. ${esc(c.numero)} libera il ${d.ddmm} — clicca per Check-in">·</td>`;
+      }).join('');
+      return `<tr><td class="tableau-room-col">Cam. ${esc(c.numero)}<div style="font-size:0.68rem;font-weight:400;color:var(--muted);">${esc(c.tipologia)}</div></td>${cells}</tr>`;
+    }).join('');
+
+    wrap.innerHTML = `<table class="tableau-table"><thead><tr><th class="tableau-room-col">Camera</th>${headCols}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+  }
+
+  function openChargeServizioModal() {
+    const r = state.activeResort;
+    const activePrens = (state.resortData.prenotazioni || []).filter((p) => p.stato === 'Check-In Eseguito');
+    if (!activePrens.length) {
+      toast('Nessuna camera attualmente occupata per addebitare un servizio.', 'warn');
+      return;
+    }
+    const servizi = Array.isArray(r.servizi) ? r.servizi : [];
+    if (!servizi.length) {
+      toast('Nessun servizio configurato. Aggiungili nella scheda ⚙️ Il Mio Resort!', 'warn');
+      return;
+    }
+    openModal(`
+      <div class="modal-header">
+        <h3>🎯 Addebita Servizio Extra / Esperienza in Camera</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-srv-charge">
+        <div class="field">
+          <label>Camera / Ospite in Casa *</label>
+          <select name="prenotazione_id" required>
+            ${activePrens.map((p) => `<option value="${p.id}">Cam. ${esc(p.numero_camera)} — ${esc(p.cliente)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label>Servizio / Esperienza *</label>
+          <select name="servizio_id" required>
+            ${servizi.map((s) => `<option value="${esc(s.id)}">${esc(s.descrizione)} — ${eur(s.prezzo)} (${esc(s.tipoAddebito || 'Una tantum')})</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Quantità (giorni / persone / unità)</label>
+            <input name="qty" type="number" min="1" max="30" value="1" required />
+          </div>
+          <div class="field">
+            <label>Note (opzionale)</label>
+            <input name="note" placeholder="Es. Degustazione ore 18:00" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%;margin-top:6px;">✅ Addebita sul Conto Camera</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-srv-charge').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const srv = servizi.find((s) => String(s.id) === String(fd.get('servizio_id')));
+      if (!srv) return;
+      const qty = Math.max(1, parseInt(fd.get('qty'), 10) || 1);
+      const note = String(fd.get('note') || '').trim();
+      const importo = Math.round((Number(srv.prezzo) || 0) * qty * 100) / 100;
+      try {
+        await api('add_extra_charge', {
+          resort_id: r.id,
+          prenotazione_id: Number(fd.get('prenotazione_id')),
+          reparto: 'Servizi Extra',
+          dettaglio: `${qty}× ${srv.descrizione}${note ? ' (' + note + ')' : ''}`,
+          importo
+        });
+        closeModal();
+        toast(`Servizio "${srv.descrizione}" (${eur(importo)}) addebitato in camera!`, 'ok');
+        await openResortPms(r.id);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+  }
+
+  function openCheckinModal(preselectedCamId = '', preselectedDate = '') {
     const r = state.activeResort;
     const freeCams = (r.camere || []).filter((c) => c.stato !== 'Occupata' && c.stato !== 'Manutenzione');
     if (!freeCams.length) {
@@ -657,6 +796,11 @@
       return;
     }
     const wallets = state.resortData.class_wallets || [];
+    const inVal = preselectedDate || todayISO(0);
+    const outDateObj = new Date(inVal + 'T12:00:00');
+    outDateObj.setDate(outDateObj.getDate() + 2);
+    const outVal = outDateObj.toISOString().slice(0, 10);
+
     openModal(`
       <div class="modal-header">
         <h3>➕ Nuovo Check-in Diretto (Front Desk)</h3>
@@ -676,11 +820,11 @@
           </div>
           <div class="field">
             <label>Check-in *</label>
-            <input name="check_in" type="date" value="${todayISO(0)}" required />
+            <input name="check_in" type="date" value="${esc(inVal)}" required />
           </div>
           <div class="field">
             <label>Check-out *</label>
-            <input name="check_out" type="date" value="${todayISO(2)}" required />
+            <input name="check_out" type="date" value="${esc(outVal)}" required />
           </div>
           <div class="field">
             <label>Numero Ospiti</label>
@@ -844,20 +988,47 @@
   function renderRistorante() {
     const r = state.activeResort;
     const menu = Array.isArray(r.menu_ristorante) ? r.menu_ristorante : [];
-    $('fb-menu-grid').innerHTML = menu.map((item) => `
+    const cats = ['TUTTI', ...Array.from(new Set(menu.map((m) => String(m.cat || 'Portate'))))];
+    if (!cats.includes(state.fbCatFilter)) state.fbCatFilter = 'TUTTI';
+
+    const filtersBox = $('fb-cat-filters');
+    if (filtersBox) {
+      filtersBox.innerHTML = cats.map((cat) => `
+        <button type="button" class="pill-btn ${state.fbCatFilter === cat ? 'active' : ''}" data-fb-cat="${esc(cat)}">
+          ${cat === 'TUTTI' ? 'Tutte le categorie' : esc(cat)}
+        </button>
+      `).join('');
+    }
+
+    const filtered = state.fbCatFilter === 'TUTTI'
+      ? menu.map((item, idx) => ({ item, idx }))
+      : menu.map((item, idx) => ({ item, idx })).filter(({ item }) => String(item.cat || 'Portate') === state.fbCatFilter);
+
+    $('fb-menu-grid').innerHTML = filtered.length ? filtered.map(({ item, idx }) => {
+      const fc = calcDishFoodCost(item);
+      const fcBadge = fc.hasIngredients && fc.prezzoLordo > 0
+        ? `<span class="badge ${fc.fcPct <= 30 ? 'badge-ok' : (fc.fcPct <= 38 ? 'badge-warn' : 'badge-danger')}" title="Costo porzione ${eur(fc.foodCost)} · Margine netto ${eur(fc.margine)}">🥗 FC ${fc.fcPct}%</span>`
+        : '';
+      return `
       <div class="catalog-item">
         <div>
-          <span class="badge badge-neutral">${esc(item.cat || 'Portata')}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-neutral">${esc(item.cat || 'Portata')}</span>
+            ${fcBadge}
+          </div>
           <div style="font-weight:800;margin-top:5px;">${esc(item.nome)}</div>
           <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${esc(item.desc || '')}</div>
           ${item.allergeni ? `<div style="margin-top:6px;"><span class="badge badge-allergen">⚠️ Allergeni: ${esc(item.allergeni)}</span></div>` : ''}
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;">
           <strong>${Number(item.prezzo) > 0 ? eur(item.prezzo) : 'Incluso'}</strong>
-          <button class="btn btn-primary btn-sm" data-fb-add="${esc(item.id)}">➕ Aggiungi</button>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn btn-outline btn-sm" data-fc-menu="${idx}" title="Calcola Food Cost & Distinta Base">🥗</button>
+            <button type="button" class="btn btn-primary btn-sm" data-fb-add="${esc(item.id)}">➕ Aggiungi</button>
+          </div>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('') : '<div style="color:var(--muted);font-size:0.86rem;">Nessun piatto in questa categoria.</div>';
 
     const activePrens = state.resortData.prenotazioni.filter((p) => p.stato === 'Check-In Eseguito');
     $('fb-select-pren').innerHTML = activePrens.length
@@ -1132,26 +1303,37 @@
         </table>
       </div>`;
 
-    // Menu Editor
+    // Menu Editor (con Modifica & Food Cost)
     const menu = Array.isArray(r.menu_ristorante) ? r.menu_ristorante : [];
     $('cfg-menu-editor').innerHTML = `
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Categoria</th><th>Piatto / Bevanda</th><th>Allergeni</th><th>Prezzo</th><th>Azioni</th></tr></thead>
+          <thead><tr><th>Categoria</th><th>Piatto / Bevanda</th><th>Allergeni</th><th>Prezzo</th><th>Food Cost</th><th>Azioni</th></tr></thead>
           <tbody>
-            ${menu.map((m, idx) => `
+            ${menu.map((m, idx) => {
+              const fc = calcDishFoodCost(m);
+              const fcHtml = fc.hasIngredients
+                ? `<span class="badge ${fc.fcPct <= 30 ? 'badge-ok' : (fc.fcPct <= 38 ? 'badge-warn' : 'badge-danger')}">${eur(fc.foodCost)} (${fc.fcPct}%)</span>`
+                : '<span style="font-size:0.74rem;color:var(--muted);">Non calcolato</span>';
+              return `
               <tr>
                 <td>${esc(m.cat)}</td>
                 <td><strong>${esc(m.nome)}</strong><div style="font-size:0.75rem;color:var(--muted);">${esc(m.desc || '')}</div></td>
                 <td>${esc(m.allergeni || 'Nessuno')}</td>
                 <td><strong>${Number(m.prezzo) > 0 ? eur(m.prezzo) : 'Incluso'}</strong></td>
-                <td><button type="button" class="btn btn-danger btn-sm" data-del-menu="${idx}">🗑️</button></td>
-              </tr>`).join('')}
+                <td>${fcHtml}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="btn btn-outline btn-sm" data-fc-menu="${idx}" title="Calcola Food Cost">🥗</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-menu="${idx}" title="Modifica Piatto">✏️</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-del-menu="${idx}" title="Elimina">🗑️</button>
+                </td>
+              </tr>`;
+            }).join('')}
           </tbody>
         </table>
       </div>`;
 
-    // Spa Editor
+    // Spa Editor (con Modifica)
     const spa = Array.isArray(r.catalogo_spa) ? r.catalogo_spa : [];
     $('cfg-spa-editor').innerHTML = `
       <div class="table-wrap">
@@ -1164,11 +1346,39 @@
                 <td><strong>${esc(s.nome)}</strong><div style="font-size:0.75rem;color:var(--muted);">${esc(s.desc || '')}</div></td>
                 <td>${esc(s.durata || '-')}</td>
                 <td><strong>${Number(s.prezzo) > 0 ? eur(s.prezzo) : 'Incluso'}</strong></td>
-                <td><button type="button" class="btn btn-danger btn-sm" data-del-spa="${idx}">🗑️</button></td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-spa="${idx}" title="Modifica Trattamento">✏️</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-del-spa="${idx}" title="Elimina">🗑️</button>
+                </td>
               </tr>`).join('')}
           </tbody>
         </table>
       </div>`;
+
+    // Servizi Extra & Esperienze Editor
+    const servizi = Array.isArray(r.servizi) ? r.servizi : [];
+    const srvBox = $('cfg-servizi-editor');
+    if (srvBox) {
+      srvBox.innerHTML = servizi.length ? `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Categoria</th><th>Servizio / Esperienza</th><th>Tipo Addebito</th><th>Prezzo</th><th>Azioni</th></tr></thead>
+            <tbody>
+              ${servizi.map((sv, idx) => `
+                <tr>
+                  <td><span class="badge badge-neutral">${esc(sv.cat || 'Extra')}</span></td>
+                  <td><strong>${esc(sv.descrizione)}</strong></td>
+                  <td>${esc(sv.tipoAddebito || 'Una tantum')}</td>
+                  <td><strong>${Number(sv.prezzo) > 0 ? eur(sv.prezzo) : 'Incluso'}</strong></td>
+                  <td style="white-space:nowrap;">
+                    <button type="button" class="btn btn-outline btn-sm" data-edit-srv="${idx}" title="Modifica Servizio">✏️</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-del-srv="${idx}" title="Elimina">🗑️</button>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : '<div style="color:var(--muted);font-size:0.84rem;">Nessun servizio extra configurato. Clicca "+ Aggiungi Servizio" per inserire esperienze (es. Degustazione olio/vino, Transfer, E-Bike, Lido).</div>';
+    }
   }
 
   async function saveResortPatch(patch, okMsg = 'Modifiche salvate!') {
@@ -1221,74 +1431,270 @@
     };
   }
 
-  function openAddMenuModal() {
+  function openAddMenuModal(editIdx = -1) {
+    const menu = [...(state.activeResort.menu_ristorante || [])];
+    const m = editIdx >= 0 ? menu[editIdx] : { id: 'M-' + Date.now(), cat: 'Primi Piatti', nome: '', desc: '', allergeni: '', prezzo: 18, ingredienti: [] };
     openModal(`
       <div class="modal-header">
-        <h3>🍽️ Aggiungi Piatto al Menù</h3>
+        <h3>${editIdx >= 0 ? '✏️ Modifica Piatto / Bevanda' : '🍽️ Aggiungi Piatto al Menù'}</h3>
         <button class="btn btn-outline btn-sm" id="m-close">✕</button>
       </div>
       <form id="m-form-menu">
         <div class="form-grid">
-          <div class="field"><label>Categoria</label><input name="cat" value="Primi Piatti" required /></div>
-          <div class="field"><label>Nome Piatto *</label><input name="nome" required placeholder="Es. Risotto ai Frutti di Mare" /></div>
-          <div class="field"><label>Prezzo (€ — 0 se incluso)</label><input name="prezzo" type="number" step="0.50" min="0" value="18" /></div>
-          <div class="field"><label>Allergeni (Reg. UE 1169/2011)</label><input name="allergeni" placeholder="Es. Glutine, Crostacei" /></div>
+          <div class="field"><label>Categoria (es. Primi, Colazione, Bar, Senza Glutine)</label><input name="cat" value="${esc(m.cat)}" required /></div>
+          <div class="field"><label>Nome Piatto *</label><input name="nome" required value="${esc(m.nome)}" placeholder="Es. Risotto ai Frutti di Mare" /></div>
+          <div class="field"><label>Prezzo (€ — 0 se incluso)</label><input name="prezzo" type="number" step="0.50" min="0" value="${m.prezzo ?? 18}" /></div>
+          <div class="field"><label>Allergeni (Reg. UE 1169/2011)</label><input name="allergeni" value="${esc(m.allergeni || '')}" placeholder="Es. Glutine, Crostacei" /></div>
         </div>
-        <div class="field"><label>Descrizione</label><input name="desc" placeholder="Ingredienti principali e filiera" /></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">💾 Aggiungi al Menù</button>
+        <div class="field"><label>Descrizione</label><input name="desc" value="${esc(m.desc || '')}" placeholder="Ingredienti principali e filiera" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">💾 ${editIdx >= 0 ? 'Salva Modifiche Piatto' : 'Aggiungi al Menù'}</button>
       </form>
     `);
     $('m-close').onclick = closeModal;
     $('m-form-menu').onsubmit = async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const menu = [...(state.activeResort.menu_ristorante || [])];
-      menu.push({
-        id: 'M-' + Date.now(),
+      const updated = {
+        ...m,
         cat: String(fd.get('cat')).trim(),
         nome: String(fd.get('nome')).trim(),
         desc: String(fd.get('desc') || '').trim(),
         allergeni: String(fd.get('allergeni') || '').trim(),
         prezzo: Number(fd.get('prezzo')) || 0
-      });
+      };
+      if (editIdx >= 0) menu[editIdx] = updated;
+      else menu.push(updated);
       closeModal();
-      await saveResortPatch({ menu_ristorante: menu }, 'Piatto aggiunto al menù!');
+      await saveResortPatch({ menu_ristorante: menu }, editIdx >= 0 ? 'Piatto aggiornato!' : 'Piatto aggiunto al menù!');
     };
   }
 
-  function openAddSpaModal() {
+  function openAddSpaModal(editIdx = -1) {
+    const spa = [...(state.activeResort.catalogo_spa || [])];
+    const s = editIdx >= 0 ? spa[editIdx] : { id: 'S-' + Date.now(), cat: 'Massaggi', nome: '', durata: '50 min', desc: '', prezzo: 55 };
     openModal(`
       <div class="modal-header">
-        <h3>💆 Aggiungi Trattamento Spa</h3>
+        <h3>${editIdx >= 0 ? '✏️ Modifica Trattamento Spa' : '💆 Aggiungi Trattamento Spa'}</h3>
         <button class="btn btn-outline btn-sm" id="m-close">✕</button>
       </div>
       <form id="m-form-spa">
         <div class="form-grid">
-          <div class="field"><label>Categoria</label><input name="cat" value="Massaggi" required /></div>
-          <div class="field"><label>Nome Trattamento *</label><input name="nome" required placeholder="Es. Massaggio Hot Stone" /></div>
-          <div class="field"><label>Durata</label><input name="durata" value="50 min" /></div>
-          <div class="field"><label>Prezzo (€ — 0 se incluso)</label><input name="prezzo" type="number" step="1" min="0" value="55" /></div>
+          <div class="field"><label>Categoria</label><input name="cat" value="${esc(s.cat)}" required /></div>
+          <div class="field"><label>Nome Trattamento *</label><input name="nome" required value="${esc(s.nome)}" placeholder="Es. Massaggio Hot Stone" /></div>
+          <div class="field"><label>Durata</label><input name="durata" value="${esc(s.durata || '')}" /></div>
+          <div class="field"><label>Prezzo (€ — 0 se incluso)</label><input name="prezzo" type="number" step="1" min="0" value="${s.prezzo ?? 55}" /></div>
         </div>
-        <div class="field"><label>Descrizione</label><input name="desc" placeholder="Dettaglio esperienza benessere" /></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">💾 Aggiungi al Catalogo Spa</button>
+        <div class="field"><label>Descrizione</label><input name="desc" value="${esc(s.desc || '')}" placeholder="Dettaglio esperienza benessere" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">💾 ${editIdx >= 0 ? 'Salva Modifiche Trattamento' : 'Aggiungi al Catalogo Spa'}</button>
       </form>
     `);
     $('m-close').onclick = closeModal;
     $('m-form-spa').onsubmit = async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const spa = [...(state.activeResort.catalogo_spa || [])];
-      spa.push({
-        id: 'S-' + Date.now(),
+      const updated = {
+        ...s,
         cat: String(fd.get('cat')).trim(),
         nome: String(fd.get('nome')).trim(),
         durata: String(fd.get('durata') || '').trim(),
         desc: String(fd.get('desc') || '').trim(),
         prezzo: Number(fd.get('prezzo')) || 0
-      });
+      };
+      if (editIdx >= 0) spa[editIdx] = updated;
+      else spa.push(updated);
       closeModal();
-      await saveResortPatch({ catalogo_spa: spa }, 'Trattamento aggiunto al catalogo Spa!');
+      await saveResortPatch({ catalogo_spa: spa }, editIdx >= 0 ? 'Trattamento Spa aggiornato!' : 'Trattamento aggiunto al catalogo Spa!');
     };
+  }
+
+  function openServizioEditorModal(editIdx = -1) {
+    const servizi = [...(state.activeResort.servizi || [])];
+    const sv = editIdx >= 0 ? servizi[editIdx] : { id: 'SRV-' + Date.now(), cat: 'Esperienze', descrizione: '', prezzo: 25, tipoAddebito: 'A persona' };
+    const tipi = ['Una tantum', 'Al giorno', 'A persona', 'A pacchetto'];
+    openModal(`
+      <div class="modal-header">
+        <h3>${editIdx >= 0 ? '✏️ Modifica Servizio Extra / Esperienza' : '🎯 Nuovo Servizio Extra / Esperienza'}</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <form id="m-form-srv">
+        <div class="form-grid">
+          <div class="field"><label>Categoria (es. Agriturismo, Esperienze, Trasporti, Lido)</label><input name="cat" value="${esc(sv.cat || 'Esperienze')}" required /></div>
+          <div class="field"><label>Descrizione Servizio *</label><input name="descrizione" required value="${esc(sv.descrizione)}" placeholder="Es. Degustazione Olio EVO & Vini in Cantina" /></div>
+          <div class="field"><label>Prezzo (€ — 0 se incluso)</label><input name="prezzo" type="number" step="0.50" min="0" value="${sv.prezzo ?? 25}" /></div>
+          <div class="field">
+            <label>Modalità Addebito</label>
+            <select name="tipoAddebito">
+              ${tipi.map((t) => `<option value="${esc(t)}" ${sv.tipoAddebito === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">💾 Salva Servizio</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-srv').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const updated = {
+        ...sv,
+        cat: String(fd.get('cat')).trim() || 'Extra',
+        descrizione: String(fd.get('descrizione')).trim(),
+        prezzo: Number(fd.get('prezzo')) || 0,
+        tipoAddebito: String(fd.get('tipoAddebito') || 'Una tantum')
+      };
+      if (editIdx >= 0) servizi[editIdx] = updated;
+      else servizi.push(updated);
+      closeModal();
+      await saveResortPatch({ servizi }, editIdx >= 0 ? 'Servizio aggiornato!' : 'Servizio aggiunto!');
+    };
+  }
+
+  function openFoodCostModal(menuIdx) {
+    const menu = [...(state.activeResort.menu_ristorante || [])];
+    const dish = menu[menuIdx];
+    if (!dish) return;
+    let ingredienti = Array.isArray(dish.ingredienti) && dish.ingredienti.length
+      ? dish.ingredienti.map((x) => ({ ...x }))
+      : [
+          { nome: 'Ingrediente principale (es. Pasta / Carne)', qty: 120, unita: 'g', costoUnitario: 3.50 },
+          { nome: 'Condimento / Olio EVO km 0', qty: 20, unita: 'ml', costoUnitario: 9.00 }
+        ];
+    let targetPct = 30;
+
+    function renderFcBody() {
+      const fc = calcDishFoodCost({ ...dish, ingredienti });
+      const prezzoConsigliatoNetto = targetPct > 0 ? fc.foodCost / (targetPct / 100) : 0;
+      const prezzoConsigliatoLordo = Math.round(prezzoConsigliatoNetto * 1.10 * 2) / 2; // arrotondato ai 50 cent
+      const badgeCls = fc.fcPct <= 30 ? 'badge-ok' : (fc.fcPct <= 38 ? 'badge-warn' : 'badge-danger');
+      const giudizio = fc.prezzoLordo <= 0
+        ? 'Piatto incluso nel trattamento (controllo costo puro)'
+        : (fc.fcPct <= 30 ? '🟢 Ottimale (target ≤ 30%)' : (fc.fcPct <= 38 ? '🟡 Attenzione (31–38%)' : '🔴 Fuori target (> 38%): rivedi dosi o prezzo!'));
+
+      openModal(`
+        <div class="modal-header">
+          <h3>🥗 Scheda Food Cost & Distinta Base — ${esc(dish.nome)}</h3>
+          <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+        </div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:12px;">
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-label">Costo Porzione</div>
+            <div class="kpi-value" style="font-size:1.25rem;">${eur(fc.foodCost)}</div>
+          </div>
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-label">Food Cost %</div>
+            <div class="kpi-value" style="font-size:1.25rem;"><span class="badge ${badgeCls}" style="font-size:0.95rem;">${fc.fcPct}%</span></div>
+          </div>
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-label">Margine Netto</div>
+            <div class="kpi-value" style="font-size:1.25rem;">${eur(fc.margine)}</div>
+          </div>
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-label">Prezzo Consigliato</div>
+            <div class="kpi-value" style="font-size:1.25rem;color:var(--brand);">${eur(prezzoConsigliatoLordo)}</div>
+          </div>
+        </div>
+        <div class="info-banner" style="padding:8px 12px;margin-bottom:12px;font-size:0.82rem;">
+          Listino attuale: <strong>${eur(fc.prezzoLordo)}</strong> (netto IVA 10%: ${eur(fc.prezzoNetto)}) · ${giudizio}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <strong style="font-size:0.88rem;">Distinta Ingredienti (per 1 porzione)</strong>
+          <label style="font-size:0.8rem;font-weight:700;">
+            Target Food Cost %:
+            <input id="fc-target-pct" type="number" min="10" max="60" value="${targetPct}" style="width:62px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;margin-left:4px;" />
+          </label>
+        </div>
+        <div class="table-wrap" style="margin-bottom:10px;">
+          <table>
+            <thead><tr><th>Ingrediente</th><th>Quantità</th><th>Unità</th><th>Costo €/kg,L,pz</th><th>Subtotale</th><th></th></tr></thead>
+            <tbody>
+              ${ingredienti.map((ing, i) => `
+                <tr>
+                  <td><input data-fc-f="nome" data-fc-i="${i}" value="${esc(ing.nome)}" style="width:100%;padding:5px 7px;border:1px solid #cbd5e1;border-radius:6px;" /></td>
+                  <td><input data-fc-f="qty" data-fc-i="${i}" type="number" step="0.01" min="0" value="${ing.qty}" style="width:72px;padding:5px 6px;border:1px solid #cbd5e1;border-radius:6px;" /></td>
+                  <td>
+                    <select data-fc-f="unita" data-fc-i="${i}" style="padding:5px;border:1px solid #cbd5e1;border-radius:6px;">
+                      ${['g', 'kg', 'ml', 'L', 'pz'].map((u) => `<option value="${u}" ${ing.unita === u ? 'selected' : ''}>${u}</option>`).join('')}
+                    </select>
+                  </td>
+                  <td><input data-fc-f="costoUnitario" data-fc-i="${i}" type="number" step="0.05" min="0" value="${ing.costoUnitario}" style="width:78px;padding:5px 6px;border:1px solid #cbd5e1;border-radius:6px;" /></td>
+                  <td><strong>${eur(calcIngredientCost(ing))}</strong></td>
+                  <td><button type="button" class="btn btn-danger btn-sm" data-fc-del="${i}">✕</button></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button type="button" id="fc-add-row" class="btn btn-outline btn-sm">➕ Aggiungi Ingrediente</button>
+          <button type="button" id="fc-recalc" class="btn btn-outline btn-sm">🔄 Ricalcola</button>
+          <button type="button" id="fc-print" class="btn btn-outline btn-sm">🖨️ Stampa Scheda Food Cost</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="fc-save" class="btn btn-primary" style="flex:1;">💾 Salva Scheda Food Cost</button>
+          <button type="button" id="fc-save-apply" class="btn btn-accent">💾 Salva & Applica Prezzo (${eur(prezzoConsigliatoLordo)})</button>
+        </div>
+      `);
+
+      $('m-close').onclick = closeModal;
+      const syncInputs = () => {
+        const tEl = $('fc-target-pct');
+        if (tEl) targetPct = Math.max(10, Math.min(60, Number(tEl.value) || 30));
+        document.querySelectorAll('[data-fc-f]').forEach((inp) => {
+          const idx = Number(inp.dataset.fcI);
+          const field = inp.dataset.fcF;
+          if (!ingredienti[idx]) return;
+          ingredienti[idx][field] = (field === 'qty' || field === 'costoUnitario') ? (Number(inp.value) || 0) : inp.value;
+        });
+      };
+      $('fc-add-row').onclick = () => {
+        syncInputs();
+        ingredienti.push({ nome: '', qty: 50, unita: 'g', costoUnitario: 4.00 });
+        renderFcBody();
+      };
+      $('fc-recalc').onclick = () => { syncInputs(); renderFcBody(); };
+      document.querySelectorAll('[data-fc-del]').forEach((btn) => {
+        btn.onclick = () => {
+          syncInputs();
+          ingredienti.splice(Number(btn.dataset.fcDel), 1);
+          renderFcBody();
+        };
+      });
+      $('fc-print').onclick = () => {
+        syncInputs();
+        const r = state.activeResort;
+        const fcNow = calcDishFoodCost({ ...dish, ingredienti });
+        printDocument(`
+          <h2>${esc(r.logo_emoji)} ${esc(r.nome)} — SCHEDA RICETTA & FOOD COST</h2>
+          <p><strong>Piatto:</strong> ${esc(dish.nome)} (${esc(dish.cat)}) · <strong>Allergeni:</strong> ${esc(dish.allergeni || 'Nessuno')}</p>
+          <table>
+            <thead><tr><th>Ingrediente</th><th>Quantità</th><th>Costo Unit. (€/kg,L,pz)</th><th style="text-align:right;">Costo Porzione</th></tr></thead>
+            <tbody>
+              ${ingredienti.map((ing) => `<tr><td>${esc(ing.nome)}</td><td>${ing.qty} ${esc(ing.unita)}</td><td>${eur(ing.costoUnitario)}</td><td style="text-align:right;">${eur(calcIngredientCost(ing))}</td></tr>`).join('')}
+            </tbody>
+          </table>
+          <p><strong>Costo Porzione (Food Cost diretto):</strong> ${eur(fcNow.foodCost)} · <strong>Prezzo Listino (IVA 10% incl.):</strong> ${eur(fcNow.prezzoLordo)} · <strong>Food Cost %:</strong> ${fcNow.fcPct}% · <strong>Margine Netto:</strong> ${eur(fcNow.margine)}</p>
+        `);
+      };
+      const doSave = async (applyPrice) => {
+        syncInputs();
+        const cleanIngs = ingredienti.filter((x) => String(x.nome || '').trim() !== '');
+        const fcFinal = calcDishFoodCost({ ...dish, ingredienti: cleanIngs });
+        const consigliato = Math.round((fcFinal.foodCost / (targetPct / 100)) * 1.10 * 2) / 2;
+        menu[menuIdx] = {
+          ...dish,
+          ingredienti: cleanIngs,
+          prezzo: applyPrice && consigliato > 0 ? consigliato : dish.prezzo
+        };
+        closeModal();
+        await saveResortPatch(
+          { menu_ristorante: menu },
+          applyPrice ? `Food Cost salvato e prezzo aggiornato a ${eur(consigliato)}!` : 'Scheda Food Cost salvata!'
+        );
+      };
+      $('fc-save').onclick = () => doSave(false);
+      $('fc-save-apply').onclick = () => doSave(true);
+    }
+
+    renderFcBody();
   }
 
   // ---- VIEW 4: VETRINA & BOOKING DI CLASSE ----
@@ -1339,11 +1745,13 @@
       </div>
     `).join('');
 
-    const menu = (resort.menu_ristorante || []).slice(0, 4).map((m) => `${m.nome} (${Number(m.prezzo) > 0 ? eur(m.prezzo) : 'Incluso'})`).join(' · ');
-    const spa = (resort.catalogo_spa || []).slice(0, 3).map((s) => `${s.nome} (${Number(s.prezzo) > 0 ? eur(s.prezzo) : 'Incluso'})`).join(' · ');
+    const menu = (resort.menu_ristorante || []).slice(0, 5).map((m) => `${m.nome} (${Number(m.prezzo) > 0 ? eur(m.prezzo) : 'Incluso'})`).join(' · ');
+    const spa = (resort.catalogo_spa || []).slice(0, 4).map((s) => `${s.nome} (${Number(s.prezzo) > 0 ? eur(s.prezzo) : 'Incluso'})`).join(' · ');
+    const srvs = (resort.servizi || []).slice(0, 5).map((sv) => `${sv.descrizione} (${Number(sv.prezzo) > 0 ? eur(sv.prezzo) : 'Incluso'})`).join(' · ');
     $('booking-extras-preview').innerHTML = `
-      <div><strong>Ristorante:</strong> ${esc(menu || 'Su richiesta')}</div>
-      <div style="margin-top:5px;"><strong>Spa & Benessere:</strong> ${esc(spa || 'Su richiesta')}</div>`;
+      <div><strong>🍽️ Ristorante:</strong> ${esc(menu || 'Su richiesta')}</div>
+      <div style="margin-top:5px;"><strong>💆 Spa & Benessere:</strong> ${esc(spa || 'Su richiesta')}</div>
+      <div style="margin-top:5px;"><strong>🎯 Servizi Extra & Esperienze:</strong> ${esc(srvs || 'Su richiesta')}</div>`;
 
     $('bkg-cliente').value = `Ospite ${state.codiceStudente || 'Turista'}`;
     $('bkg-camera').innerHTML = cams.map((c) => `<option value="${esc(c.id)}" data-price="${c.tariffa}">Cam. ${esc(c.numero)} — ${esc(c.tipologia)} (${eur(c.tariffa)}/notte)</option>`).join('');
@@ -1639,6 +2047,10 @@
     };
 
     $('btn-open-checkin').onclick = () => openCheckinModal();
+    $('btn-open-servizio-charge').onclick = () => openChargeServizioModal();
+    $('btn-plan-prev').onclick = () => { state.planningOffsetDays -= 7; renderPlanningTableau(); };
+    $('btn-plan-today').onclick = () => { state.planningOffsetDays = 0; renderPlanningTableau(); };
+    $('btn-plan-next').onclick = () => { state.planningOffsetDays += 7; renderPlanningTableau(); };
     $('btn-print-rooming').onclick = () => printRoomingList();
     $('btn-print-hk').onclick = () => printHousekeepingSheet();
     $('btn-new-schedina').onclick = () => openSchedinaModal(null);
@@ -1755,8 +2167,9 @@
     };
 
     $('btn-cfg-add-camera').onclick = () => openCameraEditorModal(-1);
-    $('btn-cfg-add-piatto').onclick = () => openAddMenuModal();
-    $('btn-cfg-add-spa').onclick = () => openAddSpaModal();
+    $('btn-cfg-add-piatto').onclick = () => openAddMenuModal(-1);
+    $('btn-cfg-add-spa').onclick = () => openAddSpaModal(-1);
+    $('btn-cfg-add-servizio').onclick = () => openServizioEditorModal(-1);
 
     // Booking Classe
     $('btn-booking-back').onclick = () => openBookingDirectory();
@@ -1822,7 +2235,7 @@
 
     // DELEGATED CLICK HANDLER FOR ALL DYNAMIC LISTS
     document.body.addEventListener('click', async (e) => {
-      const el = e.target.closest('[data-open-pms], [data-open-vetrina-slug], [data-copy-slug], [data-quick-checkin], [data-confirm-booking], [data-open-checkout], [data-print-fattura], [data-hk-cam], [data-fb-add], [data-fb-rem], [data-spa-pick], [data-edit-schedina], [data-print-schedina], [data-send-istat], [data-send-rda], [data-rem-membro], [data-edit-cam], [data-del-cam], [data-del-menu], [data-del-spa], [data-doc-open-pms], [data-doc-del-resort], [data-wal-id]');
+      const el = e.target.closest('[data-open-pms], [data-open-vetrina-slug], [data-copy-slug], [data-quick-checkin], [data-plan-cell], [data-confirm-booking], [data-open-checkout], [data-print-fattura], [data-hk-cam], [data-fb-cat], [data-fb-add], [data-fb-rem], [data-fc-menu], [data-spa-pick], [data-edit-schedina], [data-print-schedina], [data-send-istat], [data-send-rda], [data-rem-membro], [data-edit-cam], [data-del-cam], [data-edit-menu], [data-del-menu], [data-edit-spa], [data-del-spa], [data-edit-srv], [data-del-srv], [data-doc-open-pms], [data-doc-del-resort], [data-wal-id]');
       if (!el) return;
 
       if (el.dataset.openPms) return openResortPms(Number(el.dataset.openPms));
@@ -1833,6 +2246,7 @@
       }
       if (el.dataset.copySlug) return copyText(buildShareUrl(el.dataset.copySlug, 'booking'), 'Link Vetrina copiato!');
       if (el.dataset.quickCheckin) return openCheckinModal(el.dataset.quickCheckin);
+      if (el.dataset.planCell) return openCheckinModal(el.dataset.planCell, el.dataset.planDate || '');
 
       if (el.dataset.confirmBooking) {
         try {
@@ -1862,6 +2276,10 @@
         } catch (err) { return toast(err.message, 'err'); }
       }
 
+      if (el.dataset.fbCat !== undefined) {
+        state.fbCatFilter = el.dataset.fbCat;
+        return renderRistorante();
+      }
       if (el.dataset.fbAdd) {
         const item = (state.activeResort.menu_ristorante || []).find((m) => String(m.id) === String(el.dataset.fbAdd));
         if (!item) return;
@@ -1874,6 +2292,7 @@
         state.fbCart.splice(Number(el.dataset.fbRem), 1);
         return renderFbCart();
       }
+      if (el.dataset.fcMenu !== undefined) return openFoodCostModal(Number(el.dataset.fcMenu));
 
       if (el.dataset.spaPick) {
         $('spa-select-tratt').value = el.dataset.spaPick;
@@ -1919,15 +2338,23 @@
         cams.splice(Number(el.dataset.delCam), 1);
         return saveResortPatch({ camere: cams }, 'Camera rimossa.');
       }
+      if (el.dataset.editMenu !== undefined) return openAddMenuModal(Number(el.dataset.editMenu));
       if (el.dataset.delMenu !== undefined) {
         const menu = [...(state.activeResort.menu_ristorante || [])];
         menu.splice(Number(el.dataset.delMenu), 1);
         return saveResortPatch({ menu_ristorante: menu }, 'Piatto rimosso dal menù.');
       }
+      if (el.dataset.editSpa !== undefined) return openAddSpaModal(Number(el.dataset.editSpa));
       if (el.dataset.delSpa !== undefined) {
         const spa = [...(state.activeResort.catalogo_spa || [])];
         spa.splice(Number(el.dataset.delSpa), 1);
         return saveResortPatch({ catalogo_spa: spa }, 'Trattamento rimosso dal catalogo Spa.');
+      }
+      if (el.dataset.editSrv !== undefined) return openServizioEditorModal(Number(el.dataset.editSrv));
+      if (el.dataset.delSrv !== undefined) {
+        const servizi = [...(state.activeResort.servizi || [])];
+        servizi.splice(Number(el.dataset.delSrv), 1);
+        return saveResortPatch({ servizi }, 'Servizio rimosso.');
       }
 
       if (el.dataset.docOpenPms) return openResortPms(Number(el.dataset.docOpenPms));
