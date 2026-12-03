@@ -22,7 +22,8 @@
       fatture: [],
       richieste_acquisto: [],
       reparti_log: [],
-      class_wallets: []
+      class_wallets: [],
+      clienti: []
     },
     activeTab: 'frontdesk',
     planningOffsetDays: 0,
@@ -609,7 +610,8 @@
         fatture: data.fatture || [],
         richieste_acquisto: data.richieste_acquisto || [],
         reparti_log: data.reparti_log || [],
-        class_wallets: data.class_wallets || []
+        class_wallets: data.class_wallets || [],
+        clienti: data.clienti || []
       };
       state.fbCart = [];
       renderPmsAll();
@@ -643,6 +645,7 @@
     renderSpa();
     renderTulpsIstat();
     renderEconomato();
+    renderClientiCrm();
     renderConfigTab();
   }
 
@@ -1063,7 +1066,13 @@
     };
   }
 
-  function openCheckinModal(preselectedCamId = '', preselectedDate = '') {
+  function findCrmClienteByName(name) {
+    const target = String(name || '').trim().toLowerCase();
+    if (!target) return null;
+    return (state.resortData.clienti || []).find((c) => String(c.nominativo || '').trim().toLowerCase() === target) || null;
+  }
+
+  function openCheckinModal(preselectedCamId = '', preselectedDate = '', preselectedClienteId = '') {
     const r = state.activeResort;
     const freeCams = (r.camere || []).filter((c) => c.stato !== 'Occupata' && c.stato !== 'Manutenzione');
     if (!freeCams.length) {
@@ -1071,6 +1080,10 @@
       return;
     }
     const wallets = state.resortData.class_wallets || [];
+    const clienti = state.resortData.clienti || [];
+    const preCli = preselectedClienteId
+      ? clienti.find((c) => String(c.id) === String(preselectedClienteId))
+      : null;
     const inVal = preselectedDate || todayISO(0);
     const outDateObj = new Date(inVal + 'T12:00:00');
     outDateObj.setDate(outDateObj.getDate() + 2);
@@ -1082,6 +1095,15 @@
         <button class="btn btn-outline btn-sm" id="m-close">✕</button>
       </div>
       <form id="m-form-checkin">
+        ${clienti.length ? `
+          <div class="field" style="background:#f0fdfa;border:1px solid #99f6e4;padding:10px;border-radius:10px;margin-bottom:10px;">
+            <label for="m-ci-pick-cliente">👥 Richiama Ospite / Azienda dall'Anagrafica CRM (opzionale)</label>
+            <select id="m-ci-pick-cliente">
+              <option value="">-- Nuovo ospite (inserimento manuale) --</option>
+              ${clienti.map((c) => `<option value="${c.id}" ${preCli && Number(preCli.id) === Number(c.id) ? 'selected' : ''}>[${esc(c.tipo)}] ${esc(c.nominativo)}${c.piva_cf ? ' · ' + esc(c.piva_cf) : ''}</option>`).join('')}
+            </select>
+            <small id="m-ci-crm-hint" style="color:#0f766e;">${preCli && preCli.preferenze_allergie ? '⚠️ Preferenze/Allergie: ' + esc(preCli.preferenze_allergie) : 'Selezionando un profilo CRM si precompilano nominativo, cittadinanza, canale e note.'}</small>
+          </div>` : ''}
         <div class="form-grid">
           <div class="field">
             <label>Camera Disponibile *</label>
@@ -1091,7 +1113,7 @@
           </div>
           <div class="field">
             <label>Nominativo Ospite (fittizio) *</label>
-            <input name="cliente" required placeholder="Es. Mario Rossi" />
+            <input name="cliente" id="m-ci-cliente" required placeholder="Es. Mario Rossi" value="${esc(preCli ? preCli.nominativo : '')}" />
           </div>
           <div class="field">
             <label>Check-in *</label>
@@ -1111,11 +1133,11 @@
           </div>
           <div class="field">
             <label>Canale Prenotazione</label>
-            <select name="canale">
-              <option value="Diretto">Diretto / Walk-in</option>
+            <select name="canale" id="m-ci-canale">
+              <option value="Diretto" ${!preCli || preCli.tipo === 'Privato' ? 'selected' : ''}>Diretto / Walk-in</option>
               <option value="OTA">OTA (Booking / Expedia)</option>
-              <option value="Agenzia">Agenzia di Viaggio</option>
-              <option value="Gruppo">Gruppo Turistico</option>
+              <option value="Agenzia" ${preCli && preCli.tipo === 'Tour Operator' ? 'selected' : ''}>Agenzia di Viaggio / Tour Operator</option>
+              <option value="Gruppo" ${preCli && preCli.tipo === 'Azienda' ? 'selected' : ''}>Azienda / Gruppo Turistico</option>
             </select>
           </div>
           <div class="field">
@@ -1127,22 +1149,66 @@
           </div>
           <div class="field">
             <label>Paese Residenza (ISTAT)</label>
-            <input name="paese_residenza" value="Italia" />
+            <input name="paese_residenza" id="m-ci-paese" value="${esc(preCli ? (preCli.cittadinanza || 'Italia') : 'Italia')}" />
           </div>
           <div class="field">
             <label>Regione / Mezzo (ISTAT)</label>
             <input name="regione_residenza" value="${esc(r.regione_default || 'Puglia')}" />
           </div>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">✅ Conferma Check-in + Genera Bozza TULPS & ISTAT</button>
+        <div class="field">
+          <label>Note / Allergie / Preferenze Camera</label>
+          <input name="note" id="m-ci-note" placeholder="Es. Celiaco, cuscino anallergico, vista giardino..." value="${esc(preCli ? (preCli.preferenze_allergie || preCli.note || '') : '')}" />
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:0.83rem;margin:6px 0 12px;">
+          <input type="checkbox" name="save_crm" checked />
+          💾 Salva automaticamente l'ospite nell'Anagrafica Clienti (CRM) se non già presente
+        </label>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">✅ Conferma Check-in + Genera Bozza TULPS & ISTAT</button>
       </form>
     `);
     $('m-close').onclick = closeModal;
+    const pickEl = $('m-ci-pick-cliente');
+    if (pickEl) {
+      pickEl.onchange = () => {
+        const cli = clienti.find((c) => String(c.id) === String(pickEl.value));
+        const hintEl = $('m-ci-crm-hint');
+        if (!cli) {
+          if (hintEl) hintEl.textContent = 'Selezionando un profilo CRM si precompilano nominativo, cittadinanza, canale e note.';
+          return;
+        }
+        $('m-ci-cliente').value = cli.nominativo || '';
+        $('m-ci-paese').value = cli.cittadinanza || 'Italia';
+        $('m-ci-note').value = cli.preferenze_allergie || cli.note || '';
+        if (cli.tipo === 'Tour Operator') $('m-ci-canale').value = 'Agenzia';
+        else if (cli.tipo === 'Azienda') $('m-ci-canale').value = 'Gruppo';
+        else $('m-ci-canale').value = 'Diretto';
+        if (hintEl) {
+          hintEl.textContent = cli.preferenze_allergie
+            ? `⚠️ Preferenze/Allergie: ${cli.preferenze_allergie}`
+            : `✅ Profilo ${cli.tipo} caricato${cli.piva_cf ? ' (P.IVA/CF: ' + cli.piva_cf + ')' : ''}.`;
+        }
+      };
+    }
     $('m-form-checkin').onsubmit = async (e) => {
       e.preventDefault();
-      const payload = Object.fromEntries(new FormData(e.target).entries());
+      const fd = new FormData(e.target);
+      const saveCrm = fd.get('save_crm') === 'on';
+      const payload = Object.fromEntries(fd.entries());
+      delete payload.save_crm;
       try {
         await api('create_checkin', { resort_id: r.id, payload });
+        if (saveCrm && payload.cliente && !findCrmClienteByName(payload.cliente)) {
+          await api('save_cliente', {
+            resort_id: r.id,
+            cliente: {
+              tipo: payload.canale === 'Agenzia' ? 'Tour Operator' : (payload.canale === 'Gruppo' ? 'Azienda' : 'Privato'),
+              nominativo: payload.cliente,
+              cittadinanza: payload.paese_residenza || 'Italia',
+              preferenze_allergie: payload.note || ''
+            }
+          }).catch(() => {});
+        }
         closeModal();
         toast('Check-in registrato! Generata automaticamente bozza Alloggiati Web e ISTAT C/59.', 'ok');
         await openResortPms(r.id);
@@ -1156,6 +1222,8 @@
     const r = state.activeResort;
     const p = state.resortData.prenotazioni.find((x) => Number(x.id) === Number(prenId));
     if (!p) return;
+    const crmMatch = findCrmClienteByName(p.cliente);
+    const isB2B = crmMatch && (crmMatch.tipo === 'Azienda' || crmMatch.tipo === 'Tour Operator');
     const totServ = Number(p.totale_soggiorno || 0) + Number(p.extra_servizi || 0);
     const imp = totServ / 1.10;
     const iva = totServ - imp;
@@ -1168,7 +1236,8 @@
         <button class="btn btn-outline btn-sm" id="m-close">✕</button>
       </div>
       <div class="info-banner">
-        <strong>${esc(p.cliente)}</strong> · Camera ${esc(p.numero_camera)} (${p.notti} notti, ${p.numero_ospiti} ospiti)<br/>
+        <strong>${esc(p.cliente)}</strong> · Camera ${esc(p.numero_camera)} (${p.notti} notti, ${p.numero_ospiti} ospiti)
+        ${crmMatch ? `<span class="badge badge-info" style="margin-left:6px;">👥 CRM: ${esc(crmMatch.tipo)}</span>` : ''}<br/>
         Soggiorno: <strong>${eur(p.totale_soggiorno)}</strong> + Extra: <strong>${eur(p.extra_servizi)}</strong> = <strong>${eur(totServ)}</strong> (Imponibile ${eur(imp)} + IVA 10% ${eur(iva)})<br/>
         Imposta di soggiorno (<em>Esclusa Art. 15 DPR 633/72</em>): <strong>${eur(tassa)}</strong><br/>
         <span style="font-size:1.05rem;">Totale Documento: <strong>${eur(totDoc)}</strong></span>
@@ -1178,23 +1247,23 @@
           <div class="field">
             <label>Tipo Documento</label>
             <select name="tipo_documento">
-              <option value="Documento Commerciale">Documento Commerciale (Privato)</option>
-              <option value="Fattura">Fattura (Azienda / P.IVA)</option>
+              <option value="Documento Commerciale" ${!isB2B ? 'selected' : ''}>Documento Commerciale (Privato)</option>
+              <option value="Fattura" ${isB2B ? 'selected' : ''}>Fattura (Azienda / P.IVA)</option>
             </select>
           </div>
           <div class="field">
             <label>Metodo di Pagamento</label>
             <select name="metodo_pagamento">
-              <option value="POS / Carta">POS / Carta di Credito</option>
-              <option value="Bonifico Bancario">Bonifico Bancario</option>
+              <option value="POS / Carta" ${!isB2B ? 'selected' : ''}>POS / Carta di Credito</option>
+              <option value="Bonifico Bancario" ${isB2B ? 'selected' : ''}>Bonifico Bancario</option>
               <option value="Contanti">Contanti</option>
               <option value="Wallet Classe">Wallet Virtuale Classe</option>
             </select>
           </div>
         </div>
         <div class="field">
-          <label>Codice Fiscale / P.IVA Cliente (opzionale)</label>
-          <input name="piva_cf_cliente" placeholder="Es. 01234567890" />
+          <label>Codice Fiscale / P.IVA Cliente ${crmMatch && crmMatch.piva_cf ? '(precompilata da CRM ✅)' : '(opzionale)'}</label>
+          <input name="piva_cf_cliente" placeholder="Es. 01234567890" value="${esc(crmMatch ? (crmMatch.piva_cf || '') : '')}" />
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.86rem;margin:10px 0 14px;">
           <input type="checkbox" name="invia_contascuola" checked />
@@ -1227,6 +1296,203 @@
         toast(err.message, 'err');
       }
     };
+  }
+
+  // ---- TAB 7: ANAGRAFICA CLIENTI, AZIENDE & TOUR OPERATOR (CRM) ----
+  function getClienteStayStats(nominativo) {
+    const target = String(nominativo || '').trim().toLowerCase();
+    const prens = (state.resortData.prenotazioni || []).filter(
+      (p) => p.stato !== 'Annullata' && String(p.cliente || '').trim().toLowerCase() === target
+    );
+    const soggiorni = prens.length;
+    const notti = prens.reduce((s, p) => s + (Number(p.notti) || 0), 0);
+    const spesa = prens.reduce((s, p) => s + Number(p.totale_soggiorno || 0) + Number(p.extra_servizi || 0), 0);
+    return { soggiorni, notti, spesa };
+  }
+
+  function renderClientiCrm() {
+    const tbody = $('crm-clienti-body');
+    const kpiBox = $('crm-kpis');
+    if (!tbody || !kpiBox) return;
+
+    const list = state.resortData.clienti || [];
+    const tipoFilter = $('crm-filter-tipo') ? $('crm-filter-tipo').value : 'TUTTI';
+    const q = ($('crm-search') ? $('crm-search').value : '').trim().toLowerCase();
+
+    const statsList = list.map((c) => ({ c, st: getClienteStayStats(c.nominativo) }));
+    const aziendeCount = list.filter((c) => c.tipo === 'Azienda' || c.tipo === 'Tour Operator').length;
+    const repeaters = statsList.filter((x) => x.st.soggiorni >= 2).length;
+    const totSpesaCrm = statsList.reduce((s, x) => s + x.st.spesa, 0);
+
+    kpiBox.innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Clienti in Rubrica</div><div class="kpi-value">${list.length}</div><div class="kpi-sub">Ospiti, Aziende e Tour Op.</div></div>
+      <div class="kpi-card"><div class="kpi-label">Aziende &amp; Tour Op.</div><div class="kpi-value">${aziendeCount}</div><div class="kpi-sub">Clientela B2B / Fattura</div></div>
+      <div class="kpi-card"><div class="kpi-label">Ospiti Fidelizzati</div><div class="kpi-value">${repeaters}</div><div class="kpi-sub">≥ 2 soggiorni nel resort</div></div>
+      <div class="kpi-card"><div class="kpi-label">Valore Soggiorni CRM</div><div class="kpi-value">${eur(totSpesaCrm)}</div><div class="kpi-sub">Alloggio + extra reparti</div></div>
+    `;
+
+    const filtered = statsList.filter(({ c }) => {
+      if (tipoFilter !== 'TUTTI' && c.tipo !== tipoFilter) return false;
+      if (q) {
+        const hay = `${c.nominativo} ${c.tipo} ${c.piva_cf} ${c.cittadinanza} ${c.preferenze_allergie} ${c.note}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">Nessun cliente trovato. Clicca <strong>✨ Carica 5 Clienti Simulati</strong> oppure <strong>➕ Nuovo Cliente</strong>!</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(({ c, st }) => {
+      const badgeCls = c.tipo === 'Tour Operator' ? 'badge-warn' : (c.tipo === 'Azienda' ? 'badge-info' : 'badge-ok');
+      return `
+        <tr>
+          <td><span class="badge ${badgeCls}">${esc(c.tipo)}</span></td>
+          <td>
+            <strong>${esc(c.nominativo)}</strong>
+            <div style="font-size:0.74rem;color:var(--muted);">${esc(c.cittadinanza || 'Italia')}</div>
+          </td>
+          <td style="font-size:0.8rem;">
+            ${c.piva_cf ? `<div><strong>P.IVA/CF:</strong> ${esc(c.piva_cf)}</div>` : ''}
+            <div style="color:var(--muted);">${esc(c.tipo_documento || 'Doc.')}: ${esc(c.numero_documento || '—')}</div>
+          </td>
+          <td style="font-size:0.8rem;">
+            ${c.preferenze_allergie ? `<span class="badge badge-warn" style="white-space:normal;">⚠️ ${esc(c.preferenze_allergie)}</span>` : '<span style="color:var(--muted);">Nessuna</span>'}
+            ${c.note ? `<div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">${esc(c.note)}</div>` : ''}
+          </td>
+          <td style="font-size:0.8rem;">
+            <strong>${st.soggiorni}</strong> sogg. (${st.notti} notti)<br/>
+            <span style="color:var(--primary);font-weight:700;">${eur(st.spesa)}</span>
+          </td>
+          <td style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" data-crm-checkin="${c.id}" title="Nuovo Check-in precompilato">🛏️ Check-in</button>
+            <button class="btn btn-outline btn-sm" data-crm-edit="${c.id}" title="Modifica">✏️</button>
+            <button class="btn btn-danger btn-sm" data-crm-del="${c.id}" data-crm-del-name="${esc(c.nominativo)}" title="Elimina">🗑️</button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function openClienteEditorModal(editId = null) {
+    const r = state.activeResort;
+    const existing = editId ? (state.resortData.clienti || []).find((x) => Number(x.id) === Number(editId)) : null;
+    openModal(`
+      <div class="modal-header">
+        <h3>${existing ? '✏️ Modifica Cliente CRM' : '➕ Nuovo Cliente / Azienda / Tour Operator'}</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <div class="privacy-banner" style="margin-bottom:10px;font-size:0.78rem;">
+        🛡️ Inserisci solo dati <strong>di fantasia</strong> a scopo didattico (nessun dato personale, telefono o email reale).
+      </div>
+      <form id="m-form-cliente">
+        <div class="form-grid">
+          <div class="field">
+            <label>Tipologia Cliente *</label>
+            <select name="tipo">
+              <option value="Privato" ${!existing || existing.tipo === 'Privato' ? 'selected' : ''}>Privato / Ospite</option>
+              <option value="Azienda" ${existing && existing.tipo === 'Azienda' ? 'selected' : ''}>Azienda / Corporate</option>
+              <option value="Tour Operator" ${existing && existing.tipo === 'Tour Operator' ? 'selected' : ''}>Tour Operator / Agenzia</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Nominativo / Ragione Sociale *</label>
+            <input name="nominativo" required placeholder="Es. Famiglia Bianchi / Salento Tours S.r.l." value="${esc(existing ? existing.nominativo : '')}" />
+          </div>
+          <div class="field">
+            <label>P.IVA / Codice Fiscale (simulato)</label>
+            <input name="piva_cf" placeholder="Es. 01234560751" value="${esc(existing ? existing.piva_cf : '')}" />
+          </div>
+          <div class="field">
+            <label>Cittadinanza / Paese</label>
+            <input name="cittadinanza" value="${esc(existing ? existing.cittadinanza : 'Italia')}" />
+          </div>
+          <div class="field">
+            <label>Tipo Documento (TULPS)</label>
+            <select name="tipo_documento">
+              <option value="Carta Identità" ${!existing || existing.tipo_documento === 'Carta Identità' ? 'selected' : ''}>Carta d'Identità</option>
+              <option value="Passaporto" ${existing && existing.tipo_documento === 'Passaporto' ? 'selected' : ''}>Passaporto</option>
+              <option value="Patente" ${existing && existing.tipo_documento === 'Patente' ? 'selected' : ''}>Patente di Guida</option>
+              <option value="Contratto B2B" ${existing && existing.tipo_documento === 'Contratto B2B' ? 'selected' : ''}>Convenzione / Contratto B2B</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Numero Documento (fittizio)</label>
+            <input name="numero_documento" placeholder="Es. CA12345AB" value="${esc(existing ? existing.numero_documento : '')}" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Preferenze Camera &amp; Allergie Alimentari</label>
+          <input name="preferenze_allergie" placeholder="Es. Celiaco, camera silenziosa, cuscino anallergico" value="${esc(existing ? existing.preferenze_allergie : '')}" />
+        </div>
+        <div class="field">
+          <label>Note CRM / Convenzioni</label>
+          <input name="note" placeholder="Es. Cliente abituale estate, sconto convenzione 10%" value="${esc(existing ? existing.note : '')}" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">💾 Salva in Anagrafica CRM</button>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-form-cliente').onsubmit = async (e) => {
+      e.preventDefault();
+      const cliente = Object.fromEntries(new FormData(e.target).entries());
+      if (existing) cliente.id = existing.id;
+      try {
+        await api('save_cliente', { resort_id: r.id, cliente });
+        closeModal();
+        toast(existing ? 'Scheda cliente aggiornata!' : 'Nuovo cliente salvato in Anagrafica CRM!', 'ok');
+        await openResortPms(r.id);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+  }
+
+  async function seedSampleClienti() {
+    const r = state.activeResort;
+    if (!r) return;
+    const existing = new Set((state.resortData.clienti || []).map((c) => String(c.nominativo || '').toLowerCase()));
+    const samples = [
+      { tipo: 'Privato', nominativo: 'Famiglia Bianchi (Simulata)', piva_cf: 'BNCMRA80A01E506X', cittadinanza: 'Italia', tipo_documento: 'Carta Identità', numero_documento: 'CA10293LE', preferenze_allergie: 'Intolleranza al lattosio · Culla richiesta', note: 'Ospite repeater estivo (simulato)' },
+      { tipo: 'Privato', nominativo: 'Elena Weber (Ospite UE)', piva_cf: '', cittadinanza: 'Germania', tipo_documento: 'Passaporto', numero_documento: 'DE99887766', preferenze_allergie: 'Menu vegetariano · Camera vista mare', note: 'Prenota spesso pacchetti Spa' },
+      { tipo: 'Azienda', nominativo: 'Salento Tech Consulting S.r.l.', piva_cf: '01234560751', cittadinanza: 'Italia', tipo_documento: 'Contratto B2B', numero_documento: 'CONV-2026-01', preferenze_allergie: 'Check-in serale · Wi-Fi business', note: 'Richiede sempre Fattura con P.IVA e pagamento Bonifico' },
+      { tipo: 'Tour Operator', nominativo: 'Adriatico Incoming Tours S.p.A.', piva_cf: '02345670722', cittadinanza: 'Italia', tipo_documento: 'Contratto B2B', numero_documento: 'TO-2026-08', preferenze_allergie: 'Gruppi min. 4 camere · Mezza Pensione', note: 'Allotment estivo con commissione 15% (simulato)' },
+      { tipo: 'Tour Operator', nominativo: 'Nordic Sun Travel AB', piva_cf: 'SE556012345601', cittadinanza: 'Svezia', tipo_documento: 'Contratto B2B', numero_documento: 'TO-EU-2026', preferenze_allergie: 'Transfer aeroporto + Degustazioni km 0', note: 'Tour Operator scandinavo eco-turismo (simulato)' }
+    ];
+    let added = 0;
+    try {
+      for (const s of samples) {
+        if (existing.has(s.nominativo.toLowerCase())) continue;
+        await api('save_cliente', { resort_id: r.id, cliente: s });
+        added++;
+      }
+      if (added) {
+        toast(`Caricati ${added} clienti simulati nella rubrica CRM!`, 'ok');
+        await openResortPms(r.id);
+      } else {
+        toast('I 5 clienti simulati di esempio sono già presenti.', 'info');
+      }
+    } catch (err) {
+      toast(err.message + ' (Hai eseguito schema_anagrafiche.sql in Supabase?)', 'err');
+    }
+  }
+
+  function exportClientiCsv() {
+    const r = state.activeResort;
+    const list = state.resortData.clienti || [];
+    if (!list.length) return toast('Nessun cliente in anagrafica da esportare.', 'warn');
+    const headers = ['Tipo', 'Nominativo', 'P.IVA / CF', 'Cittadinanza', 'Documento', 'Num. Documento', 'Preferenze / Allergie', 'Note', 'Soggiorni', 'Notti', 'Spesa Totale (EUR)'];
+    const rows = list.map((c) => {
+      const st = getClienteStayStats(c.nominativo);
+      return [
+        c.tipo, c.nominativo, c.piva_cf || '', c.cittadinanza || 'Italia',
+        c.tipo_documento || '', c.numero_documento || '',
+        c.preferenze_allergie || '', c.note || '', st.soggiorni, st.notti, Math.round(st.spesa * 100) / 100
+      ];
+    });
+    downloadCsvFile(`Anagrafica_Clienti_${r.slug || 'resort'}_${todayISO()}.csv`, headers, rows);
+    toast('Anagrafica Clienti CRM esportata in CSV!', 'ok');
   }
 
   // ---- TAB 2: HOUSEKEEPING ----
@@ -2576,6 +2842,13 @@
     $('btn-mc-csv-all').onclick = () => exportMaincouranteAllCsv();
     $('btn-mc-print').onclick = () => printMaincourante();
 
+    // Clienti & CRM
+    $('btn-crm-seed').onclick = () => seedSampleClienti();
+    $('btn-crm-add').onclick = () => openClienteEditorModal(null);
+    $('btn-crm-csv').onclick = () => exportClientiCsv();
+    $('crm-filter-tipo').onchange = () => renderClientiCrm();
+    $('crm-search').oninput = () => renderClientiCrm();
+
     // Studio Video Promo Google Flow (Veo 3.1)
     ['flow-ratio', 'flow-style', 'flow-lang'].forEach((id) => {
       $(id).addEventListener('change', renderGoogleFlowStudio);
@@ -2658,7 +2931,7 @@
 
     // DELEGATED CLICK HANDLER FOR ALL DYNAMIC LISTS
     document.body.addEventListener('click', async (e) => {
-      const el = e.target.closest('[data-open-pms], [data-open-vetrina-slug], [data-copy-slug], [data-quick-checkin], [data-plan-cell], [data-confirm-booking], [data-open-checkout], [data-print-fattura], [data-mc-csv], [data-flow-copy], [data-flow-open], [data-hk-cam], [data-fb-cat], [data-fb-add], [data-fb-rem], [data-fc-menu], [data-spa-pick], [data-edit-schedina], [data-print-schedina], [data-send-istat], [data-send-rda], [data-rem-membro], [data-edit-cam], [data-del-cam], [data-edit-menu], [data-del-menu], [data-edit-spa], [data-del-spa], [data-edit-srv], [data-del-srv], [data-doc-open-pms], [data-doc-del-resort], [data-wal-id]');
+      const el = e.target.closest('[data-open-pms], [data-open-vetrina-slug], [data-copy-slug], [data-quick-checkin], [data-plan-cell], [data-confirm-booking], [data-open-checkout], [data-print-fattura], [data-mc-csv], [data-flow-copy], [data-flow-open], [data-crm-checkin], [data-crm-edit], [data-crm-del], [data-hk-cam], [data-fb-cat], [data-fb-add], [data-fb-rem], [data-fc-menu], [data-spa-pick], [data-edit-schedina], [data-print-schedina], [data-send-istat], [data-send-rda], [data-rem-membro], [data-edit-cam], [data-del-cam], [data-edit-menu], [data-del-menu], [data-edit-spa], [data-del-spa], [data-edit-srv], [data-del-srv], [data-doc-open-pms], [data-doc-del-resort], [data-wal-id]');
       if (!el) return;
 
       if (el.dataset.openPms) return openResortPms(Number(el.dataset.openPms));
@@ -2671,6 +2944,16 @@
       if (el.dataset.quickCheckin) return openCheckinModal(el.dataset.quickCheckin);
       if (el.dataset.planCell) return openCheckinModal(el.dataset.planCell, el.dataset.planDate || '');
       if (el.dataset.mcCsv) return exportMaincouranteRoomCsv(Number(el.dataset.mcCsv));
+      if (el.dataset.crmCheckin) return openCheckinModal('', '', el.dataset.crmCheckin);
+      if (el.dataset.crmEdit) return openClienteEditorModal(Number(el.dataset.crmEdit));
+      if (el.dataset.crmDel) {
+        if (!confirm(`Vuoi eliminare "${el.dataset.crmDelName}" dalla rubrica CRM? (Le prenotazioni passate restano intatte.)`)) return;
+        try {
+          await api('delete_cliente', { resort_id: state.activeResort.id, cliente_id: Number(el.dataset.crmDel) });
+          toast('Cliente eliminato dalla rubrica CRM.', 'ok');
+          return openResortPms(state.activeResort.id);
+        } catch (err) { return toast(err.message, 'err'); }
+      }
       if (el.dataset.flowCopy) {
         const ta = $(el.dataset.flowCopy);
         if (ta) copyText(ta.value, 'Prompt copiato! Incollalo su Google Flow.');

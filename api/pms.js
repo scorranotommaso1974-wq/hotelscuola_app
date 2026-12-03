@@ -491,14 +491,15 @@ module.exports = async function handler(req, res) {
       if (!isResortMember(resort, codiceStudente, teacherPin)) {
         return res.status(403).json({ error: 'Non fai parte del team di questo resort. Chiedi il Codice Invito o usa la Vetrina Booking.' });
       }
-      const [prenotazioni, alloggiati, istat, fatture, richieste_acquisto, reparti_log, class_wallets] = await Promise.all([
+      const [prenotazioni, alloggiati, istat, fatture, richieste_acquisto, reparti_log, class_wallets, clienti] = await Promise.all([
         sbFetch(cfg, 'pms_prenotazioni', 'GET', `resort_id=eq.${resortId}&order=created_at.desc`),
         sbFetch(cfg, 'pms_alloggiati', 'GET', `resort_id=eq.${resortId}&order=created_at.desc`),
         sbFetch(cfg, 'pms_istat', 'GET', `resort_id=eq.${resortId}&order=data_registrazione.desc`),
         sbFetch(cfg, 'pms_fatture', 'GET', `resort_id=eq.${resortId}&order=created_at.desc`),
         sbFetch(cfg, 'pms_richieste_acquisto', 'GET', `resort_id=eq.${resortId}&order=created_at.desc`),
         sbFetch(cfg, 'pms_reparti_log', 'GET', `resort_id=eq.${resortId}&order=created_at.desc&limit=100`),
-        sbFetch(cfg, 'pms_wallet', 'GET', `codice_classe=eq.${encodeURIComponent(resort.codice_classe)}&order=codice_studente.asc`)
+        sbFetch(cfg, 'pms_wallet', 'GET', `codice_classe=eq.${encodeURIComponent(resort.codice_classe)}&order=codice_studente.asc`),
+        sbFetch(cfg, 'pms_clienti', 'GET', `resort_id=eq.${resortId}&order=nominativo.asc`).catch(() => [])
       ]);
       return res.status(200).json({
         ok: true,
@@ -509,7 +510,8 @@ module.exports = async function handler(req, res) {
         fatture,
         richieste_acquisto,
         reparti_log,
-        class_wallets
+        class_wallets,
+        clienti
       });
     }
 
@@ -1375,6 +1377,58 @@ module.exports = async function handler(req, res) {
       const resortId = Number(body.resort_id);
       if (!resortId) return res.status(400).json({ error: 'resort_id mancante.' });
       await sbFetch(cfg, 'pms_resorts', 'DELETE', `id=eq.${resortId}`);
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'save_cliente') {
+      const resortId = Number(body.resort_id);
+      const c = body.cliente || {};
+      if (!resortId) return res.status(400).json({ error: 'resort_id mancante.' });
+      const rows = await sbFetch(cfg, 'pms_resorts', 'GET', `id=eq.${resortId}&limit=1`);
+      if (!rows.length) return res.status(404).json({ error: 'Resort non trovato.' });
+      const resort = rows[0];
+      if (!isResortMember(resort, codiceStudente, teacherPin)) {
+        return res.status(403).json({ error: 'Non autorizzato a gestire i clienti di questo resort.' });
+      }
+      const nominativo = String(c.nominativo || '').trim().slice(0, 140);
+      if (!nominativo) return res.status(400).json({ error: 'Inserisci il nominativo / ragione sociale del cliente (fittizio).' });
+
+      const rec = {
+        tipo: String(c.tipo || 'Privato').slice(0, 40),
+        nominativo,
+        piva_cf: String(c.piva_cf || '').trim().slice(0, 32),
+        cittadinanza: String(c.cittadinanza || 'Italia').trim().slice(0, 60),
+        tipo_documento: String(c.tipo_documento || 'Carta Identità').trim().slice(0, 40),
+        numero_documento: String(c.numero_documento || '').trim().slice(0, 40),
+        preferenze_allergie: String(c.preferenze_allergie || '').trim().slice(0, 240),
+        note: String(c.note || '').trim().slice(0, 300)
+      };
+
+      let saved;
+      if (c.id) {
+        saved = await sbFetch(cfg, 'pms_clienti', 'PATCH', `id=eq.${Number(c.id)}&resort_id=eq.${resortId}`, rec);
+      } else {
+        saved = await sbFetch(cfg, 'pms_clienti', 'POST', '', {
+          id: uid(),
+          resort_id: resortId,
+          codice_classe: resort.codice_classe,
+          ...rec
+        });
+      }
+      return res.status(200).json({ ok: true, cliente: Array.isArray(saved) ? saved[0] : saved });
+    }
+
+    if (action === 'delete_cliente') {
+      const resortId = Number(body.resort_id);
+      const clienteId = Number(body.cliente_id);
+      if (!resortId || !clienteId) return res.status(400).json({ error: 'resort_id o cliente_id mancante.' });
+      const rows = await sbFetch(cfg, 'pms_resorts', 'GET', `id=eq.${resortId}&limit=1`);
+      if (!rows.length) return res.status(404).json({ error: 'Resort non trovato.' });
+      const resort = rows[0];
+      if (!isResortMember(resort, codiceStudente, teacherPin)) {
+        return res.status(403).json({ error: 'Non autorizzato.' });
+      }
+      await sbFetch(cfg, 'pms_clienti', 'DELETE', `id=eq.${clienteId}&resort_id=eq.${resortId}`);
       return res.status(200).json({ ok: true });
     }
 

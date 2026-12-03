@@ -135,6 +135,7 @@
         <button class="tab-btn" data-tab="spa">💆 Spa & Benessere</button>
         <button class="tab-btn" data-tab="tulps">🛂 Alloggiati & ISTAT</button>
         <button class="tab-btn" data-tab="economato">📦 Economato</button>
+        <button class="tab-btn" data-tab="clienti">👥 Clienti & CRM</button>
         <button class="tab-btn" data-tab="config">⚙️ Il Mio Resort</button>
       </nav>
 
@@ -510,7 +511,52 @@
         </div>
       </div>
 
-      <!-- TAB 7: IL MIO RESORT (PERSONALIZZAZIONE TOTALE IN-APP) -->
+      <!-- TAB 7: ANAGRAFICA CLIENTI, AZIENDE & TOUR OPERATOR (CRM) -->
+      <div id="tab-clienti" class="tab-panel hidden">
+        <div class="privacy-banner" style="margin-bottom:14px;">
+          🛡️ <strong>Anagrafica Clienti Didattica (GDPR Privacy-by-Design):</strong> inserisci esclusivamente <strong>ospiti, aziende e Tour Operator di fantasia</strong>. I profili salvati velocizzano Check-in, TULPS e fatturazione aziendale con P.IVA precompilata!
+        </div>
+        <div class="kpi-grid" id="crm-kpis"></div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">👥 Rubrica Ospiti, Aziende &amp; Tour Operator (CRM)</h3>
+              <small style="color:var(--muted);">Storico soggiorni, spesa totale, allergie/preferenze e Check-in rapido in 1 clic.</small>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btn-crm-seed" class="btn btn-outline btn-sm">✨ Carica 5 Clienti Simulati</button>
+              <button id="btn-crm-add" class="btn btn-primary btn-sm">➕ Nuovo Cliente</button>
+              <button id="btn-crm-csv" class="btn btn-accent btn-sm">📥 Esporta CSV Clienti</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <select id="crm-filter-tipo" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.84rem;">
+              <option value="TUTTI">Tutte le tipologie</option>
+              <option value="Privato">Solo Privati / Ospiti</option>
+              <option value="Azienda">Solo Aziende / Corporate</option>
+              <option value="Tour Operator">Solo Tour Operator / Agenzie</option>
+            </select>
+            <input id="crm-search" type="text" placeholder="🔍 Cerca nominativo, P.IVA, cittadinanza, allergie..." style="flex:1;min-width:220px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.84rem;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tipo</th>
+                  <th>Nominativo / Ragione Sociale</th>
+                  <th>P.IVA / Documento</th>
+                  <th>Preferenze &amp; Allergie</th>
+                  <th>Soggiorni &amp; Spesa</th>
+                  <th>Azioni</th>
+                </tr>
+              </thead>
+              <tbody id="crm-clienti-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 8: IL MIO RESORT (PERSONALIZZAZIONE TOTALE IN-APP) -->
       <div id="tab-config" class="tab-panel hidden">
         <div class="card">
           <div class="card-header">
