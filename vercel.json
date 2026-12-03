@@ -1,8 +1,7 @@
 {
-  "cleanUrls": true,
   "rewrites": [
-    { "source": "/r/:slug", "destination": "/index.html" },
-    { "source": "/booking/:slug", "destination": "/index.html" },
+    { "source": "/r/:slug*", "destination": "/index.html" },
+    { "source": "/booking/:slug*", "destination": "/index.html" },
     { "source": "/booking", "destination": "/index.html" }
   ],
   "headers": [
