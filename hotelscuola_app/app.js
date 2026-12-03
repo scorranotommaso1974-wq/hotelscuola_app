@@ -128,6 +128,75 @@
     };
   }
 
+  function getRealServizi(resort) {
+    return (Array.isArray(resort && resort.servizi) ? resort.servizi : []).filter((s) => s && !s.__meta);
+  }
+
+  function getPromoVideoUrl(resort) {
+    const arr = Array.isArray(resort && resort.servizi) ? resort.servizi : [];
+    const meta = arr.find((s) => s && s.__meta === 'promo_video');
+    return meta && meta.url ? String(meta.url).trim() : '';
+  }
+
+  function buildServiziWithPromo(realServizi, promoUrl) {
+    const clean = (Array.isArray(realServizi) ? realServizi : []).filter((s) => s && !s.__meta);
+    const u = String(promoUrl || '').trim();
+    if (u) clean.push({ __meta: 'promo_video', url: u });
+    return clean;
+  }
+
+  function renderPromoVideoEmbed(url, title = 'Video Promozionale') {
+    const raw = String(url || '').trim();
+    if (!raw) return '';
+    // YouTube / Shorts
+    const ytMatch = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    if (ytMatch) {
+      return `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#0f172a;">
+        <iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytMatch[1])}" title="${esc(title)}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe>
+      </div>`;
+    }
+    // Google Drive file preview
+    const gdMatch = raw.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+    if (gdMatch) {
+      return `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#0f172a;">
+        <iframe src="https://drive.google.com/file/d/${encodeURIComponent(gdMatch[1])}/preview" title="${esc(title)}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allow="autoplay" allowfullscreen></iframe>
+      </div>`;
+    }
+    // Vimeo
+    const vmMatch = raw.match(/vimeo\.com\/(\d+)/);
+    if (vmMatch) {
+      return `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#0f172a;">
+        <iframe src="https://player.vimeo.com/video/${encodeURIComponent(vmMatch[1])}" title="${esc(title)}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+      </div>`;
+    }
+    // Direct video file (.mp4 / .webm)
+    if (/\.(mp4|webm|ogg)(\?|$)/i.test(raw)) {
+      return `<video controls playsinline style="width:100%;max-height:420px;border-radius:12px;background:#0f172a;" src="${esc(raw)}"></video>`;
+    }
+    // Generic external link fallback
+    if (/^https?:\/\//i.test(raw)) {
+      return `<div class="info-banner" style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <span>🎬 <strong>${esc(title)}</strong> disponibile su link esterno.</span>
+        <a href="${esc(raw)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">▶️ Guarda Video ↗</a>
+      </div>`;
+    }
+    return '';
+  }
+
+  function downloadCsvFile(filename, headers, rows) {
+    const cleanCell = (v) => {
+      if (typeof v === 'number' && !isNaN(v)) return v.toFixed(2).replace('.', ',');
+      return `"${String(v ?? '').replace(/"/g, '""')}"`;
+    };
+    const lines = [headers.map((h) => `"${String(h).replace(/"/g, '""')}"`).join(';'), ...rows.map((r) => r.map(cleanCell).join(';'))];
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
   function formatDateTime(iso) {
     if (!iso) return '-';
     const d = new Date(iso);
@@ -705,6 +774,9 @@
     // Planning Calendario 14 giorni (Tableau)
     renderPlanningTableau();
 
+    // Maincourante Camere (Conto per Reparto + CSV per Singola Camera)
+    renderMaincourante();
+
     // Tabella Fatture
     const fBody = $('fd-fatture-body');
     if (!fatts.length) {
@@ -725,6 +797,161 @@
         </tr>
       `).join('');
     }
+  }
+
+  function buildMaincouranteEntries(filterMode = 'attivi') {
+    const r = state.activeResort;
+    if (!r) return [];
+    const prens = state.resortData.prenotazioni || [];
+    const logs = state.resortData.reparti_log || [];
+    const impUnit = Number(r.imposta_soggiorno) || 0;
+    const list = filterMode === 'tutti'
+      ? prens
+      : prens.filter((p) => p.stato === 'Check-In Eseguito');
+
+    return list.map((p) => {
+      const pLogs = logs.filter((l) => Number(l.prenotazione_id) === Number(p.id) && Number(l.importo || 0) > 0);
+      let rist = 0, spa = 0, extra = 0;
+      pLogs.forEach((l) => {
+        const val = Number(l.importo) || 0;
+        const rep = String(l.reparto || '').toLowerCase();
+        if (rep.includes('ristorante') || rep.includes('bar') || rep.includes('f&b')) rist += val;
+        else if (rep.includes('spa') || rep.includes('benessere')) spa += val;
+        else extra += val;
+      });
+      const loggedSum = Math.round((rist + spa + extra) * 100) / 100;
+      const declaredExtra = Math.round((Number(p.extra_servizi) || 0) * 100) / 100;
+      if (declaredExtra > loggedSum + 0.01) {
+        extra = Math.round((extra + (declaredExtra - loggedSum)) * 100) / 100;
+      }
+      const alloggio = Math.round((Number(p.totale_soggiorno) || 0) * 100) / 100;
+      const impostaSogg = Math.round((Number(p.numero_ospiti || 1) * Number(p.notti || 1) * impUnit) * 100) / 100;
+      const totaleImponibileIvato = Math.round((alloggio + rist + spa + extra) * 100) / 100;
+      const totaleSaldo = Math.round((totaleImponibileIvato + impostaSogg) * 100) / 100;
+      return {
+        pren: p,
+        logs: pLogs,
+        alloggio,
+        rist: Math.round(rist * 100) / 100,
+        spa: Math.round(spa * 100) / 100,
+        extra: Math.round(extra * 100) / 100,
+        impostaSogg,
+        totaleImponibileIvato,
+        totaleSaldo
+      };
+    });
+  }
+
+  function renderMaincourante() {
+    const body = $('fd-maincourante-body');
+    const foot = $('fd-maincourante-foot');
+    if (!body || !foot) return;
+    const mode = $('mc-filter-stato') ? $('mc-filter-stato').value : 'attivi';
+    const entries = buildMaincouranteEntries(mode);
+
+    if (!entries.length) {
+      body.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:16px;">Nessuna camera in casa al momento. Esegui un Check-in o seleziona "Tutti i Soggiorni".</td></tr>';
+      foot.innerHTML = '';
+      return;
+    }
+
+    body.innerHTML = entries.map((e) => `
+      <tr>
+        <td><strong>Cam. ${esc(e.pren.numero_camera)}</strong> — ${esc(e.pren.cliente)}<div style="font-size:0.73rem;color:var(--muted);">${esc(e.pren.codice_prenotazione)} · ${e.pren.numero_ospiti} osp. · ${esc(e.pren.trattamento)}</div></td>
+        <td style="font-size:0.79rem;">${esc(e.pren.check_in)} → ${esc(e.pren.check_out)} (${e.pren.notti}n)</td>
+        <td style="text-align:right;">${eur(e.alloggio)}</td>
+        <td style="text-align:right;">${eur(e.rist)}</td>
+        <td style="text-align:right;">${eur(e.spa)}</td>
+        <td style="text-align:right;">${eur(e.extra)}</td>
+        <td style="text-align:right;">${eur(e.impostaSogg)}</td>
+        <td style="text-align:right;"><strong>${eur(e.totaleSaldo)}</strong></td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn btn-outline btn-sm" data-mc-csv="${e.pren.id}" title="Scarica la Maincourante di questa camera in CSV">📥 CSV Cam. ${esc(e.pren.numero_camera)}</button>
+        </td>
+      </tr>`).join('');
+
+    const sum = (k) => entries.reduce((s, x) => s + x[k], 0);
+    foot.innerHTML = `
+      <tr style="background:#f1f5f9;font-weight:800;">
+        <td colspan="2">TOTALE MAINCOURANTE (${entries.length} camere)</td>
+        <td style="text-align:right;">${eur(sum('alloggio'))}</td>
+        <td style="text-align:right;">${eur(sum('rist'))}</td>
+        <td style="text-align:right;">${eur(sum('spa'))}</td>
+        <td style="text-align:right;">${eur(sum('extra'))}</td>
+        <td style="text-align:right;">${eur(sum('impostaSogg'))}</td>
+        <td style="text-align:right;">${eur(sum('totaleSaldo'))}</td>
+        <td></td>
+      </tr>`;
+  }
+
+  function exportMaincouranteRoomCsv(prenId) {
+    const r = state.activeResort;
+    const all = buildMaincouranteEntries('tutti');
+    const e = all.find((x) => Number(x.pren.id) === Number(prenId));
+    if (!e) return toast('Camera non trovata nella Maincourante.', 'warn');
+    const p = e.pren;
+    const headers = ['Struttura', 'Camera', 'Cod. Prenotazione', 'Ospite', 'Data', 'Reparto', 'Descrizione Voce', 'Imponibile (EUR)', 'IVA 10% (EUR)', 'Art. 15 Escluso (EUR)', 'Totale Riga (EUR)'];
+    const rows = [];
+    const pushIvato = (dataStr, reparto, desc, lordo) => {
+      const imp = Math.round((lordo / 1.10) * 100) / 100;
+      const iva = Math.round((lordo - imp) * 100) / 100;
+      rows.push([r.nome, p.numero_camera, p.codice_prenotazione, p.cliente, dataStr, reparto, desc, imp, iva, 0, lordo]);
+    };
+    pushIvato(p.check_in, 'Alloggio', `Soggiorno Cam. ${p.numero_camera} (${p.notti} notti, ${p.trattamento}, ${p.numero_ospiti} ospiti)`, e.alloggio);
+    e.logs.slice().reverse().forEach((l) => {
+      const dt = l.created_at ? String(l.created_at).slice(0, 10) : p.check_in;
+      pushIvato(dt, l.reparto || 'Extra', l.dettaglio || 'Addebito extra', Number(l.importo) || 0);
+    });
+    const loggedSum = e.logs.reduce((s, l) => s + (Number(l.importo) || 0), 0);
+    const residuo = Math.round(((Number(p.extra_servizi) || 0) - loggedSum) * 100) / 100;
+    if (residuo > 0.01) {
+      pushIvato(p.check_in, 'Servizi Extra', 'Altri extra addebitati in camera', residuo);
+    }
+    if (e.impostaSogg > 0) {
+      rows.push([r.nome, p.numero_camera, p.codice_prenotazione, p.cliente, p.check_out, 'Imposta Soggiorno', `Imposta di soggiorno (${p.numero_ospiti} osp. x ${p.notti} notti) - Esclusa Art. 15 DPR 633/72`, 0, 0, e.impostaSogg, e.impostaSogg]);
+    }
+    const totImp = Math.round((e.totaleImponibileIvato / 1.10) * 100) / 100;
+    const totIva = Math.round((e.totaleImponibileIvato - totImp) * 100) / 100;
+    rows.push([r.nome, p.numero_camera, p.codice_prenotazione, p.cliente, todayISO(), 'TOTALE CAMERA', `Saldo Conto Camera ${p.numero_camera} (${p.stato})`, totImp, totIva, e.impostaSogg, e.totaleSaldo]);
+
+    const safeGuest = String(p.cliente || 'Ospite').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 24);
+    downloadCsvFile(`Maincourante_Cam${p.numero_camera}_${safeGuest}_${todayISO()}.csv`, headers, rows);
+    toast(`Maincourante Camera ${p.numero_camera} scaricata in CSV!`, 'ok');
+  }
+
+  function exportMaincouranteAllCsv() {
+    const r = state.activeResort;
+    const mode = $('mc-filter-stato') ? $('mc-filter-stato').value : 'attivi';
+    const entries = buildMaincouranteEntries(mode);
+    if (!entries.length) return toast('Nessuna camera da esportare nella Maincourante.', 'warn');
+    const headers = ['Struttura', 'Camera', 'Cod. Prenotazione', 'Ospite', 'Check-in', 'Check-out', 'Notti', 'Ospiti', 'Stato', 'Alloggio (EUR)', 'Ristorante (EUR)', 'Spa (EUR)', 'Servizi Extra (EUR)', 'Imposta Soggiorno Art.15 (EUR)', 'Totale Saldo (EUR)'];
+    const rows = entries.map((e) => [
+      r.nome, e.pren.numero_camera, e.pren.codice_prenotazione, e.pren.cliente,
+      e.pren.check_in, e.pren.check_out, Number(e.pren.notti), Number(e.pren.numero_ospiti), e.pren.stato,
+      e.alloggio, e.rist, e.spa, e.extra, e.impostaSogg, e.totaleSaldo
+    ]);
+    const sum = (k) => Math.round(entries.reduce((s, x) => s + x[k], 0) * 100) / 100;
+    rows.push([r.nome, 'TOTALE', '', `${entries.length} camere`, '', '', '', '', '', sum('alloggio'), sum('rist'), sum('spa'), sum('extra'), sum('impostaSogg'), sum('totaleSaldo')]);
+    downloadCsvFile(`Maincourante_Completa_${r.slug || 'hotel'}_${todayISO()}.csv`, headers, rows);
+    toast('Maincourante completa scaricata in CSV!', 'ok');
+  }
+
+  function printMaincourante() {
+    const r = state.activeResort;
+    const mode = $('mc-filter-stato') ? $('mc-filter-stato').value : 'attivi';
+    const entries = buildMaincouranteEntries(mode);
+    const sum = (k) => entries.reduce((s, x) => s + x[k], 0);
+    printDocument(`
+      <h2>${esc(r.logo_emoji)} ${esc(r.nome)} — MAINCOURANTE (QUADRO CONTI CAMERE)</h2>
+      <p><strong>Data elaborazione:</strong> ${todayISO()} · <strong>Filtro:</strong> ${mode === 'tutti' ? 'Tutti i soggiorni' : 'Solo camere in casa'}</p>
+      <table>
+        <thead><tr><th>Camera</th><th>Ospite</th><th>Periodo</th><th>Alloggio</th><th>Rist.</th><th>Spa</th><th>Extra</th><th>Art. 15</th><th>Totale</th></tr></thead>
+        <tbody>
+          ${entries.map((e) => `<tr><td>${esc(e.pren.numero_camera)}</td><td>${esc(e.pren.cliente)}</td><td>${esc(e.pren.check_in)} → ${esc(e.pren.check_out)}</td><td>${eur(e.alloggio)}</td><td>${eur(e.rist)}</td><td>${eur(e.spa)}</td><td>${eur(e.extra)}</td><td>${eur(e.impostaSogg)}</td><td><strong>${eur(e.totaleSaldo)}</strong></td></tr>`).join('')}
+          <tr><td colspan="3"><strong>TOTALE MAINCOURANTE</strong></td><td><strong>${eur(sum('alloggio'))}</strong></td><td><strong>${eur(sum('rist'))}</strong></td><td><strong>${eur(sum('spa'))}</strong></td><td><strong>${eur(sum('extra'))}</strong></td><td><strong>${eur(sum('impostaSogg'))}</strong></td><td><strong>${eur(sum('totaleSaldo'))}</strong></td></tr>
+        </tbody>
+      </table>
+    `);
   }
 
   function renderPlanningTableau() {
@@ -774,7 +1001,7 @@
       toast('Nessuna camera attualmente occupata per addebitare un servizio.', 'warn');
       return;
     }
-    const servizi = Array.isArray(r.servizi) ? r.servizi : [];
+    const servizi = getRealServizi(r);
     if (!servizi.length) {
       toast('Nessun servizio configurato. Aggiungili nella scheda ⚙️ Il Mio Resort!', 'warn');
       return;
@@ -1405,7 +1632,7 @@
       </div>`;
 
     // Servizi Extra & Esperienze Editor
-    const servizi = Array.isArray(r.servizi) ? r.servizi : [];
+    const servizi = getRealServizi(r);
     const srvBox = $('cfg-servizi-editor');
     if (srvBox) {
       srvBox.innerHTML = servizi.length ? `
@@ -1427,6 +1654,107 @@
             </tbody>
           </table>
         </div>` : '<div style="color:var(--muted);font-size:0.84rem;">Nessun servizio extra configurato. Clicca "+ Aggiungi Servizio" per inserire esperienze (es. Degustazione olio/vino, Transfer, E-Bike, Lido).</div>';
+    }
+
+    // Studio Video Promo Google Flow (Veo 3.1)
+    renderGoogleFlowStudio();
+  }
+
+  function buildGoogleFlowPrompts(resort, ratio, styleKey, lang) {
+    const nome = resort.nome || 'Eco-Resort';
+    const tipo = resort.tipologia || 'Eco-Resort';
+    const comune = resort.comune || 'Salento, Italia';
+    const topRoom = (resort.camere && resort.camere[0]) ? resort.camere[0].tipologia : 'Suite Panoramica';
+    const topDishes = (resort.menu_ristorante || []).filter((m) => Number(m.prezzo) > 0).slice(0, 2).map((m) => m.nome).join(' & ') || 'piatti tipici locali';
+    const topSpa = (resort.catalogo_spa && resort.catalogo_spa[0]) ? resort.catalogo_spa[0].nome : 'percorso benessere';
+    const topExtra = getRealServizi(resort).slice(0, 2).map((s) => s.descrizione).join(', ') || 'esperienze nel territorio';
+
+    const styleMap = {
+      en: {
+        luxury: 'cinematic luxury hospitality commercial, golden hour warm lighting, slow smooth gimbal camera movement, shallow depth of field, 4K film grain, subtle ambient acoustic music',
+        eco: 'authentic sustainable eco-tourism documentary style, crisp natural sunlight, gentle breeze through olive trees, organic textures, serene nature sounds and soft acoustic guitar',
+        food: 'mouth-watering Italian culinary commercial, macro slow-motion food cinematography, warm Mediterranean sunset light, clinking glasses, lively authentic restaurant ambiance',
+        family: 'vibrant joyful travel commercial, bright sunny Mediterranean colors, dynamic sweeping aerial and tracking shots, smiling guests, uplifting acoustic soundtrack'
+      },
+      it: {
+        luxury: 'spot cinematografico hospitality di lusso, luce calda del tramonto (golden hour), movimento fluido di camera su gimbal, profondità di campo ridotta, musica d\'ambiente elegante',
+        eco: 'stile documentario eco-sostenibile autentico, luce naturale limpida, brezza tra gli ulivi, materiali naturali, suoni della natura e chitarra acustica rilassante',
+        food: 'spot enogastronomico italiano cinematografico, riprese macro slow-motion dei piatti, luce calda mediterranea, brindisi al tramonto, atmosfera autentica da ristorante tipico',
+        family: 'spot turistico luminoso ed emozionale, colori solari mediterranei, riprese aeree con drone e carrellate dinamiche, ospiti sorridenti, colonna sonora acustica positiva'
+      }
+    };
+    const st = (styleMap[lang] || styleMap.en)[styleKey] || styleMap.en.luxury;
+    const fmtStr = ratio === '9:16'
+      ? (lang === 'it' ? 'Formato verticale 9:16 per Reel/TikTok.' : 'Vertical 9:16 aspect ratio framed for Instagram Reels and TikTok.')
+      : (lang === 'it' ? 'Formato panoramico 16:9 widescreen per sito web e YouTube.' : 'Widescreen 16:9 cinematic aspect ratio.');
+
+    if (lang === 'it') {
+      return [
+        {
+          id: 'flow_s1',
+          titolo: 'Scena 1 — Esterni, Atmosfera & Arrivo',
+          prompt: `Ripresa aerea lenta con drone che scende sull'ingresso di "${nome}", un elegante ${tipo} a ${comune}. Giardini curati, architettura tipica del territorio e ospiti accolti con un sorriso al tramonto. ${st}. ${fmtStr} Audio: suoni naturali leggeri e musica acustica mediterranea.`
+        },
+        {
+          id: 'flow_s2',
+          titolo: 'Scena 2 — Suite, Spa & Esperienze',
+          prompt: `Carrellata fluida all'interno della camera "${topRoom}" di "${nome}" a ${comune}, con tende leggere mosse dal vento e luce naturale, seguita da una scena rilassante dedicata a "${topSpa}" e alle esperienze esclusive (${topExtra}). ${st}. ${fmtStr} Audio: acqua che scorre dolcemente e melodia rilassante.`
+        },
+        {
+          id: 'flow_s3',
+          titolo: 'Scena 3 — Ristorante & Piatti Tipici',
+          prompt: `Ripresa ravvicinata cinematografica al ristorante di "${nome}" (${comune}): uno chef impiatta con cura "${topDishes}" con un filo d'olio extravergine d'oliva, servito su una terrazza panoramica al tramonto con calici di vino locale. ${st}. ${fmtStr} Audio: tintinnio leggero di calici e sottofondo caldo.`
+        }
+      ];
+    }
+
+    return [
+      {
+        id: 'flow_s1',
+        titolo: 'Scena 1 — Esterni, Atmosfera & Arrivo',
+        prompt: `Slow sweeping aerial drone shot descending toward the entrance of "${nome}", an authentic Italian ${tipo} located in ${comune}. Sunlit local architecture, manicured Mediterranean gardens, welcoming staff greeting arriving guests at golden hour. ${st}. ${fmtStr} Native audio: gentle Mediterranean breeze and soft acoustic underscore.`
+      },
+      {
+        id: 'flow_s2',
+        titolo: 'Scena 2 — Suite, Spa & Esperienze',
+        prompt: `Smooth tracking shot gliding through the "${topRoom}" suite at "${nome}" in ${comune}, sheer curtains swaying in warm sunlight, transitioning into a serene wellness moment featuring "${topSpa}" and curated guest experiences (${topExtra}). ${st}. ${fmtStr} Native audio: tranquil spa water ambience and warm melodic strings.`
+      },
+      {
+        id: 'flow_s3',
+        titolo: 'Scena 3 — Ristorante & Piatti Tipici',
+        prompt: `Close-up cinematic culinary shot inside the restaurant of "${nome}" (${comune}): an Italian chef artfully plating "${topDishes}" with a glistening drizzle of extra-virgin olive oil, served on a panoramic sunset terrace with local wine glasses. ${st}. ${fmtStr} Native audio: gentle clinking glasses and warm Italian acoustic music.`
+      }
+    ];
+  }
+
+  function renderGoogleFlowStudio() {
+    const r = state.activeResort;
+    const wrap = $('flow-prompts-wrap');
+    if (!r || !wrap) return;
+    const ratio = $('flow-ratio') ? $('flow-ratio').value : '16:9';
+    const styleKey = $('flow-style') ? $('flow-style').value : 'luxury';
+    const lang = $('flow-lang') ? $('flow-lang').value : 'en';
+    const scenes = buildGoogleFlowPrompts(r, ratio, styleKey, lang);
+
+    wrap.innerHTML = scenes.map((sc) => `
+      <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong style="font-size:0.86rem;color:var(--brand);">${esc(sc.titolo)}</strong>
+          <span class="badge badge-info">${esc(ratio)}</span>
+        </div>
+        <textarea id="${esc(sc.id)}" rows="5" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.79rem;line-height:1.4;font-family:inherit;resize:vertical;">${esc(sc.prompt)}</textarea>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" data-flow-copy="${esc(sc.id)}">📋 Copia Prompt</button>
+          <button type="button" class="btn btn-primary btn-sm" data-flow-open="${esc(sc.id)}" style="flex:1;">🎬 Copia &amp; Apri Google Flow ↗</button>
+        </div>
+      </div>`).join('');
+
+    const promoUrl = getPromoVideoUrl(r);
+    if ($('cfg-promo-video-url')) $('cfg-promo-video-url').value = promoUrl;
+    if ($('cfg-promo-video-preview')) {
+      $('cfg-promo-video-preview').innerHTML = promoUrl
+        ? `<div style="max-width:560px;">${renderPromoVideoEmbed(promoUrl, r.nome + ' — Video Promo')}</div>`
+        : '';
     }
   }
 
@@ -1557,7 +1885,7 @@
   }
 
   function openServizioEditorModal(editIdx = -1) {
-    const servizi = [...(state.activeResort.servizi || [])];
+    const servizi = getRealServizi(state.activeResort);
     const sv = editIdx >= 0 ? servizi[editIdx] : { id: 'SRV-' + Date.now(), cat: 'Esperienze', descrizione: '', prezzo: 25, tipoAddebito: 'A persona' };
     const tipi = ['Una tantum', 'Al giorno', 'A persona', 'A pacchetto'];
     openModal(`
@@ -1594,7 +1922,10 @@
       if (editIdx >= 0) servizi[editIdx] = updated;
       else servizi.push(updated);
       closeModal();
-      await saveResortPatch({ servizi }, editIdx >= 0 ? 'Servizio aggiornato!' : 'Servizio aggiunto!');
+      await saveResortPatch(
+        { servizi: buildServiziWithPromo(servizi, getPromoVideoUrl(state.activeResort)) },
+        editIdx >= 0 ? 'Servizio aggiornato!' : 'Servizio aggiunto!'
+      );
     };
   }
 
@@ -1783,6 +2114,23 @@
         </div>
       </div>`;
 
+    const videoBox = $('booking-video-box');
+    const promoUrl = getPromoVideoUrl(resort);
+    if (videoBox) {
+      if (promoUrl) {
+        videoBox.innerHTML = `
+          <div class="card-header" style="margin-bottom:10px;">
+            <h3 class="card-title">🎬 Video Promozionale — ${esc(resort.nome)}</h3>
+            <span class="badge badge-info">Creato con Google Flow</span>
+          </div>
+          ${renderPromoVideoEmbed(promoUrl, resort.nome + ' — Video Promozionale')}`;
+        videoBox.classList.remove('hidden');
+      } else {
+        videoBox.innerHTML = '';
+        videoBox.classList.add('hidden');
+      }
+    }
+
     const cams = Array.isArray(resort.camere) ? resort.camere : [];
     $('booking-rooms-list').innerHTML = cams.map((c) => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;">
@@ -1798,7 +2146,7 @@
 
     const menu = (resort.menu_ristorante || []).slice(0, 5).map((m) => `${m.nome} (${Number(m.prezzo) > 0 ? eur(m.prezzo) : 'Incluso'})`).join(' · ');
     const spa = (resort.catalogo_spa || []).slice(0, 4).map((s) => `${s.nome} (${Number(s.prezzo) > 0 ? eur(s.prezzo) : 'Incluso'})`).join(' · ');
-    const srvs = (resort.servizi || []).slice(0, 5).map((sv) => `${sv.descrizione} (${Number(sv.prezzo) > 0 ? eur(sv.prezzo) : 'Incluso'})`).join(' · ');
+    const srvs = getRealServizi(resort).slice(0, 5).map((sv) => `${sv.descrizione} (${Number(sv.prezzo) > 0 ? eur(sv.prezzo) : 'Incluso'})`).join(' · ');
     $('booking-extras-preview').innerHTML = `
       <div><strong>🍽️ Ristorante:</strong> ${esc(menu || 'Su richiesta')}</div>
       <div style="margin-top:5px;"><strong>💆 Spa & Benessere:</strong> ${esc(spa || 'Su richiesta')}</div>
@@ -2223,6 +2571,29 @@
     $('btn-cfg-add-spa').onclick = () => openAddSpaModal(-1);
     $('btn-cfg-add-servizio').onclick = () => openServizioEditorModal(-1);
 
+    // Maincourante
+    $('mc-filter-stato').onchange = () => renderMaincourante();
+    $('btn-mc-csv-all').onclick = () => exportMaincouranteAllCsv();
+    $('btn-mc-print').onclick = () => printMaincourante();
+
+    // Studio Video Promo Google Flow (Veo 3.1)
+    ['flow-ratio', 'flow-style', 'flow-lang'].forEach((id) => {
+      $(id).addEventListener('change', renderGoogleFlowStudio);
+    });
+    $('btn-cfg-save-video').onclick = async () => {
+      const url = String($('cfg-promo-video-url').value || '').trim();
+      if (url && !/^https?:\/\//i.test(url)) {
+        return toast('Inserisci un indirizzo web valido che inizi con https://', 'warn');
+      }
+      const nextServizi = buildServiziWithPromo(getRealServizi(state.activeResort), url);
+      await saveResortPatch({ servizi: nextServizi }, url ? 'Video promozionale pubblicato nella Vetrina Booking!' : 'Video promozionale rimosso dalla Vetrina.');
+    };
+    $('btn-cfg-clear-video').onclick = async () => {
+      $('cfg-promo-video-url').value = '';
+      const nextServizi = buildServiziWithPromo(getRealServizi(state.activeResort), '');
+      await saveResortPatch({ servizi: nextServizi }, 'Video promozionale rimosso dalla Vetrina.');
+    };
+
     // Booking Classe
     $('btn-booking-back').onclick = () => openBookingDirectory();
     ['bkg-camera', 'bkg-in', 'bkg-out', 'bkg-ospiti'].forEach((id) => {
@@ -2287,7 +2658,7 @@
 
     // DELEGATED CLICK HANDLER FOR ALL DYNAMIC LISTS
     document.body.addEventListener('click', async (e) => {
-      const el = e.target.closest('[data-open-pms], [data-open-vetrina-slug], [data-copy-slug], [data-quick-checkin], [data-plan-cell], [data-confirm-booking], [data-open-checkout], [data-print-fattura], [data-hk-cam], [data-fb-cat], [data-fb-add], [data-fb-rem], [data-fc-menu], [data-spa-pick], [data-edit-schedina], [data-print-schedina], [data-send-istat], [data-send-rda], [data-rem-membro], [data-edit-cam], [data-del-cam], [data-edit-menu], [data-del-menu], [data-edit-spa], [data-del-spa], [data-edit-srv], [data-del-srv], [data-doc-open-pms], [data-doc-del-resort], [data-wal-id]');
+      const el = e.target.closest('[data-open-pms], [data-open-vetrina-slug], [data-copy-slug], [data-quick-checkin], [data-plan-cell], [data-confirm-booking], [data-open-checkout], [data-print-fattura], [data-mc-csv], [data-flow-copy], [data-flow-open], [data-hk-cam], [data-fb-cat], [data-fb-add], [data-fb-rem], [data-fc-menu], [data-spa-pick], [data-edit-schedina], [data-print-schedina], [data-send-istat], [data-send-rda], [data-rem-membro], [data-edit-cam], [data-del-cam], [data-edit-menu], [data-del-menu], [data-edit-spa], [data-del-spa], [data-edit-srv], [data-del-srv], [data-doc-open-pms], [data-doc-del-resort], [data-wal-id]');
       if (!el) return;
 
       if (el.dataset.openPms) return openResortPms(Number(el.dataset.openPms));
@@ -2299,6 +2670,18 @@
       if (el.dataset.copySlug) return copyText(buildShareUrl(el.dataset.copySlug, 'booking'), 'Link Vetrina copiato!');
       if (el.dataset.quickCheckin) return openCheckinModal(el.dataset.quickCheckin);
       if (el.dataset.planCell) return openCheckinModal(el.dataset.planCell, el.dataset.planDate || '');
+      if (el.dataset.mcCsv) return exportMaincouranteRoomCsv(Number(el.dataset.mcCsv));
+      if (el.dataset.flowCopy) {
+        const ta = $(el.dataset.flowCopy);
+        if (ta) copyText(ta.value, 'Prompt copiato! Incollalo su Google Flow.');
+        return;
+      }
+      if (el.dataset.flowOpen) {
+        const ta = $(el.dataset.flowOpen);
+        if (ta) copyText(ta.value, 'Prompt copiato negli appunti! Apertura Google Flow...');
+        window.open('https://flow.google.com/', '_blank', 'noopener');
+        return;
+      }
 
       if (el.dataset.confirmBooking) {
         try {
@@ -2404,9 +2787,9 @@
       }
       if (el.dataset.editSrv !== undefined) return openServizioEditorModal(Number(el.dataset.editSrv));
       if (el.dataset.delSrv !== undefined) {
-        const servizi = [...(state.activeResort.servizi || [])];
+        const servizi = getRealServizi(state.activeResort);
         servizi.splice(Number(el.dataset.delSrv), 1);
-        return saveResortPatch({ servizi }, 'Servizio rimosso.');
+        return saveResortPatch({ servizi: buildServiziWithPromo(servizi, getPromoVideoUrl(state.activeResort)) }, 'Servizio rimosso.');
       }
 
       if (el.dataset.docOpenPms) return openResortPms(Number(el.dataset.docOpenPms));

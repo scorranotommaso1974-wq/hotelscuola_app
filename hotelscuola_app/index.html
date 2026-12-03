@@ -211,6 +211,43 @@
           </div>
         </div>
 
+        <!-- Maincourante Camere (Quadro Contabile per Reparto + Export CSV per Camera) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">📊 Maincourante dell'Hotel (Conto Camere per Reparto)</h3>
+              <small style="color:var(--muted);">Riepilogo analitico di Alloggio, Ristorante, Spa, Servizi Extra e Imposta di soggiorno (Art. 15). Scarica il CSV per singola camera o il registro completo.</small>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <select id="mc-filter-stato" style="padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.8rem;">
+                <option value="attivi">Solo Camere in Casa</option>
+                <option value="tutti">Tutti i Soggiorni (incl. Check-out)</option>
+              </select>
+              <button id="btn-mc-csv-all" class="btn btn-primary btn-sm">📥 CSV Maincourante Completa</button>
+              <button id="btn-mc-print" class="btn btn-outline btn-sm">🖨️ Stampa A4</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Camera &amp; Ospite</th>
+                  <th>Periodo</th>
+                  <th style="text-align:right;">Alloggio</th>
+                  <th style="text-align:right;">Ristorante</th>
+                  <th style="text-align:right;">Spa</th>
+                  <th style="text-align:right;">Serv. Extra</th>
+                  <th style="text-align:right;">Imp. Sogg. (Art. 15)</th>
+                  <th style="text-align:right;">Totale Saldo</th>
+                  <th>CSV Camera</th>
+                </tr>
+              </thead>
+              <tbody id="fd-maincourante-body"></tbody>
+              <tfoot id="fd-maincourante-foot"></tfoot>
+            </table>
+          </div>
+        </div>
+
         <!-- Documenti Fiscali Emessi -->
         <div class="card">
           <div class="card-header">
@@ -633,6 +670,56 @@
           </div>
           <div id="cfg-servizi-editor"></div>
         </div>
+
+        <!-- Studio Video Promo & Marketing Turistico (Google Flow / Veo 3.1) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">🎬 Studio Video Promozionali — Google Flow (Veo 3.1)</h3>
+              <small style="color:var(--muted);">Genera automaticamente 3 prompt cinematografici sui dati reali del tuo resort (camere, piatti tipici, Spa, territorio), aprili in Google Flow e pubblica il video nella tua Vetrina Booking.</small>
+            </div>
+            <a href="https://flow.google.com/" target="_blank" rel="noopener" class="btn btn-primary btn-sm">🎬 Apri Google Flow ↗</a>
+          </div>
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div class="field" style="margin:0;">
+              <label for="flow-ratio">Formato Video</label>
+              <select id="flow-ratio">
+                <option value="16:9">📺 16:9 — Spot Web / YouTube / Vetrina</option>
+                <option value="9:16">📱 9:16 — Reel Instagram / TikTok / Shorts</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="flow-style">Stile &amp; Tono Cinematografico</label>
+              <select id="flow-style">
+                <option value="luxury">✨ Luxury &amp; Boutique Cinematografico</option>
+                <option value="eco">🌿 Eco-Sostenibile, Natura &amp; Benessere</option>
+                <option value="food">🍷 Enogastronomia, Tradizione &amp; Km 0</option>
+                <option value="family">👨‍👩‍👧 Esperienze, Famiglie &amp; Territorio</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="flow-lang">Lingua Prompt (Veo 3.1)</label>
+              <select id="flow-lang">
+                <option value="en">🇬🇧 Inglese (consigliato per Google Flow)</option>
+                <option value="it">🇮🇹 Italiano</option>
+              </select>
+            </div>
+          </div>
+          <div id="flow-prompts-wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-bottom:16px;"></div>
+
+          <div style="border-top:1px solid var(--border);padding-top:14px;">
+            <strong style="font-size:0.9rem;display:block;margin-bottom:6px;">🎥 Pubblica il Video Promozionale nella Vetrina Booking</strong>
+            <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">
+              Dopo aver generato e scaricato il video con Google Flow, caricalo su <strong>YouTube (non in elenco)</strong>, <strong>Google Drive (condivisione link)</strong> o <strong>Vimeo</strong> e incolla qui l'URL per mostrarlo ai compagni nella tua Vetrina Booking!
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="cfg-promo-video-url" type="url" placeholder="https://youtu.be/... oppure https://drive.google.com/file/d/.../view" style="flex:1;min-width:240px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.84rem;" />
+              <button type="button" id="btn-cfg-save-video" class="btn btn-accent btn-sm">💾 Salva Video in Vetrina</button>
+              <button type="button" id="btn-cfg-clear-video" class="btn btn-outline btn-sm">🗑️ Rimuovi</button>
+            </div>
+            <div id="cfg-promo-video-preview" style="margin-top:12px;"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -656,6 +743,7 @@
       <div id="booking-detail-panel" class="hidden">
         <button id="btn-booking-back" class="btn btn-outline btn-sm" style="margin-bottom:12px;">← Torna a tutte le strutture</button>
         <div id="booking-hero" class="card" style="color:#fff;"></div>
+        <div id="booking-video-box" class="card hidden"></div>
         <div class="split-2">
           <div class="card">
             <h3 class="card-title" style="margin-bottom:12px;">🛏️ Camere Disponibili & Servizi</h3>
