@@ -1432,6 +1432,64 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    if (action === 'escape_submit') {
+      const escKey = body.escape_key === 'societa' ? 'societa' : 'hotel';
+      const cls = cleanCode(body.codice_classe || codiceClasse || 'CLASSE');
+      const stud = String(body.codice_studente || codiceStudente || 'TEAM').trim().slice(0, 40).toUpperCase();
+      const rec = {
+        id: uid(),
+        escape_key: escKey,
+        codice_classe: cls,
+        codice_studente: stud,
+        tempo_reale_sec: Math.max(1, parseInt(body.tempo_reale_sec, 10) || 1),
+        penalita_sec: Math.max(0, parseInt(body.penalita_sec, 10) || 0),
+        tempo_effettivo_sec: Math.max(1, parseInt(body.tempo_effettivo_sec, 10) || 1),
+        errori: Math.max(0, parseInt(body.errori, 10) || 0),
+        indizi: Math.max(0, parseInt(body.indizi, 10) || 0),
+        voto: String(body.voto || '6/10').slice(0, 12)
+      };
+      try {
+        await sbFetch(cfg, 'escape_leaderboard', 'POST', '', rec);
+        return res.status(200).json({ ok: true, saved: rec });
+      } catch (err) {
+        return res.status(200).json({ ok: false, migration_needed: true, error: err.message });
+      }
+    }
+
+    if (action === 'escape_leaderboard') {
+      const escKey = body.escape_key === 'societa' ? 'societa' : 'hotel';
+      const cls = cleanCode(body.codice_classe || codiceClasse || 'CLASSE');
+      try {
+        const rows = await sbFetch(
+          cfg,
+          'escape_leaderboard',
+          'GET',
+          `escape_key=eq.${encodeURIComponent(escKey)}&codice_classe=eq.${encodeURIComponent(cls)}&order=tempo_effettivo_sec.asc,errori.asc,created_at.asc&limit=200`
+        );
+        const bestByStud = new Map();
+        (rows || []).forEach((r) => {
+          const k = String(r.codice_studente || '').toUpperCase();
+          if (!bestByStud.has(k)) bestByStud.set(k, r);
+        });
+        return res.status(200).json({
+          ok: true,
+          codice_classe: cls,
+          totale_tentativi: (rows || []).length,
+          classifica: Array.from(bestByStud.values()).slice(0, 30)
+        });
+      } catch (err) {
+        return res.status(200).json({ ok: false, migration_needed: true, classifica: [], totale_tentativi: 0, error: err.message });
+      }
+    }
+
+    if (action === 'escape_reset_classe') {
+      if (teacherPin !== getTeacherPin()) return res.status(401).json({ error: 'PIN Docente non valido (predefinito: 2026).' });
+      const escKey = body.escape_key === 'societa' ? 'societa' : 'hotel';
+      const cls = cleanCode(body.codice_classe || codiceClasse || 'CLASSE');
+      await sbFetch(cfg, 'escape_leaderboard', 'DELETE', `escape_key=eq.${encodeURIComponent(escKey)}&codice_classe=eq.${encodeURIComponent(cls)}`);
+      return res.status(200).json({ ok: true });
+    }
+
     return res.status(400).json({ error: `Azione non riconosciuta: ${action}` });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Errore interno del server PMS' });
