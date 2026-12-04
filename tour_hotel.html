@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Tour Interattivo Hotel (ThingLink) — Ciclo dell'Ospite IT/EN/ES · HotelScuola PMS</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .tour-wrap { max-width: 1320px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .tour-grid { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .tour-grid { grid-template-columns: 1fr; } }
+
+    /* THINGLINK PHOTO STAGE */
+    .tl-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px;
+      overflow: hidden; border: 2px solid var(--border); background: #0f172a;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    .tl-stage img.tl-photo {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: opacity 0.28s ease, transform 0.5s ease;
+    }
+    .tl-gradient-top {
+      position: absolute; inset: 0 0 auto 0; height: 76px; pointer-events: none;
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.72), transparent);
+    }
+    .tl-gradient-bot {
+      position: absolute; inset: auto 0 0 0; height: 84px; pointer-events: none;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.78), transparent);
+    }
+    .tl-top-overlay {
+      position: absolute; top: 10px; left: 12px; right: 12px; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .tl-room-chip {
+      background: rgba(15, 23, 42, 0.78); color: #fff; backdrop-filter: blur(8px);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .tl-bot-overlay {
+      position: absolute; bottom: 10px; left: 12px; right: 12px; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .tl-avatar-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(15, 23, 42, 0.82); color: #fff; backdrop-filter: blur(8px);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* HOTSPOT PINS */
+    .tl-pin {
+      position: absolute; transform: translate(-50%, -50%); z-index: 6;
+      width: 42px; height: 42px; border-radius: 999px; border: 2.5px solid #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+    .tl-pin::after {
+      content: ""; position: absolute; inset: -6px; border-radius: 999px;
+      border: 2px solid currentColor; opacity: 0.65;
+      animation: tlPulse 1.9s ease-out infinite;
+    }
+    .tl-pin:hover { transform: translate(-50%, -50%) scale(1.14); z-index: 10; }
+    .tl-pin.info { background: #0284c7; color: #38bdf8; }
+    .tl-pin.hero { background: #d97706; color: #fde047; width: 48px; height: 48px; font-size: 20px; }
+    .tl-pin.visited { background: #059669; color: #6ee7b7; }
+    .tl-pin-label {
+      position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%);
+      white-space: nowrap; background: rgba(15, 23, 42, 0.88); color: #fff;
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    @keyframes tlPulse {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      75% { transform: scale(1.42); opacity: 0; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+
+    /* HOTSPOT POPOVER OVERLAY */
+    .tl-popover {
+      position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 15;
+      width: min(460px, calc(100% - 24px)); background: rgba(255, 255, 255, 0.97);
+      color: #0f172a; border-radius: 14px; padding: 14px;
+      border: 2px solid var(--primary); box-shadow: 0 18px 38px rgba(15, 23, 42, 0.4);
+      animation: popIn 0.2s ease;
+    }
+    @keyframes popIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+    /* THUMBNAIL GALLERY STRIP */
+    .tl-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 720px) { .tl-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tl-thumb {
+      position: relative; border-radius: 12px; overflow: hidden; border: 2px solid var(--border);
+      cursor: pointer; background: #0f172a; aspect-ratio: 16 / 9; padding: 0; text-align: left;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .tl-thumb:hover { transform: translateY(-2px); }
+    .tl-thumb.active { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.22); }
+    .tl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.82; }
+    .tl-thumb.active img { opacity: 1; }
+    .tl-thumb-cap {
+      position: absolute; inset: auto 0 0 0; padding: 4px 7px; font-size: 11px; font-weight: 800;
+      color: #fff; background: linear-gradient(to top, rgba(15, 23, 42, 0.9), transparent);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    }
+
+    /* ROLEPLAY CHOICES & AVATAR */
+    .rp-guest-box {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 13px;
+    }
+    .rp-guest-avatar {
+      width: 64px; height: 64px; flex-shrink: 0; border-radius: 16px;
+      background: #fff; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+    }
+    .rp-guest-avatar.speaking { border-color: var(--primary); box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.2); }
+    .rp-choice {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 12px;
+      border: 2px solid var(--border); background: #fff; color: var(--text);
+      font-size: 0.84rem; line-height: 1.45; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .rp-choice:hover { border-color: var(--primary); background: #f0fdfa; }
+    .rp-choice.best { border-color: #16a34a; background: #f0fdf4; }
+    .rp-choice.mid { border-color: #d97706; background: #fffbeb; }
+    .rp-choice.bad { border-color: #dc2626; background: #fef2f2; }
+    .lang-pill { padding: 5px 10px; border-radius: 9px; font-size: 0.78rem; font-weight: 700; border: none; background: transparent; cursor: pointer; color: var(--text); }
+    .lang-pill.active { background: var(--primary); color: #fff; }
+    .rec-pill { padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+    .rec-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .skill-bar-bg { width: 100%; height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .skill-bar-fg { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.3s; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand" onclick="window.location.href='/'">
+      <div class="topbar-logo">🏛️</div>
+      <div>
+        <div class="topbar-title">Tour Interattivo Hotel (Stile ThingLink)</div>
+        <div class="topbar-sub">Ciclo dell'Ospite 3ª Turismo · 🇮🇹 Italiano · 🇬🇧 English · 🇪🇸 Español</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a href="/" class="btn btn-ghost-light btn-sm">← Torna a HotelScuola PMS</a>
+      <button id="btn-reset-tour" class="btn btn-ghost-light btn-sm">↺ Ricomincia Tour</button>
+    </div>
+  </header>
+
+  <main class="tour-wrap">
+    <!-- BARRA CONTROLLI LINGUA + AVATAR + PROGRESSIONE -->
+    <div class="card" style="padding:12px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:0.8rem;color:var(--muted);">Lingua Dialoghi:</strong>
+          <div id="lang-switcher" style="display:inline-flex;background:#f1f5f9;padding:3px;border-radius:11px;border:1px solid var(--border);">
+            <button data-lang="it" class="lang-pill active">🇮🇹 Italiano</button>
+            <button data-lang="en" class="lang-pill">🇬🇧 English</button>
+            <button data-lang="es" class="lang-pill">🇪🇸 Español</button>
+          </div>
+          <span style="color:var(--border);">|</span>
+          <strong style="font-size:0.8rem;color:var(--muted);">Avatar:</strong>
+          <button data-rec="sofia" class="rec-pill active">👩‍💼 Sofia</button>
+          <button data-rec="luca" class="rec-pill">👨‍💼 Luca</button>
+          <button data-rec="alex" class="rec-pill">🧑‍💼 Alex</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.82rem;">
+          <span>📍 Hotspot: <strong id="hdr-hotspots">0 / 20</strong></span>
+          <span>🏨 Tappe: <strong id="hdr-progress">0 / 5</strong></span>
+          <span id="hdr-sat" class="badge badge-ok">⭐ 80%</span>
+          <span id="hdr-xp" class="badge badge-info">0 XP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENA FOTOGRAFICA STILE THINGLINK + GALLERIA THUMBNAIL -->
+    <section class="card" style="padding:14px;">
+      <div class="tl-stage" id="tl-stage">
+        <img id="tl-photo" class="tl-photo" src="./assets/tour/room1_booking.jpg" alt="Ambiente Hotel" />
+        <div class="tl-gradient-top"></div>
+        <div class="tl-gradient-bot"></div>
+
+        <div class="tl-top-overlay">
+          <div id="tl-room-chip" class="tl-room-chip">💻 1/5 · Ufficio Prenotazioni (Pre-Arrivo)</div>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-prev-room" class="btn btn-sm" style="background:rgba(15,23,42,0.75);color:#fff;border:1px solid rgba(255,255,255,0.25);">← Prec.</button>
+            <button id="btn-next-room-top" class="btn btn-sm" style="background:rgba(15,23,42,0.75);color:#fff;border:1px solid rgba(255,255,255,0.25);">Succ. →</button>
+          </div>
+        </div>
+
+        <!-- LAYER HOTSPOTS DINAMICI -->
+        <div id="tl-pins-layer"></div>
+
+        <!-- POPOVER THINGLINK QUANDO SI CLICCA UN HOTSPOT -->
+        <div id="tl-popover" class="tl-popover hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <strong id="pop-title" style="font-size:0.94rem;color:var(--primary);"></strong>
+            <button id="pop-close" class="btn btn-outline btn-sm">✕</button>
+          </div>
+          <p id="pop-body" style="margin:0 0 8px;font-size:0.83rem;line-height:1.45;"></p>
+          <div id="pop-trilingual" style="font-size:0.77rem;background:#f1f5f9;padding:7px 9px;border-radius:8px;margin-bottom:8px;"></div>
+          <div style="display:flex;justify-content:flex-end;gap:6px;">
+            <button id="pop-action-roleplay" class="btn btn-primary btn-sm hidden">💬 Apri Dialogo con l'Ospite ↓</button>
+          </div>
+        </div>
+
+        <div class="tl-bot-overlay">
+          <div id="tl-avatar-badge" class="tl-avatar-badge">👩‍💼 Sofia · Clicca i pallini luminosi sulla foto per esplorare!</div>
+          <div id="tl-hotspot-hint" class="tl-room-chip" style="font-size:0.74rem;">✨ 4 punti interattivi in questa stanza</div>
+        </div>
+      </div>
+
+      <!-- GALLERIA MINIATURE DELLE 5 STANZE -->
+      <div id="tl-thumbs" class="tl-thumbs" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- GRIGLIA INFERIORE: ROLEPLAY DIALOGO (SX) + GLOSSARIO & MAINCOURANTE (DX) -->
+    <div class="tour-grid" id="roleplay-anchor">
+      <!-- SINISTRA: DIALOGO CON AVATAR OSPITE + 3 SCELTE -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="room-title" class="card-title">1. Ufficio Prenotazioni</h2>
+            <small id="room-subtitle" style="color:var(--muted);"></small>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btn-speak-guest" class="btn btn-primary btn-sm">🔊 Ascolta Ospite</button>
+            <button id="btn-stop-audio" class="btn btn-outline btn-sm">⏹</button>
+          </div>
+        </div>
+
+        <div class="rp-guest-box" style="margin-bottom:14px;">
+          <div id="guest-avatar-box" class="rp-guest-avatar"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong id="guest-name-lbl" style="font-size:0.86rem;"></strong>
+                <span id="guest-lang-badge" class="badge badge-info"></span>
+              </div>
+              <button id="btn-toggle-tr" class="btn btn-outline btn-sm hidden">👁️ Traduzione IT</button>
+            </div>
+            <p id="guest-dialogue" style="margin:0;font-size:0.92rem;line-height:1.5;font-weight:500;"></p>
+            <p id="guest-translation" class="hidden" style="margin:8px 0 0;font-size:0.8rem;font-style:italic;color:var(--muted);background:#fff;padding:8px;border-radius:8px;border:1px solid var(--border);"></p>
+            <div id="voice-status" style="font-size:0.74rem;color:var(--muted);margin-top:6px;">🎙️ Voce Neurale Gemini pronta (IT / EN / ES)</div>
+          </div>
+        </div>
+
+        <div style="font-size:0.84rem;font-weight:800;margin-bottom:8px;">🎭 Come rispondi e agisci da Receptionist?</div>
+        <div id="choices-box" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+        <div id="feedback-box" class="hidden" style="margin-top:12px;padding:13px;border-radius:12px;border:2px solid var(--primary);background:#f0fdfa;">
+          <div id="feedback-title" style="font-weight:800;font-size:0.92rem;margin-bottom:5px;"></div>
+          <p id="feedback-text" style="margin:0 0 8px;font-size:0.84rem;line-height:1.45;"></p>
+          <div id="feedback-norm" style="font-size:0.8rem;background:#fff;padding:9px;border-radius:9px;border:1px solid var(--border);margin-bottom:10px;"></div>
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <button id="btn-retry-room" class="btn btn-outline btn-sm">↺ Riprova questa stanza</button>
+            <button id="btn-next-room" class="btn btn-primary btn-sm">🚶 Vai alla Stanza Successiva →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESTRA: GLOSSARIO, MAINCOURANTE LIVE & COMPETENZE -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🗣️ Frasario Turistico della Stanza</h3>
+            <span class="badge badge-neutral">🇮🇹 · 🇬🇧 · 🇪🇸</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>🇮🇹 Italiano</th><th>🇬🇧 English</th><th>🇪🇸 Español</th></tr></thead>
+              <tbody id="glossary-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📊 Maincourante Live — Suite 204</h3>
+            <span id="mc-status-pill" class="badge badge-info">In prenotazione</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Ospite: <strong>Carmen Morales &amp; Javier Ruiz</strong> (2 notti · Junior Suite)</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Voce / Reparto</th><th>Regime IVA</th><th style="text-align:right;">Importo</th></tr></thead>
+              <tbody id="mc-rows"></tbody>
+              <tfoot>
+                <tr style="font-weight:800;background:#f1f5f9;">
+                  <td colspan="2">TOTALE CONTO CAMERA</td>
+                  <td id="mc-total" style="text-align:right;">€ 0,00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:10px;">📋 Competenze 3ª Turismo</h3>
+          <div id="skills-bars" style="display:flex;flex-direction:column;gap:9px;font-size:0.8rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIPLOMA FINALE -->
+    <section id="diploma-panel" class="card hidden" style="border:2px solid var(--primary);background:#f0fdfa;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <span class="badge badge-ok" style="margin-bottom:6px;">🎓 Percorso Completato — 3ª Turismo</span>
+          <h2 id="diploma-title" style="margin:4px 0;">Attestato Receptionist Pro!</h2>
+          <p id="diploma-summary" style="margin:0;font-size:0.88rem;color:var(--muted);"></p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button data-replay-lang="es" class="btn btn-primary btn-sm replay-lang-btn">🇪🇸 Riprova in Spagnolo!</button>
+          <button data-replay-lang="en" class="btn btn-outline btn-sm replay-lang-btn">🇬🇧 Riprova in Inglese</button>
+          <a href="/" class="btn btn-accent btn-sm">🏨 Apri HotelScuola PMS →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const GUEST_SVG = `
+        <svg viewBox="0 0 64 64" style="width:100%;height:100%;" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="#f59e0b" opacity="0.16"/>
+          <path d="M16 32 C16 14, 48 14, 48 32 C48 44, 44 48, 44 48 L20 48 C20 48, 16 44, 16 32 Z" fill="#451a03"/>
+          <circle cx="32" cy="31" r="13" fill="#fed7aa"/>
+          <circle cx="27.5" cy="30" r="1.8" fill="#1e293b"/>
+          <circle cx="36.5" cy="30" r="1.8" fill="#1e293b"/>
+          <path d="M27 36 Q32 40.5 37 36" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+          <path d="M15 57 C18 45, 46 45, 49 57" fill="#e11d48"/>
+          <circle cx="32" cy="48" r="2.8" fill="#fde047"/>
+        </svg>`;
+
+      const RECEPTIONISTS = {
+        sofia: { name: 'Sofia', emoji: '👩‍💼' },
+        luca: { name: 'Luca', emoji: '👨‍💼' },
+        alex: { name: 'Alex', emoji: '🧑‍💼' }
+      };
+
+      const LANG_INFO = {
+        it: { label: '🇮🇹 Italiano', bcp: 'it-IT', voice: 'Aoede' },
+        en: { label: '🇬🇧 English', bcp: 'en-GB', voice: 'Kore' },
+        es: { label: '🇪🇸 Español', bcp: 'es-ES', voice: 'Aoede' }
+      };
+
+      const ROOMS = [
+        {
+          id: 'booking', num: 1, icon: '💻', img: './assets/tour/room1_booking.jpg',
+          shortTitle: '1. Prenotazioni', title: '1. Ufficio Prenotazioni (Booking Office)', phase: 'Pre-Arrivo',
+          subtitle: 'Verifica disponibilità sul Tableau, preventivo chiaro con imposta di soggiorno, caparra e Voucher.',
+          guestName: 'Carmen Morales (Chiamata Booking)',
+          hotspots: [
+            { id: 'b1', x: 35, y: 60, icon: '💻', label: 'Tableau PMS', hero: false, title: '💻 Tableau Disponibilità & Tariffe', body: 'Prima di confermare, controlla sempre il Tableau anti-overbooking nel PMS: la Junior Suite 204 è libera dal 14 al 16 giugno a € 140/notte (B&B).', tri: '🇮🇹 Disponibilità · 🇬🇧 Room availability · 🇪🇸 Disponibilidad' },
+            { id: 'b2', x: 50, y: 73, icon: '☎️', label: 'Chiamata Ospite!', hero: true, title: '☎️ Telefonata in Arrivo — Carmen Morales', body: 'Rispondi entro 3 squilli sorridendo (il sorriso si sente nella voce!), ascolta le richieste speciali (celiachia) e fai un preventivo trasparente.', tri: '🇮🇹 Buongiorno, Ufficio Prenotazioni · 🇬🇧 Reservations Desk · 🇪🇸 Departamento de Reservas' },
+            { id: 'b3', x: 70, y: 84, icon: '📒', label: 'Caparra & Voucher', hero: false, title: '📒 Caparra Confirmatoria & Cancellation Policy', body: 'Una prenotazione garantita prevede caparra (es. 30%) o carta a garanzia, termini chiari di cancellazione gratuita e invio scritto del Voucher.', tri: '🇮🇹 Caparra · 🇬🇧 Deposit · 🇪🇸 Señal / Depósito' },
+            { id: 'b4', x: 18, y: 44, icon: '🌊', label: 'Territorio & Vista', hero: false, title: '🌊 Valorizzare il Territorio nella Vendita', body: 'Descrivere la vista mare tra gli ulivi secolari e la colazione a km 0 aiuta il cliente a percepire il valore della Junior Suite rispetto a una camera standard.', tri: '🇮🇹 Vista mare · 🇬🇧 Sea view · 🇪🇸 Vistas al mar' }
+          ],
+          dialogue: {
+            it: 'Buongiorno! Vorremmo prenotare una Junior Suite per 2 notti dal 14 al 16 giugno per due persone, con colazione inclusa. Mio marito è celiaco: potete gestirlo? Quanto costa e come confermiamo?',
+            en: 'Good morning! We would like to book a Junior Suite for 2 nights from June 14th to 16th, bed and breakfast for two guests. My husband is gluten-free: can you arrange that? What is the rate and how do we confirm?',
+            es: '¡Buenos días! Queremos reservar una Junior Suite para 2 noches del 14 al 16 de junio para dos personas, con desayuno incluido. Mi marido es celíaco: ¿podéis gestionarlo? ¿Cuál es la tarifa y cómo confirmamos?'
+          },
+          glossary: [
+            { it: 'Caparra confirmatoria', en: 'Booking deposit', es: 'Señal / Depósito' },
+            { it: 'Colazione inclusa (B&B)', en: 'Bed & Breakfast', es: 'Alojamiento y desayuno' },
+            { it: 'Politica di cancellazione', en: 'Cancellation policy', es: 'Política de cancelación' }
+          ],
+          choices: [
+            {
+              quality: 'best', xp: 30, satDelta: +8, skill: 'accoglienza',
+              text: {
+                it: 'Confermo disponibilità della Junior Suite a € 140/notte (€ 280 totali, B&B) + € 2/ospite/notte di imposta di soggiorno. Annoto subito la celiachia nel CRM e invio il Voucher con caparra 30% e cancellazione gratuita fino a 7 giorni prima.',
+                en: 'We are delighted to confirm our Junior Suite at €140/night (€280 total, B&B) plus €2/guest/night city tax. I will record the gluten-free requirement in our CRM and send your Voucher with a 30% deposit and free cancellation up to 7 days prior.',
+                es: '¡Encantados! Confirmamos la Junior Suite a 140 €/noche (280 € total, B&B) más 2 €/persona/noche de tasa turística. Anoto la celiaquía en el CRM y le envío el bono con 30% de señal y cancelación gratuita hasta 7 días antes.'
+              },
+              feedback: 'Risposta da manuale! Tariffa trasparente, imposta di soggiorno separata, allergia registrata subito nel CRM e Voucher scritto.',
+              norm: '📘 Regola Front Office: l\'imposta di soggiorno va comunicata prima dell\'arrivo e le allergie vanno registrate subito in prenotazione.'
+            },
+            {
+              quality: 'mid', xp: 15, satDelta: 0, skill: 'accoglienza',
+              text: {
+                it: 'Sì, la camera è libera a € 280 totali. Per la colazione senza glutine ne parliamo quando arrivate in hotel. Intanto la blocco a voce.',
+                en: 'Yes, the room is available for €280 total. We can talk about the gluten-free breakfast when you arrive. I will hold it verbally for now.',
+                es: 'Sí, la habitación está libre por 280 €. Del desayuno sin gluten hablamos al llegar. De momento la bloqueo de palabra.'
+              },
+              feedback: 'Incompleta: bloccare a voce espone al rischio no-show e avvisare tardi la cucina crea disagi all\'ospite celiaco.',
+              norm: '⚠️ Conferma sempre per iscritto (Voucher) e trasmetti subito le allergie al reparto Ristorante.'
+            },
+            {
+              quality: 'bad', xp: 5, satDelta: -15, skill: 'accoglienza',
+              text: {
+                it: 'Costa € 280 non rimborsabili subito e purtroppo non garantiamo prodotti senza glutine a colazione.',
+                en: 'It costs €280 non-refundable right now and we cannot guarantee gluten-free breakfast.',
+                es: 'Cuesta 280 € no reembolsables ahora y no garantizamos desayuno sin gluten.'
+              },
+              feedback: 'Troppo rigido e poco ospitale: rischi di perdere subito una prenotazione ad alto valore.',
+              norm: '💡 Offri sempre soluzioni flessibili e attenzione agli allergeni (Reg. UE 1169/2011).'
+            }
+          ]
+        },
+        {
+          id: 'checkin', num: 2, icon: '🛎️', img: './assets/tour/room2_reception.jpg',
+          shortTitle: '2. Hall Reception', title: '2. Hall & Banco Reception (Check-in)', phase: 'Arrivo & TULPS',
+          subtitle: 'Accoglienza al banco, identificazione documenti (TULPS Art. 109), ISTAT C/59 e consegna chiavi.',
+          guestName: 'Carmen Morales (Al Banco Reception)',
+          hotspots: [
+            { id: 'r1', x: 16, y: 60, icon: '🛂', label: 'Alloggiati Web', hero: false, title: '🛂 PC Front Desk — Alloggiati Web (TULPS Art. 109)', body: 'Obbligo di legge in Italia: tutti gli ospiti vanno identificati con documento valido e trasmessi alla Questura entro 24 ore (entro 6 ore per soggiorni di 1 notte), insieme al modello ISTAT C/59.', tri: '🇮🇹 Schedina PS · 🇬🇧 Police registration · 🇪🇸 Parte de viajeros' },
+            { id: 'r2', x: 51, y: 76, icon: '🛎️', label: 'Arrivo Ospite!', hero: true, title: '🛎️ Accoglienza al Banco Reception', body: 'Alzati o accogli con contatto visivo e sorriso! Verifica la prenotazione di Carmen Morales e gestisci la richiesta sul secondo documento con cortesia.', tri: '🇮🇹 Benvenuti in hotel · 🇬🇧 Welcome to our hotel · 🇪🇸 ¡Bienvenidos al hotel!' },
+            { id: 'r3', x: 63, y: 74, icon: '🔑', label: 'Chiave Suite 204', hero: false, title: '🔑 Consegna Keycard & Privacy', body: 'Consegna la chiave magnetica indicando il numero di camera discretamente (mai ad alta voce se ci sono estranei vicini) e ricorda gli orari di colazione e Spa.', tri: '🇮🇹 Chiave magnetica · 🇬🇧 Key card · 🇪🇸 Tarjeta llave' },
+            { id: 'r4', x: 88, y: 66, icon: '📖', label: 'Welcome Kit', hero: false, title: '📖 Materiale Informativo & Esperienze', body: 'Offri la mappa del territorio, gli orari del ristorante e il Wi-Fi gratuito: il momento del check-in costruisce la prima impressione!', tri: '🇮🇹 Brochure informativa · 🇬🇧 Welcome guide · 🇪🇸 Folleto de bienvenida' }
+          ],
+          dialogue: {
+            it: 'Salve! Siamo i signori Morales-Ruiz, abbiamo la prenotazione della Junior Suite 204. Siamo un po\' stanchi dal viaggio: mio marito sta ancora parcheggiando l\'auto, posso darvi solo il mio documento adesso?',
+            en: 'Hello! We are Morales-Ruiz, we booked Junior Suite 204. We are quite tired from our trip: my husband is still parking the car, can I just give you my ID for now?',
+            es: '¡Hola! Somos Morales-Ruiz, tenemos reserva para la Junior Suite 204. Venimos cansados del viaje: mi marido está aparcando el coche, ¿puedo darle solo mi documento por ahora?'
+          },
+          glossary: [
+            { it: 'Documento d\'identità', en: 'ID card / Passport', es: 'DNI / Pasaporte' },
+            { it: 'Schedina Alloggiati (PS)', en: 'Police registration', es: 'Parte de viajeros' },
+            { it: 'Chiave magnetica', en: 'Key card', es: 'Tarjeta llave' }
+          ],
+          choices: [
+            {
+              quality: 'best', xp: 30, satDelta: +8, skill: 'normativa',
+              text: {
+                it: 'Benvenuti! Intanto registro subito il Suo documento e le consegno la chiave della 204 così può riposare; per legge (TULPS Art. 109) dovremo poi registrare anche quello di Suo marito oggi per Alloggiati Web. La colazione senza glutine è già confermata!',
+                en: 'Welcome! Let me register your ID now and hand you the key to Suite 204 so you can rest; by Italian law (TULPS Art. 109) we will also need your husband\'s ID today for Police registration. Your gluten-free breakfast is already confirmed!',
+                es: '¡Bienvenidos! Registro su documento ahora y le doy la llave de la Suite 204 para que descanse; por ley (TULPS Art. 109) necesitaremos también el documento de su marido hoy para el parte de viajeros. ¡El desayuno sin gluten ya está confirmado!'
+              },
+              feedback: 'Perfetto equilibrio tra calore umano e rispetto della legge! Accoglienza impeccabile senza infrangere il TULPS.',
+              norm: '🛂 TULPS Art. 109 + ISTAT C/59: vanno identificati tutti gli ospiti e trasmessi alla Questura entro 24h.'
+            },
+            {
+              quality: 'mid', xp: 15, satDelta: -2, skill: 'normativa',
+              text: {
+                it: 'No, non posso darle la chiave finché non arriva anche Suo marito col passaporto: aspettate qui in piedi.',
+                en: 'No, I cannot give you the key until your husband arrives with his passport: please wait standing here.',
+                es: 'No, no puedo darle la llave hasta que llegue su marido con el pasaporte: esperen aquí de pie.'
+              },
+              feedback: 'Norma giusta ma tono troppo brusco: in ospitalità si unisce sempre la regola alla gentilezza.',
+              norm: '💡 Fai accomodare l\'ospite o consegna la chiave ricordando di passare col secondo documento appena rientra.'
+            },
+            {
+              quality: 'bad', xp: 5, satDelta: -12, skill: 'normativa',
+              text: {
+                it: 'Nessun problema! Basta un solo documento per tutta la camera, quello di Suo marito non serve.',
+                en: 'No problem! One ID is enough for the whole room, we do not need your husband\'s document.',
+                es: '¡Sin problema! Con un solo documento para la habitación basta, el de su marido no hace falta.'
+              },
+              feedback: 'Errore normativo grave! Ogni ospite va registrato per la Pubblica Sicurezza.',
+              norm: '🚨 Violazione TULPS Art. 109: omettere la schedina Alloggiati comporta sanzioni per l\'albergatore.'
+            }
+          ]
+        },
+        {
+          id: 'housekeeping', num: 3, icon: '🛏️', img: './assets/tour/room3_suite.jpg',
+          shortTitle: '3. Suite & HK', title: '3. Junior Suite 204 & Housekeeping', phase: 'Soggiorno',
+          subtitle: 'Gestione empatica di un imprevisto (metodo L.A.S.T.), coordinamento governante e manutenzione.',
+          guestName: 'Carmen Morales (Chiama dalla Suite 204)',
+          hotspots: [
+            { id: 's1', x: 9, y: 74, icon: '☎️', label: 'Chiamata Reclamo!', hero: true, title: '☎️ Telefono Camera — Segnalazione Ospite', body: 'Carmen chiama dalla Suite 204: mancano gli asciugamani del secondo ospite e il climatizzatore emette un leggero ronzio. Applica il metodo L.A.S.T.!', tri: '🇮🇹 Gestione reclami · 🇬🇧 Complaint handling · 🇪🇸 Gestión de quejas' },
+            { id: 's2', x: 51, y: 58, icon: '🧺', label: 'Housekeeping', hero: false, title: '🧺 Biancheria & Controllo Governante', body: 'Invia subito la cameriera ai piani con il set spugne completo (entro 5 minuti) e aggiorna il log Housekeeping nel PMS!', tri: '🇮🇹 Asciugamani / Piani · 🇬🇧 Towels / Housekeeping · 🇪🇸 Toallas / Pisos' },
+            { id: 's3', x: 93, y: 29, icon: '🌡️', label: 'Clima 21°C', hero: false, title: '🌡️ Termostato & Manutenzione Tecnica', body: 'Apri subito un ticket al reparto Manutenzione per pulire il filtro/ventola del climatizzatore senza disturbare il riposo degli ospiti.', tri: '🇮🇹 Climatizzatore / Guasto · 🇬🇧 Air conditioning / Maintenance · 🇪🇸 Aire acondicionado / Mantenimiento' },
+            { id: 's4', x: 72, y: 56, icon: '🌅', label: 'Terrazza Suite', hero: false, title: '🌅 Servizio di Recupero (Service Recovery)', body: 'Un piccolo gesto di attenzione (es. aperitivo di benvenuto in terrazza) trasforma un reclamo in una recensione a 5 stelle!', tri: '🇮🇹 Aperitivo omaggio · 🇬🇧 Complimentary drink · 🇪🇸 Bebida de cortesía' }
+          ],
+          dialogue: {
+            it: 'Scusi reception, siamo appena entrati nella 204: la camera è bellissima, ma manca il set di asciugamani per il secondo ospite e il climatizzatore fa un leggero ronzio.',
+            en: 'Excuse me reception, we just entered Suite 204: the room is lovely, but the second guest\'s towel set is missing and the air conditioning is making a slight humming noise.',
+            es: 'Disculpe recepción, acabamos de entrar en la 204: la habitación es preciosa, pero falta el juego de toallas para el segundo huésped y el aire acondicionado hace un ligero zumbido.'
+          },
+          glossary: [
+            { it: 'Governante / Piani', en: 'Housekeeping', es: 'Departamento de pisos' },
+            { it: 'Manutenzione tecnica', en: 'Maintenance', es: 'Mantenimiento' },
+            { it: 'Gestione reclamo', en: 'Complaint handling', es: 'Gestión de quejas' }
+          ],
+          choices: [
+            {
+              quality: 'best', xp: 30, satDelta: +10, skill: 'problem',
+              text: {
+                it: 'La ringrazio per la segnalazione e mi scuso sinceramente! Mando subito l\'Housekeeping con gli asciugamani entro 5 minuti e il tecnico per il clima. Nel frattempo vi offriamo un aperitivo di benvenuto al Lounge Bar!',
+                en: 'Thank you for letting us know and please accept my sincere apologies! I am sending Housekeeping with towels within 5 minutes and our technician right away. Meanwhile, please enjoy a complimentary welcome drink at our Lounge Bar!',
+                es: '¡Gracias por avisarnos y le pido mil disculpas! Envío a pisos con las toallas en 5 minutos y al técnico enseguida. ¡Mientras tanto les invitamos a una bebida de bienvenida en el Lounge Bar!'
+              },
+              feedback: 'Eccellente applicazione del metodo L.A.S.T. (Listen, Apologize, Solve, Thank)! Hai trasformato un disservizio in fidelizzazione.',
+              norm: '🧹 Coordinamento Reparti: registra subito l\'intervento su Housekeeping/Manutenzione in HotelScuola PMS.'
+            },
+            {
+              quality: 'mid', xp: 15, satDelta: -3, skill: 'problem',
+              text: {
+                it: 'Appena la cameriera finisce il turno le porto gli asciugamani. Per il clima provi a spegnerlo e riaccenderlo.',
+                en: 'As soon as the maid finishes her shift I will bring the towels. For the AC, try turning it off and on.',
+                es: 'Cuando la camarera termine su turno le subo las toallas. Para el aire, pruebe a apagarlo y encenderlo.'
+              },
+              feedback: 'Troppo lento e poco professionale: le mancanze in camera vanno risolte entro 5–10 minuti.',
+              norm: '⚠️ Non lasciare mai al cliente il compito di risolvere un problema tecnico.'
+            },
+            {
+              quality: 'bad', xp: 5, satDelta: -18, skill: 'problem',
+              text: {
+                it: 'Impossibile, la camera risultava "Pulita" sul computer: forse gli asciugamani li avete spostati voi!',
+                en: 'Impossible, the room was marked "Clean" on our computer: maybe you misplaced the towels yourselves!',
+                es: 'Imposible, la habitación aparecía como "Limpia" en el ordenador: ¡a lo mejor los movieron ustedes!'
+              },
+              feedback: 'Mai contraddire o colpevolizzare l\'ospite!',
+              norm: '🚨 Regola d\'oro: ascolta sempre con empatia e assumiti la responsabilità della soluzione.'
+            }
+          ]
+        },
+        {
+          id: 'extras', num: 4, icon: '🍽️', img: './assets/tour/room4_restaurant_spa.jpg',
+          shortTitle: '4. Rist. & Spa', title: '4. Ristorante Gourmet & Centro Spa', phase: 'Servizi Extra',
+          subtitle: 'Gestione allergeni, Upselling consulenziale e addebito ordinato per reparto in Maincourante.',
+          guestName: 'Carmen Morales (Sala Ristorante & Spa)',
+          hotspots: [
+            { id: 'e1', x: 28, y: 78, icon: '📖', label: 'Menu & Dialogo!', hero: true, title: '📖 Menu Ristorante & Sicurezza Allergeni', body: 'Gli ospiti vogliono cenare con 2 menu degustazione (€ 30 ciascuno, uno senza glutine) e prenotare la Spa. Verifica allergeni e cogli l\'occasione di Upselling!', tri: '🇮🇹 Menu senza glutine · 🇬🇧 Gluten-free menu · 🇪🇸 Menú sin gluten' },
+            { id: 'e2', x: 47, y: 50, icon: '🫒', label: 'Buffet Km 0', hero: false, title: '🫒 Prodotti Tipici Km 0 & Food Cost', body: 'Nel reparto Ristorante di HotelScuola PMS ogni piatto ha il suo Food Cost % (target ideale 25–30%) e la lista allergeni (Reg. UE 1169/2011).', tri: '🇮🇹 Prodotti locali · 🇬🇧 Local produce · 🇪🇸 Productos locales' },
+            { id: 'e3', x: 76, y: 62, icon: '💆', label: 'Spa & Upselling', hero: false, title: '💆 Private Spa Suite — Opportunità di Upselling!', body: 'Proporre con garbo la Private Spa Suite di coppia (€ 55 con tisana bio) aumenta il ricavo medio per camera (RevPAR / TRevPAR) e la soddisfazione del cliente!', tri: '🇮🇹 Percorso benessere · 🇬🇧 Wellness spa · 🇪🇸 Circuito Spa' },
+            { id: 'e4', x: 95, y: 72, icon: '🧺', label: 'Kit Spa', hero: false, title: '🧺 Addebito in Camera (Maincourante)', body: 'Tutti gli extra di Ristorante e Spa vanno addebitati subito sul conto della Suite 204 distinti per reparto (IVA 10%).', tri: '🇮🇹 Addebito in camera · 🇬🇧 Charge to room · 🇪🇸 Cargar a la habitación' }
+          ],
+          dialogue: {
+            it: 'Stasera vorremmo cenare qui al ristorante dell\'hotel (due menu degustazione tipici, uno senza glutine, da € 30 ciascuno) e prenotare un percorso Spa di coppia domani mattina. Possiamo addebitare tutto sul conto della camera?',
+            en: 'Tonight we would like to dine at the hotel restaurant (two local tasting menus, one gluten-free, €30 each) and book a couple\'s Spa session tomorrow morning. Can we charge everything to our room bill?',
+            es: 'Esta noche nos gustaría cenar en el restaurante del hotel (dos menús degustación locales, uno sin gluten, de 30 € cada uno) y reservar un circuito Spa de pareja mañana por la mañana. ¿Podemos cargarlo todo a la cuenta de la habitación?'
+          },
+          glossary: [
+            { it: 'Addebito in camera', en: 'Charge to the room', es: 'Cargar a la habitación' },
+            { it: 'Allergeni alimentari', en: 'Food allergens', es: 'Alérgenos alimentarios' },
+            { it: 'Vendita aggiuntiva', en: 'Upselling', es: 'Venta adicional (Upselling)' }
+          ],
+          choices: [
+            {
+              quality: 'best', xp: 30, satDelta: +9, skill: 'vendita',
+              text: {
+                it: 'Certamente! Confermo i 2 menu degustazione (€ 60, avvisando lo Chef per il menu senza glutine) e vi propongo la Private Spa Suite di coppia con tisana bio (€ 55). Addebito tutto comodamente sulla Maincourante della 204!',
+                en: 'Certainly! I confirm the 2 tasting menus (€60, alerting our Chef for the gluten-free menu) and recommend our Private Spa Suite for two with organic tea (€55). I will post everything to Suite 204\'s folio!',
+                es: '¡Por supuesto! Confirmo los 2 menús degustación (60 €, avisando al Chef para la opción sin gluten) y les recomiendo nuestra Private Spa Suite de pareja con infusión bio (55 €). ¡Lo cargo todo en la cuenta de la 204!'
+              },
+              feedback: 'Grande vendita consulenziale (Upselling) + sicurezza alimentare + addebito perfetto in Maincourante (+€ 115,00 di extra)!',
+              norm: '📊 Maincourante: gli extra di Ristorante e Spa vanno registrati subito per reparto (IVA 10%).'
+            },
+            {
+              quality: 'mid', xp: 15, satDelta: +1, skill: 'vendita',
+              text: {
+                it: 'Segniamo € 60 per la cena in camera. Per la Spa però dovete passare in reception domani a chiedere.',
+                en: 'We will put €60 for dinner on your room. For the Spa, please go ask at reception tomorrow.',
+                es: 'Apuntamos 60 € de la cena en la habitación. Para el Spa deben ir a preguntar mañana a recepción.'
+              },
+              feedback: 'Hai perso un\'opportunità di upselling e costretto l\'ospite a un giro inutile tra i reparti.',
+              norm: '💡 In un PMS integrato Ristorante, Spa e Front Desk lavorano sullo stesso conto camera in tempo reale.'
+            },
+            {
+              quality: 'bad', xp: 5, satDelta: -10, skill: 'vendita',
+              text: {
+                it: 'No, gli extra vanno pagati solo in contanti subito al tavolo, non li addebitiamo in camera.',
+                en: 'No, extras must be paid in cash immediately at the table, never charged to the room.',
+                es: 'No, los extras se pagan solo en efectivo en la mesa, nunca los cargamos a la habitación.'
+              },
+              feedback: 'Poco comodo per il cliente: l\'addebito su camera aumenta i ricavi extra e rende la Maincourante completa.',
+              norm: '💡 Il conto unico di soggiorno (Maincourante) è il cuore operativo della contabilità alberghiera.'
+            }
+          ]
+        },
+        {
+          id: 'checkout', num: 5, icon: '🧾', img: './assets/tour/room5_checkout.jpg',
+          shortTitle: '5. Check-out', title: '5. Desk Check-out & Congedo', phase: 'Partenza & Fisco',
+          subtitle: 'Controllo Maincourante, IVA 10% + Art. 15 Imposta di Soggiorno, documento fiscale e fidelizzazione.',
+          guestName: 'Carmen Morales (Al Desk Check-out)',
+          hotspots: [
+            { id: 'c1', x: 21, y: 72, icon: '💳', label: 'POS & Pagamento', hero: false, title: '💳 Terminale POS & Incasso', body: 'Fai sempre visionare il dettaglio del conto PRIMA di passare la carta sul POS. Verifica anche eventuali caparre già versate da scalare!', tri: '🇮🇹 Pagamento con carta · 🇬🇧 Card payment · 🇪🇸 Pago con tarjeta' },
+            { id: 'c2', x: 48, y: 58, icon: '📊', label: 'Conto & Dialogo!', hero: true, title: '📊 Monitor Check-out — Riepilogo Maincourante', body: 'Alloggio € 280 + Extra Ristorante/Spa € 115 = € 395 (IVA 10% inclusa: Imp. € 359,09 + IVA € 35,91) + € 8,00 Imposta di Soggiorno (esclusa IVA Art. 15) = € 403,00.', tri: '🇮🇹 Conto della camera · 🇬🇧 Room bill / Folio · 🇪🇸 Cuenta de la habitación' },
+            { id: 'c3', x: 64, y: 69, icon: '🧾', label: 'Documento Fiscale', hero: false, title: '🧾 Documento Commerciale vs Fattura + ContaScuola', body: 'Per clienti privati si emette Documento Commerciale; per Aziende/P.IVA si emette Fattura Elettronica. Su HotelScuola PMS il documento passa automaticamente in Prima Nota su ContaScuola!', tri: '🇮🇹 Ricevuta / Fattura · 🇬🇧 Receipt / Invoice · 🇪🇸 Ticket / Factura' },
+            { id: 'c4', x: 82, y: 75, icon: '🫒', label: 'Omaggio & Saluto', hero: false, title: '🫒 Congedo, Omaggio Territoriale & Recensioni', body: 'Un piccolo omaggio di olio EVO locale e un saluto caloroso nella lingua dell\'ospite consolidano la reputazione online e il ritorno dell\'ospite (CRM)!', tri: '🇮🇹 Buon viaggio! · 🇬🇧 Safe travels! · 🇪🇸 ¡Buen viaje!' }
+          ],
+          dialogue: {
+            it: 'Buongiorno! Siamo stati benissimo, grazie di tutto! Siamo pronti per il check-out dalla 204. Paghiamo con carta come privati: possiamo verificare il conto prima del pagamento?',
+            en: 'Good morning! We had a wonderful stay, thank you for everything! We are ready to check out of Suite 204. We are paying by card as private guests: may we review the bill before paying?',
+            es: '¡Buenos días! Hemos estado de maravilla, ¡gracias por todo! Estamos listos para el check-out de la 204. Pagamos con tarjeta como particulares: ¿podemos revisar la cuenta antes de pagar?'
+          },
+          glossary: [
+            { it: 'Imposta di soggiorno (Art. 15)', en: 'City tax (VAT exempt)', es: 'Tasa turística (exenta IVA)' },
+            { it: 'Documento Commerciale', en: 'Fiscal receipt', es: 'Ticket / Recibo fiscal' },
+            { it: 'Buon viaggio / Recensione', en: 'Safe travels / Review', es: 'Buen viaje / Reseña' }
+          ],
+          choices: [
+            {
+              quality: 'best', xp: 30, satDelta: +10, skill: 'fisco',
+              text: {
+                it: 'Ecco la Maincourante: Soggiorno € 280 + Ristorante/Spa € 115 (€ 395 IVA 10% incl.) + € 8,00 Imposta di Soggiorno esclusa Art. 15 = € 403,00. Emetto Documento Commerciale, incasso con POS e invio la scrittura a ContaScuola. Buon rientro!',
+                en: 'Here is your folio: Stay €280 + Restaurant/Spa €115 (€395 incl. 10% VAT) + €8.00 City Tax (VAT exempt Art. 15) = €403.00. I will issue your Fiscal Receipt, process your card and thank you warmly. Safe travels!',
+                es: 'Aquí tiene el detalle: Estancia 280 € + Restaurante/Spa 115 € (395 € IVA 10% incl.) + 8,00 € Tasa Turística (exenta Art. 15) = 403,00 €. Emito el recibo fiscal, cobro con tarjeta y ¡les deseamos un feliz viaje!'
+              },
+              feedback: 'Chiusura da 10 e lode! Verifica preventiva del conto, IVA 10% corretta, Imposta di Soggiorno Art. 15 esclusa e Documento Commerciale emesso!',
+              norm: '🧾 Regola Fiscale: Alloggio e Ristorazione scontano IVA 10%; Imposta di Soggiorno esclusa Art. 15 DPR 633/72.'
+            },
+            {
+              quality: 'mid', xp: 15, satDelta: -2, skill: 'fisco',
+              text: {
+                it: 'Sono € 403,00 con IVA al 22% su tutto inclusa la tassa di soggiorno. Arrivederci.',
+                en: 'It is €403.00 with 22% VAT on everything including city tax. Goodbye.',
+                es: 'Son 403,00 € con 22% de IVA en todo incluida la tasa turística. Adiós.'
+              },
+              feedback: 'Errore fiscale: in Italia alloggio e ristorazione hanno IVA al 10% e l\'imposta di soggiorno è esclusa da IVA (Art. 15).',
+              norm: '⚠️ Ricorda: IVA 10% servizi alberghieri + Art. 15 escluso IVA per l\'imposta di soggiorno.'
+            },
+            {
+              quality: 'bad', xp: 5, satDelta: -14, skill: 'fisco',
+              text: {
+                it: 'Passi pure la carta sul POS, il dettaglio e la ricevuta non servono.',
+                en: 'Just tap your card, the itemized bill and receipt are not needed.',
+                es: 'Solo pase la tarjeta, el detalle y el recibo no hacen falta.'
+              },
+              feedback: 'Errore grave: il Documento Commerciale (o Fattura) va SEMPRE emesso anche pagando con POS.',
+              norm: '🚨 Obbligo fiscale: la ricevuta POS non sostituisce mai il Documento Commerciale o la Fattura.'
+            }
+          ]
+        }
+      ];
+
+      const state = {
+        lang: 'it',
+        rec: 'sofia',
+        roomIdx: 0,
+        answers: {},
+        visitedPins: new Set(),
+        showTr: false,
+        satisfaction: 80,
+        xp: 0,
+        skills: { accoglienza: 0, normativa: 0, problem: 0, vendita: 0, fisco: 0 }
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function renderStageAndThumbs() {
+        const rm = ROOMS[state.roomIdx];
+        const rec = RECEPTIONISTS[state.rec];
+
+        $('tl-photo').src = rm.img;
+        $('tl-photo').alt = rm.title;
+        $('tl-room-chip').textContent = `${rm.icon} ${rm.num}/5 · ${rm.title} (${rm.phase})`;
+        $('tl-avatar-badge').textContent = `${rec.emoji} ${rec.name} · Esplora i pallini sulla foto o rispondi qui sotto`;
+        $('tl-popover').classList.add('hidden');
+
+        // Pins ThingLink
+        $('tl-pins-layer').innerHTML = rm.hotspots.map((h) => {
+          const vis = state.visitedPins.has(h.id);
+          const cls = h.hero ? 'tl-pin hero' : (vis ? 'tl-pin visited' : 'tl-pin info');
+          return `
+            <button class="${cls}" data-pin="${h.id}" style="left:${h.x}%;top:${h.y}%;" title="${h.title}">
+              <span>${h.icon}</span>
+              <span class="tl-pin-label">${h.label}</span>
+            </button>`;
+        }).join('');
+
+        const visitedInRoom = rm.hotspots.filter((h) => state.visitedPins.has(h.id)).length;
+        $('tl-hotspot-hint').textContent = `📍 ${visitedInRoom}/${rm.hotspots.length} hotspot esplorati qui`;
+
+        // Thumbnails
+        $('tl-thumbs').innerHTML = ROOMS.map((r, idx) => {
+          const done = Boolean(state.answers[r.id]);
+          return `
+            <button class="tl-thumb ${idx === state.roomIdx ? 'active' : ''}" data-thumb="${idx}">
+              <img src="${r.img}" alt="${r.shortTitle}" loading="lazy" />
+              <div class="tl-thumb-cap">
+                <span>${r.shortTitle}</span>
+                <span>${done ? '✅' : r.icon}</span>
+              </div>
+            </button>`;
+        }).join('');
+      }
+
+      function openHotspotPopover(pinId) {
+        const rm = ROOMS[state.roomIdx];
+        const h = rm.hotspots.find((x) => x.id === pinId);
+        if (!h) return;
+        const firstVisit = !state.visitedPins.has(h.id);
+        state.visitedPins.add(h.id);
+        if (firstVisit) {
+          recalcTotals();
+          renderHeaderStats();
+        }
+
+        $('pop-title').textContent = h.title;
+        $('pop-body').textContent = h.body;
+        $('pop-trilingual').textContent = h.tri;
+        $('pop-action-roleplay').classList.toggle('hidden', !h.hero);
+        $('tl-popover').classList.remove('hidden');
+
+        // Aggiorna stato pin
+        const pinBtn = document.querySelector(`[data-pin="${h.id}"]`);
+        if (pinBtn && !h.hero) { pinBtn.classList.remove('info'); pinBtn.classList.add('visited'); }
+        const visitedInRoom = rm.hotspots.filter((x) => state.visitedPins.has(x.id)).length;
+        $('tl-hotspot-hint').textContent = `📍 ${visitedInRoom}/${rm.hotspots.length} hotspot esplorati qui`;
+      }
+
+      function renderHeaderStats() {
+        const totalPins = ROOMS.reduce((s, r) => s + r.hotspots.length, 0);
+        $('hdr-hotspots').textContent = `${state.visitedPins.size} / ${totalPins}`;
+        $('hdr-progress').textContent = `${Object.keys(state.answers).length} / ${ROOMS.length}`;
+        const satEl = $('hdr-sat');
+        satEl.textContent = `⭐ ${state.satisfaction}%`;
+        satEl.className = state.satisfaction >= 85 ? 'badge badge-ok' : (state.satisfaction >= 65 ? 'badge badge-warn' : 'badge badge-danger');
+        $('hdr-xp').textContent = `${state.xp} XP`;
+
+        document.querySelectorAll('.lang-pill').forEach((b) => b.classList.toggle('active', b.dataset.lang === state.lang));
+        document.querySelectorAll('.rec-pill').forEach((b) => b.classList.toggle('active', b.dataset.rec === state.rec));
+      }
+
+      function renderMaincourante() {
+        const rows = [];
+        let tot = 0;
+        let status = 'In prenotazione';
+        if (state.answers.booking) { rows.push({ v: '🛏️ Alloggio Suite 204 (2 notti B&B)', iva: 'IVA 10% incl.', imp: 280 }); tot += 280; status = 'Confermata'; }
+        if (state.answers.checkin) status = 'In Casa (TULPS OK)';
+        if (state.answers.housekeeping) rows.push({ v: '🍹 Aperitivo Benvenuto (Omaggio)', iva: 'Omaggio', imp: 0 });
+        if (state.answers.extras) {
+          rows.push({ v: '🍽️ Ristorante (2 Menu · 1 Gluten-Free)', iva: 'IVA 10% incl.', imp: 60 }); tot += 60;
+          if (state.answers.extras.quality === 'best') { rows.push({ v: '💆 Private Spa Suite Coppia', iva: 'IVA 10% incl.', imp: 55 }); tot += 55; }
+        }
+        if (state.answers.checkout) { rows.push({ v: '🏛️ Imposta Soggiorno (2×2 notti)', iva: 'Escl. Art. 15', imp: 8 }); tot += 8; status = '✅ Saldata'; }
+
+        $('mc-status-pill').textContent = status;
+        $('mc-rows').innerHTML = rows.length
+          ? rows.map((r) => `<tr><td>${r.v}</td><td style="color:var(--muted);">${r.iva}</td><td style="text-align:right;font-weight:700;">€ ${r.imp.toFixed(2).replace('.', ',')}</td></tr>`).join('')
+          : '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:12px;">Completa la Stanza 1 (Prenotazioni) per aprire il conto camera!</td></tr>';
+        $('mc-total').textContent = `€ ${tot.toFixed(2).replace('.', ',')}`;
+      }
+
+      function renderSkills() {
+        const items = [
+          { k: 'accoglienza', lbl: '🤝 Accoglienza & Booking' },
+          { k: 'normativa', lbl: '🛂 Normativa TULPS & ISTAT' },
+          { k: 'problem', lbl: '🧹 Problem Solving & HK' },
+          { k: 'vendita', lbl: '🍽️ Upselling & Maincourante' },
+          { k: 'fisco', lbl: '🧾 Check-out, IVA 10% & Art. 15' }
+        ];
+        $('skills-bars').innerHTML = items.map((it) => `
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>${it.lbl}</span><strong>${state.skills[it.k]}%</strong></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fg" style="width:${state.skills[it.k]}%;"></div></div>
+          </div>`).join('');
+      }
+
+      function renderAll() {
+        const rm = ROOMS[state.roomIdx];
+        const lInfo = LANG_INFO[state.lang];
+        const ans = state.answers[rm.id];
+
+        $('room-title').textContent = rm.title;
+        $('room-subtitle').textContent = rm.subtitle;
+        $('guest-avatar-box').innerHTML = GUEST_SVG;
+        $('guest-name-lbl').textContent = rm.guestName;
+        $('guest-lang-badge').textContent = lInfo.label;
+        $('guest-dialogue').textContent = `«${rm.dialogue[state.lang]}»`;
+
+        if (state.lang === 'it') {
+          $('btn-toggle-tr').classList.add('hidden');
+          $('guest-translation').classList.add('hidden');
+        } else {
+          $('btn-toggle-tr').classList.remove('hidden');
+          $('guest-translation').textContent = `🇮🇹 Traduzione: «${rm.dialogue.it}»`;
+          $('guest-translation').classList.toggle('hidden', !state.showTr);
+        }
+
+        $('glossary-body').innerHTML = rm.glossary.map((g) =>
+          `<tr><td><strong>${g.it}</strong></td><td>${g.en}</td><td style="color:var(--primary);font-weight:700;">${g.es}</td></tr>`
+        ).join('');
+
+        const labels = ['A', 'B', 'C'];
+        $('choices-box').innerHTML = rm.choices.map((ch, ci) => {
+          let cls = 'rp-choice';
+          if (ans && ci === ans.choiceIdx) cls += ' ' + ch.quality;
+          return `<button data-choice="${ci}" class="${cls}"><strong>[${labels[ci]}]</strong> ${ch.text[state.lang]}</button>`;
+        }).join('');
+
+        const fb = $('feedback-box');
+        if (ans) {
+          const ch = rm.choices[ans.choiceIdx];
+          fb.classList.remove('hidden');
+          fb.style.borderColor = ch.quality === 'best' ? '#16a34a' : (ch.quality === 'mid' ? '#d97706' : '#dc2626');
+          fb.style.background = ch.quality === 'best' ? '#f0fdf4' : (ch.quality === 'mid' ? '#fffbeb' : '#fef2f2');
+          $('feedback-title').textContent = ch.quality === 'best'
+            ? `🌟 Ottima scelta da Receptionist Pro! (+${ch.xp} XP)`
+            : (ch.quality === 'mid' ? `⚠️ Risposta parziale (+${ch.xp} XP)` : `🚨 Attenzione: errore operativo o normativo (+${ch.xp} XP)`);
+          $('feedback-text').textContent = ch.feedback;
+          $('feedback-norm').textContent = ch.norm;
+          $('btn-next-room').textContent = state.roomIdx < ROOMS.length - 1
+            ? `🚶 Vai a ${ROOMS[state.roomIdx + 1].shortTitle} →`
+            : '🎓 Apri Attestato Finale!';
+        } else {
+          fb.classList.add('hidden');
+        }
+
+        const allDone = Object.keys(state.answers).length === ROOMS.length;
+        $('diploma-panel').classList.toggle('hidden', !allDone);
+        if (allDone) {
+          const rec = RECEPTIONISTS[state.rec];
+          const bestCount = Object.values(state.answers).filter((a) => a.quality === 'best').length;
+          $('diploma-title').textContent = `🏆 ${rec.emoji} ${rec.name} — Receptionist ${bestCount >= 4 ? '5 Stelle Superior' : 'Operativo'} (${state.xp} XP)`;
+          $('diploma-summary').textContent = `Hai completato tutte le 5 stanze del Tour Interattivo in ${lInfo.label} esplorando ${state.visitedPins.size} hotspot con ${bestCount}/5 risposte eccellenti e soddisfazione ospite al ${state.satisfaction}%!`;
+        }
+
+        renderStageAndThumbs();
+        renderHeaderStats();
+        renderMaincourante();
+        renderSkills();
+      }
+
+      function recalcTotals() {
+        let sat = 80;
+        let xp = state.visitedPins.size * 5;
+        const sk = { accoglienza: 0, normativa: 0, problem: 0, vendita: 0, fisco: 0 };
+        ROOMS.forEach((rm) => {
+          const a = state.answers[rm.id];
+          if (!a) return;
+          const ch = rm.choices[a.choiceIdx];
+          sat += ch.satDelta;
+          xp += ch.xp;
+          sk[ch.skill] = ch.quality === 'best' ? 100 : (ch.quality === 'mid' ? 60 : 25);
+        });
+        state.satisfaction = Math.max(20, Math.min(100, sat));
+        state.xp = xp;
+        state.skills = sk;
+      }
+
+      // ---- AUDIO NEURALE GEMINI TRILINGUE + FALLBACK BROWSER ----
+      const audioCache = new Map();
+      let activeAudio = null;
+      let activeUtterance = null;
+      let speakTimer = null;
+      let abortCtrl = null;
+
+      function stopAudio() {
+        if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+        if (abortCtrl) { try { abortCtrl.abort(); } catch (_) {} abortCtrl = null; }
+        if (activeAudio) { try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {} activeAudio = null; }
+        activeUtterance = null;
+        if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+          window.speechSynthesis.cancel();
+        }
+        $('guest-avatar-box').classList.remove('speaking');
+      }
+
+      function speakBrowser(text, bcp, forceLocal = false) {
+        if (!('speechSynthesis' in window)) return;
+        const pref = bcp.slice(0, 2).toLowerCase();
+        const vs = (window.speechSynthesis.getVoices() || []).filter((v) => v.lang.toLowerCase().startsWith(pref));
+        const pool = forceLocal ? vs.filter((v) => v.localService) : vs;
+        const best = (pool.length ? pool : vs).slice().sort((a, b) => {
+          const sc = (v) => ((/natural|neural|online/i.test(v.name) ? 100 : 0) + (forceLocal ? (v.localService ? 80 : -50) : (/google/i.test(v.name) ? 80 : 30)));
+          return sc(b) - sc(a);
+        })[0];
+
+        const u = new SpeechSynthesisUtterance(text);
+        activeUtterance = u;
+        u.lang = bcp;
+        if (best) u.voice = best;
+        u.rate = 0.96;
+        u.onstart = () => {
+          $('guest-avatar-box').classList.add('speaking');
+          $('voice-status').textContent = best ? `🔊 Voce ${bcp}: ${best.name}` : `🔊 Voce ${bcp}`;
+        };
+        u.onend = () => { $('guest-avatar-box').classList.remove('speaking'); activeUtterance = null; };
+        u.onerror = () => {
+          $('guest-avatar-box').classList.remove('speaking');
+          if (!forceLocal) speakBrowser(text, bcp, true);
+        };
+        const run = () => {
+          try { window.speechSynthesis.resume(); } catch (_) {}
+          window.speechSynthesis.speak(u);
+        };
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          speakTimer = setTimeout(run, 90);
+        } else {
+          run();
+        }
+      }
+
+      async function speakGuest() {
+        stopAudio();
+        const rm = ROOMS[state.roomIdx];
+        const lInfo = LANG_INFO[state.lang];
+        const text = rm.dialogue[state.lang];
+        const key = `${state.lang}::${rm.id}`;
+
+        const playUrl = (url) => {
+          const a = new Audio(url);
+          activeAudio = a;
+          a.onplay = () => {
+            $('guest-avatar-box').classList.add('speaking');
+            $('voice-status').textContent = `✨ Voce Neurale Gemini (${lInfo.label})`;
+          };
+          a.onended = () => { $('guest-avatar-box').classList.remove('speaking'); activeAudio = null; };
+          a.onerror = () => { $('guest-avatar-box').classList.remove('speaking'); activeAudio = null; };
+          a.play().catch(() => speakBrowser(text, lInfo.bcp));
+        };
+
+        if (audioCache.has(key)) return playUrl(audioCache.get(key));
+
+        $('voice-status').textContent = `⏳ Genero voce naturale Gemini (${lInfo.label})...`;
+        abortCtrl = new AbortController();
+        try {
+          const res = await fetch('https://contascuola-app.vercel.app/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, voice: lInfo.voice, lang: lInfo.bcp }),
+            signal: abortCtrl.signal
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          audioCache.set(key, url);
+          playUrl(url);
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          speakBrowser(text, lInfo.bcp);
+        } finally {
+          abortCtrl = null;
+        }
+      }
+
+      // ---- EVENTI ----
+      $('tl-pins-layer').addEventListener('click', (e) => {
+        const pin = e.target.closest('[data-pin]');
+        if (pin) openHotspotPopover(pin.dataset.pin);
+      });
+      $('pop-close').onclick = () => $('tl-popover').classList.add('hidden');
+      $('pop-action-roleplay').onclick = () => {
+        $('tl-popover').classList.add('hidden');
+        $('roleplay-anchor').scrollIntoView({ behavior: 'smooth' });
+        speakGuest();
+      };
+      $('tl-thumbs').addEventListener('click', (e) => {
+        const t = e.target.closest('[data-thumb]');
+        if (!t) return;
+        stopAudio();
+        state.roomIdx = Number(t.dataset.thumb);
+        state.showTr = false;
+        renderAll();
+      });
+      $('btn-prev-room').onclick = () => {
+        stopAudio();
+        state.roomIdx = (state.roomIdx - 1 + ROOMS.length) % ROOMS.length;
+        state.showTr = false;
+        renderAll();
+      };
+      $('btn-next-room-top').onclick = () => {
+        stopAudio();
+        state.roomIdx = (state.roomIdx + 1) % ROOMS.length;
+        state.showTr = false;
+        renderAll();
+      };
+      $('choices-box').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-choice]');
+        if (!btn) return;
+        const rm = ROOMS[state.roomIdx];
+        const ci = Number(btn.dataset.choice);
+        const ch = rm.choices[ci];
+        state.answers[rm.id] = { choiceIdx: ci, quality: ch.quality, xp: ch.xp };
+        recalcTotals();
+        renderAll();
+      });
+      $('btn-retry-room').onclick = () => {
+        delete state.answers[ROOMS[state.roomIdx].id];
+        recalcTotals();
+        renderAll();
+      };
+      $('btn-next-room').onclick = () => {
+        stopAudio();
+        if (state.roomIdx < ROOMS.length - 1) {
+          state.roomIdx += 1;
+          state.showTr = false;
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          $('diploma-panel').scrollIntoView({ behavior: 'smooth' });
+        }
+      };
+      $('lang-switcher').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-lang]');
+        if (!b) return;
+        stopAudio();
+        state.lang = b.dataset.lang;
+        state.showTr = false;
+        renderAll();
+      });
+      document.querySelectorAll('.rec-pill').forEach((b) => {
+        b.onclick = () => { state.rec = b.dataset.rec; renderAll(); };
+      });
+      $('btn-toggle-tr').onclick = () => {
+        state.showTr = !state.showTr;
+        $('guest-translation').classList.toggle('hidden', !state.showTr);
+      };
+      $('btn-speak-guest').onclick = speakGuest;
+      $('btn-stop-audio').onclick = stopAudio;
+      $('btn-reset-tour').onclick = () => {
+        stopAudio();
+        state.roomIdx = 0; state.answers = {}; state.visitedPins = new Set(); state.showTr = false;
+        recalcTotals(); renderAll();
+      };
+      document.querySelectorAll('.replay-lang-btn').forEach((b) => {
+        b.onclick = () => {
+          stopAudio();
+          state.lang = b.dataset.replayLang;
+          state.roomIdx = 0; state.answers = {}; state.showTr = false;
+          recalcTotals(); renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      });
+
+      if ('speechSynthesis' in window) { window.speechSynthesis.onvoiceschanged = () => {}; window.speechSynthesis.getVoices(); }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
