@@ -106,16 +106,57 @@
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
     }
 
-    /* ROLEPLAY CHOICES & AVATAR */
+    /* ROLEPLAY CHOICES & ANIMATED AVATAR */
     .rp-guest-box {
       display: flex; gap: 12px; align-items: flex-start;
       background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 13px;
     }
     .rp-guest-avatar {
-      width: 64px; height: 64px; flex-shrink: 0; border-radius: 16px;
+      width: 68px; height: 68px; flex-shrink: 0; border-radius: 18px; overflow: hidden;
       background: #fff; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
     }
-    .rp-guest-avatar.speaking { border-color: var(--primary); box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.2); }
+    .rp-guest-avatar.speaking {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.2), 0 6px 16px rgba(15, 118, 110, 0.24);
+    }
+    .guest-head-group {
+      transform-origin: 32px 54px;
+      transition: transform 0.25s ease;
+    }
+    .rp-guest-avatar.speaking .guest-head-group {
+      animation: guestTalkSway 1.75s ease-in-out infinite;
+    }
+    @keyframes guestTalkSway {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      22%      { transform: rotate(-2.8deg) translateY(-1px); }
+      52%      { transform: rotate(2.2deg) translateY(-0.6px); }
+      78%      { transform: rotate(-1.5deg) translateY(-1.2px); }
+    }
+    .guest-eye {
+      transform-origin: center 30px;
+      animation: guestBlink 4.6s infinite;
+    }
+    @keyframes guestBlink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97%           { transform: scaleY(0.08); }
+    }
+    .voice-bars {
+      display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; margin-left: 4px;
+      opacity: 0; transition: opacity 0.2s ease;
+    }
+    .voice-bars.active { opacity: 1; }
+    .voice-bars span {
+      width: 3px; height: 4px; background: var(--primary); border-radius: 2px;
+      animation: eqBounce 0.55s ease-in-out infinite alternate;
+    }
+    .voice-bars span:nth-child(2) { animation-delay: 0.18s; }
+    .voice-bars span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes eqBounce {
+      from { height: 3px; }
+      to   { height: 12px; }
+    }
+
     .rp-choice {
       width: 100%; text-align: left; padding: 11px 13px; border-radius: 12px;
       border: 2px solid var(--border); background: #fff; color: var(--text);
@@ -238,6 +279,7 @@
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong id="guest-name-lbl" style="font-size:0.86rem;"></strong>
                 <span id="guest-lang-badge" class="badge badge-info"></span>
+                <span id="guest-voice-bars" class="voice-bars" aria-hidden="true"><span></span><span></span><span></span></span>
               </div>
               <button id="btn-toggle-tr" class="btn btn-outline btn-sm hidden">👁️ Traduzione IT</button>
             </div>
@@ -327,13 +369,28 @@
       const GUEST_SVG = `
         <svg viewBox="0 0 64 64" style="width:100%;height:100%;" aria-hidden="true">
           <circle cx="32" cy="32" r="30" fill="#f59e0b" opacity="0.16"/>
-          <path d="M16 32 C16 14, 48 14, 48 32 C48 44, 44 48, 44 48 L20 48 C20 48, 16 44, 16 32 Z" fill="#451a03"/>
-          <circle cx="32" cy="31" r="13" fill="#fed7aa"/>
-          <circle cx="27.5" cy="30" r="1.8" fill="#1e293b"/>
-          <circle cx="36.5" cy="30" r="1.8" fill="#1e293b"/>
-          <path d="M27 36 Q32 40.5 37 36" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
-          <path d="M15 57 C18 45, 46 45, 49 57" fill="#e11d48"/>
-          <circle cx="32" cy="48" r="2.8" fill="#fde047"/>
+          <g class="guest-head-group">
+            <path d="M16 32 C16 14, 48 14, 48 32 C48 44, 44 48, 44 48 L20 48 C20 48, 16 44, 16 32 Z" fill="#451a03"/>
+            <path d="M15 58 C18 45, 46 45, 49 58" fill="#e11d48"/>
+            <circle cx="32" cy="48" r="2.8" fill="#fde047"/>
+            <circle cx="32" cy="31" r="13" fill="#fed7aa"/>
+            <path d="M19 30 C19 19, 45 19, 45 30 C41 24, 34 23, 28 26 C23 28, 20 29, 19 30 Z" fill="#5c2409"/>
+            <circle cx="24" cy="34.5" r="2.2" fill="#f43f5e" opacity="0.22"/>
+            <circle cx="40" cy="34.5" r="2.2" fill="#f43f5e" opacity="0.22"/>
+            <g class="guest-eye">
+              <circle cx="27.5" cy="30" r="1.9" fill="#1e293b"/>
+              <circle cx="28.1" cy="29.4" r="0.65" fill="#ffffff"/>
+            </g>
+            <g class="guest-eye">
+              <circle cx="36.5" cy="30" r="1.9" fill="#1e293b"/>
+              <circle cx="37.1" cy="29.4" r="0.65" fill="#ffffff"/>
+            </g>
+            <!-- Bocca a riposo -->
+            <path id="guest-mouth-rest" d="M27 36 Q32 40.5 37 36" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+            <!-- Bocca animata durante il parlato -->
+            <ellipse id="guest-mouth-talk" cx="32" cy="37" rx="3.8" ry="1.2" fill="#881337" style="display:none;"/>
+            <path id="guest-tongue-talk" d="M29.5 37.6 Q32 36.2 34.5 37.6" fill="#fb7185" style="display:none;"/>
+          </g>
         </svg>`;
 
       const RECEPTIONISTS = {
@@ -690,7 +747,6 @@
         $('pop-action-roleplay').classList.toggle('hidden', !h.hero);
         $('tl-popover').classList.remove('hidden');
 
-        // Aggiorna stato pin
         const pinBtn = document.querySelector(`[data-pin="${h.id}"]`);
         if (pinBtn && !h.hero) { pinBtn.classList.remove('info'); pinBtn.classList.add('visited'); }
         const visitedInRoom = rm.hotspots.filter((x) => state.visitedPins.has(x.id)).length;
@@ -827,12 +883,55 @@
         state.skills = sk;
       }
 
-      // ---- AUDIO NEURALE GEMINI TRILINGUE + FALLBACK BROWSER ----
+      // ---- AUDIO NEURALE GEMINI TRILINGUE + FALLBACK BROWSER + ANIMAZIONE LABIALE ----
       const audioCache = new Map();
       let activeAudio = null;
       let activeUtterance = null;
       let speakTimer = null;
+      let lipTimer = null;
+      let boundaryDriven = false;
       let abortCtrl = null;
+
+      function setMouthOpen(open) {
+        const rest = $('guest-mouth-rest');
+        const talk = $('guest-mouth-talk');
+        const tongue = $('guest-tongue-talk');
+        if (!rest || !talk) return;
+        if (open) {
+          rest.style.display = 'none';
+          talk.style.display = 'block';
+          if (tongue) tongue.style.display = 'block';
+          talk.setAttribute('ry', (Math.random() * 1.8 + 1.8).toFixed(2));
+        } else {
+          talk.setAttribute('ry', '0.9');
+        }
+      }
+
+      function startAvatarAnimation() {
+        stopAvatarAnimation();
+        boundaryDriven = false;
+        $('guest-avatar-box')?.classList.add('speaking');
+        $('guest-voice-bars')?.classList.add('active');
+        setMouthOpen(true);
+        lipTimer = setInterval(() => {
+          if (!boundaryDriven) {
+            setMouthOpen(Math.random() > 0.32);
+          }
+        }, 145);
+      }
+
+      function stopAvatarAnimation() {
+        if (lipTimer) { clearInterval(lipTimer); lipTimer = null; }
+        boundaryDriven = false;
+        $('guest-avatar-box')?.classList.remove('speaking');
+        $('guest-voice-bars')?.classList.remove('active');
+        const rest = $('guest-mouth-rest');
+        const talk = $('guest-mouth-talk');
+        const tongue = $('guest-tongue-talk');
+        if (rest) rest.style.display = 'block';
+        if (talk) talk.style.display = 'none';
+        if (tongue) tongue.style.display = 'none';
+      }
 
       function stopAudio() {
         if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
@@ -842,7 +941,7 @@
         if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
           window.speechSynthesis.cancel();
         }
-        $('guest-avatar-box').classList.remove('speaking');
+        stopAvatarAnimation();
       }
 
       function speakBrowser(text, bcp, forceLocal = false) {
@@ -861,12 +960,19 @@
         if (best) u.voice = best;
         u.rate = 0.96;
         u.onstart = () => {
-          $('guest-avatar-box').classList.add('speaking');
+          startAvatarAnimation();
           $('voice-status').textContent = best ? `🔊 Voce ${bcp}: ${best.name}` : `🔊 Voce ${bcp}`;
         };
-        u.onend = () => { $('guest-avatar-box').classList.remove('speaking'); activeUtterance = null; };
+        u.onboundary = (ev) => {
+          if (ev && ev.name === 'word') {
+            boundaryDriven = true;
+            setMouthOpen(true);
+            setTimeout(() => setMouthOpen(false), 115);
+          }
+        };
+        u.onend = () => { stopAvatarAnimation(); activeUtterance = null; };
         u.onerror = () => {
-          $('guest-avatar-box').classList.remove('speaking');
+          stopAvatarAnimation();
           if (!forceLocal) speakBrowser(text, bcp, true);
         };
         const run = () => {
@@ -892,11 +998,11 @@
           const a = new Audio(url);
           activeAudio = a;
           a.onplay = () => {
-            $('guest-avatar-box').classList.add('speaking');
+            startAvatarAnimation();
             $('voice-status').textContent = `✨ Voce Neurale Gemini (${lInfo.label})`;
           };
-          a.onended = () => { $('guest-avatar-box').classList.remove('speaking'); activeAudio = null; };
-          a.onerror = () => { $('guest-avatar-box').classList.remove('speaking'); activeAudio = null; };
+          a.onended = () => { stopAvatarAnimation(); activeAudio = null; };
+          a.onerror = () => { stopAvatarAnimation(); activeAudio = null; };
           a.play().catch(() => speakBrowser(text, lInfo.bcp));
         };
 
