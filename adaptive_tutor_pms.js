@@ -166,15 +166,54 @@
       hideHolo();
     });
 
+  function pickBestItalianVoice() {
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      const itVoices = voices.filter((v) => /^it(-|_|$)/i.test(v.lang));
+      if (!itVoices.length) return null;
+
+      const preferredPatterns = [
+        /Google\s+italiano/i,
+        /Natural/i,
+        /Online/i,
+        /Isabella/i,
+        /Diego/i,
+        /Alice/i,
+        /Federica/i
+      ];
+      for (const pattern of preferredPatterns) {
+        const match = itVoices.find((v) => pattern.test(v.name));
+        if (match) return match;
+      }
+      return itVoices[0];
+    }
+
+    function speakNaturalItalian(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+
+      const runSpeak = () => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'it-IT';
+        const bestVoice = pickBestItalianVoice();
+        if (bestVoice) u.voice = bestVoice;
+        u.rate = 0.94;
+        u.pitch = 1.03;
+        window.speechSynthesis.speak(u);
+      };
+
+      if (window.speechSynthesis.getVoices().length === 0) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.onvoiceschanged = null;
+          runSpeak();
+        };
+      } else {
+        runSpeak();
+      }
+    }
+
     document.getElementById('hs-holo-audio').addEventListener('click', () => {
       const txt = document.getElementById('hs-holo-msg')?.textContent || '';
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(txt);
-        u.lang = 'it-IT';
-        u.rate = 0.96;
-        window.speechSynthesis.speak(u);
-      }
+      speakNaturalItalian(txt);
     });
 
     document.getElementById('hs-holo-help').addEventListener('click', () => {
