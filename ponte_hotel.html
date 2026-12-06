@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dal Clic al Libro Giornale: Ponte PMS → ContaScuola</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+    }
+    .ponte-lab-container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: #475569;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: #0284c7;
+      color: white;
+      border-color: #0284c7;
+    }
+    .card-box {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin: 14px 0;
+    }
+    th {
+      background: #f1f5f9;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .importo-nascosto {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+
+<div class="ponte-lab-container">
+
+  <!-- Header didattico -->
+  <div style="background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%); color: white; padding: 24px; border-radius: 14px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <span style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Laboratorio ITE Turismo</span>
+        <h1 style="margin: 8px 0 4px 0; font-size: 24px; font-weight: 700;">Dal Clic al Libro Giornale: Il Ponte Gestionale</h1>
+        <p style="margin: 0; opacity: 0.9; font-size: 14px;">Collega le azioni quotidiane del PMS (Front Office ed Economato) alle registrazioni in Partita Doppia.</p>
+      </div>
+      <div style="text-align: right; background: rgba(0,0,0,0.18); padding: 10px 16px; border-radius: 10px; font-size: 13px;">
+        <div><strong>Regola d'Oro:</strong></div>
+        <span style="color: #fef08a;">IVA e Imposta Soggiorno ≠ Ricavi</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra controlli: Tab + Toggle Nascondi Importi -->
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
+    <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
+      <button class="tab-btn active" onclick="switchCasoLab(1)" id="btn-caso-1">Caso 1: Caparra</button>
+      <button class="tab-btn" onclick="switchCasoLab(2)" id="btn-caso-2">Caso 2: Check-out IVA mista</button>
+      <button class="tab-btn" onclick="switchCasoLab(3)" id="btn-caso-3">Caso 3: Incasso POS & Storno</button>
+      <button class="tab-btn" onclick="switchCasoLab(4)" id="btn-caso-4">Caso 4: Commissioni OTA</button>
+      <button class="tab-btn" onclick="switchCasoLab(5)" id="btn-caso-5">Caso 5: Acquisto F&B</button>
+    </div>
+
+    <button id="btn-toggle-importi" onclick="toggleImporti()" style="background: #f8fafc; border: 1px solid #94a3b8; color: #334155; padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;">
+      👁️ Nascondi Importi (Auto-test)
+    </button>
+  </div>
+
+  <!-- ==================== CASO 1 ==================== -->
+  <div id="box-caso-1" class="caso-content">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+      <div class="card-box">
+        <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #0f172a;">🖥️ Cosa fa il Receptionist (PMS)</h3>
+        <p style="font-size: 13.5px; line-height: 1.5; color: #475569;">
+          Il sig. Moretti prenota online un soggiorno di 4 notti a luglio. La policy della struttura richiede il versamento anticipato a mezzo bonifico di una <strong>caparra confirmatoria di € 250,00</strong>.
+        </p>
+        <div style="background: #f8fafc; border-left: 4px solid #0284c7; padding: 12px; border-radius: 0 8px 8px 0; font-size: 13px; margin: 15px 0;">
+          <strong>Azione a sistema:</strong> Il Front Office inserisce l'accredito sul planning della prenotazione. <em>Nessuna fattura viene emessa dal PMS.</em>
+        </div>
+        <div style="background: #fef3c7; color: #92400e; padding: 10px 14px; border-radius: 8px; font-size: 12.5px;">
+          💡 <strong>Quesito:</strong> Perché questo importo non costituisce un ricavo per l'hotel in data odierna?
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="margin: 0; font-size: 16px; color: #0f172a;">📚 Cosa registra l'Amministrazione</h3>
+          <span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">Causale: IN</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Conto</th><th style="text-align: center;">Sez.</th><th style="text-align: right;">Importo</th><th>Variazione</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>06.01 Banca X c/c</strong></td>
+              <td style="text-align: center; color: #16a34a; font-weight: 700;">DARE</td>
+              <td class="val-importo" style="text-align: right; font-weight: 600;">€ 250,00</td>
+              <td><span style="background: #dcfce7; color: #15803d; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700;">VF+</span></td>
+            </tr>
+            <tr>
+              <td><strong>14.04 Clienti c/caparre</strong></td>
+              <td style="text-align: center; color: #dc2626; font-weight: 700;">AVERE</td>
+              <td class="val-importo" style="text-align: right; font-weight: 600;">€ 250,00</td>
+              <td><span style="background: #fee2e2; color: #b91c1c; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700;">VF-</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CASO 2 ==================== -->
+  <div id="box-caso-2" class="caso-content" style="display: none;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+      <div class="card-box">
+        <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #0f172a;">🖥️ Check-out della Camera 204 (PMS)</h3>
+        <ul style="font-size: 13px; color: #334155; padding-left: 20px; line-height: 1.7;">
+          <li>Alloggio (4 notti): <strong>€ 640,00</strong> (IVA 10% = € 64,00)</li>
+          <li>Ristorazione / Bar: <strong>€ 220,00</strong> (IVA 10% = € 22,00)</li>
+          <li>Transfer & noleggi: <strong>€ 150,00</strong> (IVA 22% = € 33,00)</li>
+          <li>Imposta di soggiorno: <strong>€ 20,00</strong> (Esclusa art. 15 DPR 633/72)</li>
+        </ul>
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 10px 14px; border-radius: 8px; font-size: 13px;">
+          <strong>Totale Conto Fatturato: € 1.149,00</strong>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="margin: 0; font-size: 16px; color: #0f172a;">📚 Emissione Fattura Vendita</h3>
+          <span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">Causale: HV</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Conto</th><th style="text-align: center;">Sez.</th><th style="text-align: right;">Importo</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>05.01 Crediti v/clienti</strong></td>
+              <td style="text-align: center; color: #16a34a; font-weight: 700;">DARE</td>
+              <td class="val-importo" style="text-align: right; font-weight: 700;">€ 1.149,00</td>
+            </tr>
+            <tr>
+              <td>30.09 Ricavi prestazioni alberghiere (Alloggio)</td>
+              <td style="text-align: center; color: #dc2626; font-weight: 700;">AVERE</td>
+              <td class="val-importo" style="text-align: right;">€ 640,00</td>
+            </tr>
+            <tr>
+              <td>30.10 Ricavi ristorazione e bar</td>
+              <td style="text-align: center; color: #dc2626; font-weight: 700;">AVERE</td>
+              <td class="val-importo" style="text-align: right;">€ 220,00</td>
+            </tr>
+            <tr>
+              <td>30.03 Ricavi per prestazioni</td>
+              <td style="text-align: center; color: #dc2626; font-weight: 700;">AVERE</td>
+              <td class="val-importo" style="text-align: right;">€ 150,00</td>
+            </tr>
+            <tr>
+              <td>16.02 IVA ns/debito</td>
+              <td style="text-align: center; color: #dc2626; font-weight: 700;">AVERE</td>
+              <td class="val-importo" style="text-align: right;">€ 119,00</td>
+            </tr>
+            <tr>
+              <td>14.13 Debiti v/Comune per imposta di soggiorno</td>
+              <td style="text-align: center; color: #dc2626; font-weight: 700;">AVERE</td>
+              <td class="val-importo" style="text-align: right;">€ 20,00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CASO 3 ==================== -->
+  <div id="box-caso-3" class="caso-content" style="display: none;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+      <div class="card-box">
+        <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #0f172a;">🖥️ Incasso POS al Desk</h3>
+        <p style="font-size: 13.5px; color: #475569;">Il cliente salda la differenza con carta al POS:</p>
+        <div style="font-family: monospace; font-size: 13px; background: #f8fafc; padding: 12px; border-radius: 8px;">
+          Totale conto:   € 1.149,00<br>
+          - Caparra:      €   250,00<br>
+          --------------------------<br>
+          <strong>Transazione POS: €   899,00</strong>
+        </div>
+      </div>
+      <div class="card-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="margin: 0; font-size: 16px; color: #0f172a;">📚 Saldo e Chiusura Partita</h3>
+          <span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">Causale: IN</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Conto</th><th style="text-align: center;">Sez.</th><th style="text-align: right;">Importo</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>06.01 Banca X c/c</strong></td>
+              <td style="text-align: center; color: #16a34a; font-weight: 700;">DARE</td>
+              <td class="val-importo" style="text-align: right; font-weight: 600;">€ 899,00</td>
+            </tr>
+            <tr>
+              <td><strong>14.04 Clienti c/caparre</strong></td>
+              <td style="text-align: center; color: #16a34a; font-weight: 700;">DARE</td>
+              <td class="val-importo" style="text-align: right; font-weight: 600;">€ 250,00</td>
+            </tr>
+            <tr>
+              <td><strong>05.01 Crediti v/clienti</strong></td>
+              <td style="text-align: center; color: #dc2626; font-weight: 700;">AVERE</td>
+              <td class="val-importo" style="text-align: right; font-weight: 600;">€ 1.149,00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CASO 4 ==================== -->
+  <div id="box-caso-4" class="caso-content" style="display: none;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+      <div class="card-box">
+        <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #0f172a;">🌐 Fattura Commissioni OTA</h3>
+        <ul style="font-size: 13px; color: #334155; padding-left: 20px; line-height: 1.7;">
+          <li>Imponibile commissioni (15%): <strong>€ 600,00</strong></li>
+          <li>IVA 22%: <strong>€ 132,00</strong></li>
+          <li>Totale fattura OTA: <strong>€ 732,00</strong></li>
+        </ul>
+      </div>
+      <div class="card-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="margin: 0; font-size: 16px; color: #0f172a;">📚 Costo Commerciale e IVA Credito</h3>
+          <span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">Causale: FA</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Conto</th><th style="text-align: center;">Sez.</th><th style="text-align: right;">Importo</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>20.17 Provvigioni passive OTA</strong></td>
+              <td style="text-align: center; color: #16a34a; font-weight: 700;">DARE</td>
+              <td class="val-importo" style="text-align: right;">€ 600,00</td>
+            </tr>
+            <tr>
+              <td><strong>16.01 IVA ns/credito</strong></td>
+              <td style="text-align: center; color: #16a34a; font-weight: 700;">DARE</td>
+              <td class="val-importo" style="text-align: right;">€ 132,00</td>
+            </tr>
+            <tr>
+              <td><strong>14.01 Debiti v/fornitori</strong></td>
+              <td style="text-align: center; color: #dc2626; font-weight: 700;">AVERE</td>
+              <td class="val-importo" style="text-align: right; font-weight: 700;">€ 732,00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CASO 5 ==================== -->
+  <div id="box-caso-5" class="caso-content" style="display: none;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+      <div class="card-box">
+        <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #0f172a;">🥐 Economato: Acquisto Derrate F&B</h3>
+        <ul style="font-size: 13px; color: #334155; padding-left: 20px; line-height: 1.7;">
+          <li>Imponibile alimentari (IVA 4%): <strong>€ 500,00</strong></li>
+          <li>IVA 4%: <strong>€ 20,00</strong></li>
+          <li>Totale fattura fornitore: <strong>€ 520,00</strong></li>
+        </ul>
+      </div>
+      <div class="card-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="margin: 0; font-size: 16px; color: #0f172a;">📚 Ciclo Passivo Hotel</h3>
+          <span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">Causale: FA</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Conto</th><th style="text-align: center;">Sez.</th><th style="text-align: right;">Importo</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>20.05 Derrate alimentari c/acquisti</strong></td>
+              <td style="text-align: center; color: #16a34a; font-weight: 700;">DARE</td>
+              <td class="val-importo" style="text-align: right;">€ 500,00</td>
+            </tr>
+            <tr>
+              <td><strong>16.01 IVA ns/credito</strong></td>
+              <td style="text-align: center; color: #16a34a; font-weight: 700;">DARE</td>
+              <td class="val-importo" style="text-align: right;">€ 20,00</td>
+            </tr>
+            <tr>
+              <td><strong>14.01 Debiti v/fornitori</strong></td>
+              <td style="text-align: center; color: #dc2626; font-weight: 700;">AVERE</td>
+              <td class="val-importo" style="text-align: right; font-weight: 700;">€ 520,00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra Azioni Footer -->
+  <div style="margin-top: 24px; padding: 16px 20px; background: white; border: 1px solid #cbd5e1; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <a href="index.html" style="text-decoration: none; color: #475569; font-weight: 600; font-size: 13.5px;">
+      ← Torna a ContaScuola
+    </a>
+    <button onclick="inviaCasoAContaScuola()" style="background: #1e3a8a; color: white; border: none; padding: 11px 20px; border-radius: 8px; font-weight: 600; font-size: 13.5px; cursor: pointer; box-shadow: 0 2px 6px rgba(30,58,138,0.2);">
+      🚀 Esercitati su questo Caso in ContaScuola
+    </button>
+  </div>
+
+</div>
+
+<script>
+let casoAttivo = 1;
+let importiNascosti = false;
+
+const CasiBridgeConfig = {
+  1: {
+    casoId: 1,
+    causale: "IN",
+    doc: "RIC-CAP-01",
+    desc: "Incasso caparra confirmatoria sig. Moretti (Bonifico)",
+    conti: ["06.01 Banca X c/c", "14.04 Clienti c/caparre"]
+  },
+  2: {
+    casoId: 2,
+    causale: "HV",
+    doc: "FATT-HOTEL-204",
+    desc: "Fattura check-out camera 204 (Alloggio, Ristorazione, Extra, Imposta soggiorno)",
+    conti: [
+      "05.01 Crediti v/clienti",
+      "30.09 Ricavi prestazioni alberghiere (Alloggio)",
+      "30.10 Ricavi ristorazione e bar",
+      "30.03 Ricavi per prestazioni",
+      "16.02 IVA ns/debito",
+      "14.13 Debiti v/Comune per imposta di soggiorno"
+    ]
+  },
+  3: {
+    casoId: 3,
+    causale: "IN",
+    doc: "POS-CAM-204",
+    desc: "Saldo check-out camera 204 tramite POS e storno caparra",
+    conti: ["06.01 Banca X c/c", "14.04 Clienti c/caparre", "05.01 Crediti v/clienti"]
+  },
+  4: {
+    casoId: 4,
+    causale: "FA",
+    doc: "FATT-OTA-07",
+    desc: "Fattura commissioni prenotazioni OTA mese di luglio",
+    conti: ["20.17 Provvigioni passive OTA", "16.01 IVA ns/credito", "14.01 Debiti v/fornitori"]
+  },
+  5: {
+    casoId: 5,
+    causale: "FA",
+    doc: "FATT-FB-112",
+    desc: "Acquisto derrate alimentari fresche reparto colazioni (IVA 4%)",
+    conti: ["20.05 Derrate alimentari c/acquisti", "16.01 IVA ns/credito", "14.01 Debiti v/fornitori"]
+  }
+};
+
+function switchCasoLab(num) {
+  casoAttivo = num;
+  for (let i = 1; i <= 5; i++) {
+    const box = document.getElementById('box-caso-' + i);
+    const btn = document.getElementById('btn-caso-' + i);
+    if (box) box.style.display = (i === num) ? 'block' : 'none';
+    if (btn) btn.classList.toggle('active', i === num);
+  }
+}
+
+function toggleImporti() {
+  importiNascosti = !importiNascosti;
+  document.querySelectorAll('.val-importo').forEach(td => {
+    td.classList.toggle('importo-nascosto', importiNascosti);
+  });
+  const btn = document.getElementById('btn-toggle-importi');
+  btn.textContent = importiNascosti ? '👁️ Mostra Importi (Soluzione)' : '👁️ Nascondi Importi (Auto-test)';
+}
+
+function inviaCasoAContaScuola() {
+  const payload = CasiBridgeConfig[casoAttivo];
+  localStorage.setItem('contascuola_bridge_esercizio', JSON.stringify(payload));
+  window.location.href = 'index.html?bridge=pms';
+}
+</script>
+
+</body>
+</html>
