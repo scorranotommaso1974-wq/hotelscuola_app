@@ -3,1986 +3,1018 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1d4ed8" />
-  <meta name="description" content="ContaScuola App: gestionale contabile didattico gratuito, inclusivo (UDL/DSA) e privacy-by-design per le scuole italiane." />
-  <title>ContaScuola App — Contabilità Inclusiva per le Scuole</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Tour Interattivo Hotel (ThingLink) — Ciclo dell'Ospite IT/EN/ES · HotelScuola PMS</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .tour-wrap { max-width: 1320px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .tour-grid { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .tour-grid { grid-template-columns: 1fr; } }
+
+    /* THINGLINK PHOTO STAGE */
+    .tl-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px;
+      overflow: hidden; border: 2px solid var(--border); background: #0f172a;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    .tl-stage img.tl-photo {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: opacity 0.28s ease, transform 0.5s ease;
+    }
+    .tl-gradient-top {
+      position: absolute; inset: 0 0 auto 0; height: 76px; pointer-events: none;
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.72), transparent);
+    }
+    .tl-gradient-bot {
+      position: absolute; inset: auto 0 0 0; height: 84px; pointer-events: none;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.78), transparent);
+    }
+    .tl-top-overlay {
+      position: absolute; top: 10px; left: 12px; right: 12px; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .tl-room-chip {
+      background: rgba(15, 23, 42, 0.78); color: #fff; backdrop-filter: blur(8px);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .tl-bot-overlay {
+      position: absolute; bottom: 10px; left: 12px; right: 12px; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .tl-avatar-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(15, 23, 42, 0.82); color: #fff; backdrop-filter: blur(8px);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* HOTSPOT PINS */
+    .tl-pin {
+      position: absolute; transform: translate(-50%, -50%); z-index: 6;
+      width: 42px; height: 42px; border-radius: 999px; border: 2.5px solid #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+    .tl-pin::after {
+      content: ""; position: absolute; inset: -6px; border-radius: 999px;
+      border: 2px solid currentColor; opacity: 0.65;
+      animation: tlPulse 1.9s ease-out infinite;
+    }
+    .tl-pin:hover { transform: translate(-50%, -50%) scale(1.14); z-index: 10; }
+    .tl-pin.info { background: #0284c7; color: #38bdf8; }
+    .tl-pin.hero { background: #d97706; color: #fde047; width: 48px; height: 48px; font-size: 20px; }
+    .tl-pin.visited { background: #059669; color: #6ee7b7; }
+    .tl-pin-label {
+      position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%);
+      white-space: nowrap; background: rgba(15, 23, 42, 0.88); color: #fff;
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    @keyframes tlPulse {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      75% { transform: scale(1.42); opacity: 0; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+
+    /* HOTSPOT POPOVER OVERLAY */
+    .tl-popover {
+      position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 15;
+      width: min(460px, calc(100% - 24px)); background: rgba(255, 255, 255, 0.97);
+      color: #0f172a; border-radius: 14px; padding: 14px;
+      border: 2px solid var(--primary); box-shadow: 0 18px 38px rgba(15, 23, 42, 0.4);
+      animation: popIn 0.2s ease;
+    }
+    @keyframes popIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+    /* THUMBNAIL GALLERY STRIP */
+    .tl-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 720px) { .tl-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tl-thumb {
+      position: relative; border-radius: 12px; overflow: hidden; border: 2px solid var(--border);
+      cursor: pointer; background: #0f172a; aspect-ratio: 16 / 9; padding: 0; text-align: left;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .tl-thumb:hover { transform: translateY(-2px); }
+    .tl-thumb.active { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.22); }
+    .tl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.82; }
+    .tl-thumb.active img { opacity: 1; }
+    .tl-thumb-cap {
+      position: absolute; inset: auto 0 0 0; padding: 4px 7px; font-size: 11px; font-weight: 800;
+      color: #fff; background: linear-gradient(to top, rgba(15, 23, 42, 0.9), transparent);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    }
+
+    /* ROLEPLAY CHOICES & AVATAR */
+    .rp-guest-box {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 13px;
+    }
+    .rp-guest-avatar {
+      width: 64px; height: 64px; flex-shrink: 0; border-radius: 16px;
+      background: #fff; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+    }
+    .rp-guest-avatar.speaking { border-color: var(--primary); box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.2); }
+    .rp-choice {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 12px;
+      border: 2px solid var(--border); background: #fff; color: var(--text);
+      font-size: 0.84rem; line-height: 1.45; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .rp-choice:hover { border-color: var(--primary); background: #f0fdfa; }
+    .rp-choice.best { border-color: #16a34a; background: #f0fdf4; }
+    .rp-choice.mid { border-color: #d97706; background: #fffbeb; }
+    .rp-choice.bad { border-color: #dc2626; background: #fef2f2; }
+    .lang-pill { padding: 5px 10px; border-radius: 9px; font-size: 0.78rem; font-weight: 700; border: none; background: transparent; cursor: pointer; color: var(--text); }
+    .lang-pill.active { background: var(--primary); color: #fff; }
+    .rec-pill { padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+    .rec-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .skill-bar-bg { width: 100%; height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .skill-bar-fg { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.3s; }
+  </style>
 </head>
 <body>
-  <div id="reading-ruler" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-brand" onclick="window.location.href='/'">
+      <div class="topbar-logo">🏛️</div>
+      <div>
+        <div class="topbar-title">Tour Interattivo Hotel (Stile ThingLink)</div>
+        <div class="topbar-sub">Ciclo dell'Ospite 3ª Turismo · 🇮🇹 Italiano · 🇬🇧 English · 🇪🇸 Español</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a href="/" class="btn btn-ghost-light btn-sm">← Torna a HotelScuola PMS</a>
+      <button id="btn-reset-tour" class="btn btn-ghost-light btn-sm">↺ Ricomincia Tour</button>
+    </div>
+  </header>
 
-  <!-- =========================================================
-       SCHERMATA 1: ACCESSO PRIVACY-BY-DESIGN
-       ========================================================= -->
-  <div id="screen-login" class="login-wrap">
-    <header class="login-header">
-      <div class="brand">
-        <div class="brand-logo">CS</div>
-        <div>
-          <h1 style="margin:0;font-size:21px;">ContaScuola App</h1>
-          <div style="font-size:12.5px;color:var(--muted);">PWA didattica gratuita per le scuole • GitHub + Vercel + Supabase + Gemini</div>
+  <main class="tour-wrap">
+    <!-- BARRA CONTROLLI LINGUA + AVATAR + PROGRESSIONE -->
+    <div class="card" style="padding:12px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:0.8rem;color:var(--muted);">Lingua Dialoghi:</strong>
+          <div id="lang-switcher" style="display:inline-flex;background:#f1f5f9;padding:3px;border-radius:11px;border:1px solid var(--border);">
+            <button data-lang="it" class="lang-pill active">🇮🇹 Italiano</button>
+            <button data-lang="en" class="lang-pill">🇬🇧 English</button>
+            <button data-lang="es" class="lang-pill">🇪🇸 Español</button>
+          </div>
+          <span style="color:var(--border);">|</span>
+          <strong style="font-size:0.8rem;color:var(--muted);">Avatar:</strong>
+          <button data-rec="sofia" class="rec-pill active">👩‍💼 Sofia</button>
+          <button data-rec="luca" class="rec-pill">👨‍💼 Luca</button>
+          <button data-rec="alex" class="rec-pill">🧑‍💼 Alex</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.82rem;">
+          <span>📍 Hotspot: <strong id="hdr-hotspots">0 / 20</strong></span>
+          <span>🏨 Tappe: <strong id="hdr-progress">0 / 5</strong></span>
+          <span id="hdr-sat" class="badge badge-ok">⭐ 80%</span>
+          <span id="hdr-xp" class="badge badge-info">0 XP</span>
         </div>
       </div>
-      <div class="row-wrap">
-        <span id="login-cloud-pill" class="pill">Modalità Locale</span>
-        <span id="login-ai-pill" class="pill pill-primary">Tutor Gemini Ready</span>
-      </div>
-    </header>
+    </div>
 
-    <div class="login-grid">
+    <!-- SCENA FOTOGRAFICA STILE THINGLINK + GALLERIA THUMBNAIL -->
+    <section class="card" style="padding:14px;">
+      <div class="tl-stage" id="tl-stage">
+        <img id="tl-photo" class="tl-photo" src="./assets/tour/room1_booking.jpg" alt="Ambiente Hotel" />
+        <div class="tl-gradient-top"></div>
+        <div class="tl-gradient-bot"></div>
+
+        <div class="tl-top-overlay">
+          <div id="tl-room-chip" class="tl-room-chip">💻 1/5 · Ufficio Prenotazioni (Pre-Arrivo)</div>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-prev-room" class="btn btn-sm" style="background:rgba(15,23,42,0.75);color:#fff;border:1px solid rgba(255,255,255,0.25);">← Prec.</button>
+            <button id="btn-next-room-top" class="btn btn-sm" style="background:rgba(15,23,42,0.75);color:#fff;border:1px solid rgba(255,255,255,0.25);">Succ. →</button>
+          </div>
+        </div>
+
+        <!-- LAYER HOTSPOTS DINAMICI -->
+        <div id="tl-pins-layer"></div>
+
+        <!-- POPOVER THINGLINK QUANDO SI CLICCA UN HOTSPOT -->
+        <div id="tl-popover" class="tl-popover hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <strong id="pop-title" style="font-size:0.94rem;color:var(--primary);"></strong>
+            <button id="pop-close" class="btn btn-outline btn-sm">✕</button>
+          </div>
+          <p id="pop-body" style="margin:0 0 8px;font-size:0.83rem;line-height:1.45;"></p>
+          <div id="pop-trilingual" style="font-size:0.77rem;background:#f1f5f9;padding:7px 9px;border-radius:8px;margin-bottom:8px;"></div>
+          <div style="display:flex;justify-content:flex-end;gap:6px;">
+            <button id="pop-action-roleplay" class="btn btn-primary btn-sm hidden">💬 Apri Dialogo con l'Ospite ↓</button>
+          </div>
+        </div>
+
+        <div class="tl-bot-overlay">
+          <div id="tl-avatar-badge" class="tl-avatar-badge">👩‍💼 Sofia · Clicca i pallini luminosi sulla foto per esplorare!</div>
+          <div id="tl-hotspot-hint" class="tl-room-chip" style="font-size:0.74rem;">✨ 4 punti interattivi in questa stanza</div>
+        </div>
+      </div>
+
+      <!-- GALLERIA MINIATURE DELLE 5 STANZE -->
+      <div id="tl-thumbs" class="tl-thumbs" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- GRIGLIA INFERIORE: ROLEPLAY DIALOGO (SX) + GLOSSARIO & MAINCOURANTE (DX) -->
+    <div class="tour-grid" id="roleplay-anchor">
+      <!-- SINISTRA: DIALOGO CON AVATAR OSPITE + 3 SCELTE -->
       <div class="card">
-        <div class="seg-tabs">
-          <button id="login-tab-studente" class="btn btn-primary" onclick="switchLoginRole('studente')">Accesso Studente</button>
-          <button id="login-tab-docente" class="btn" onclick="switchLoginRole('docente')">Console Docente</button>
+        <div class="card-header">
+          <div>
+            <h2 id="room-title" class="card-title">1. Ufficio Prenotazioni</h2>
+            <small id="room-subtitle" style="color:var(--muted);"></small>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btn-speak-guest" class="btn btn-primary btn-sm">🔊 Ascolta Ospite</button>
+            <button id="btn-stop-audio" class="btn btn-outline btn-sm">⏹</button>
+          </div>
         </div>
 
-        <div id="form-studente" class="stack">
-          <div>
-            <h2 style="margin:0 0 4px;font-size:16px;">Entra con il tuo codice anonimo</h2>
-            <p style="margin:0;font-size:12.5px;color:var(--muted);">
-              Zero email personali richieste. Funziona su PC, LIM, Chromebook e smartphone (scuole Google Workspace e Microsoft Teams).
-            </p>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label class="label" for="inp-class-code">Codice Classe</label>
-              <input id="inp-class-code" class="input mono" value="DEVITI-3A" placeholder="es. DEVITI-3A" />
+        <div class="rp-guest-box" style="margin-bottom:14px;">
+          <div id="guest-avatar-box" class="rp-guest-avatar"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong id="guest-name-lbl" style="font-size:0.86rem;"></strong>
+                <span id="guest-lang-badge" class="badge badge-info"></span>
+              </div>
+              <button id="btn-toggle-tr" class="btn btn-outline btn-sm hidden">👁️ Traduzione IT</button>
             </div>
-            <div>
-              <label class="label" for="inp-student-code">Codice Studente</label>
-              <input id="inp-student-code" class="input mono" value="3A-07" placeholder="es. 3A-07" />
-            </div>
+            <p id="guest-dialogue" style="margin:0;font-size:0.92rem;line-height:1.5;font-weight:500;"></p>
+            <p id="guest-translation" class="hidden" style="margin:8px 0 0;font-size:0.8rem;font-style:italic;color:var(--muted);background:#fff;padding:8px;border-radius:8px;border:1px solid var(--border);"></p>
+            <div id="voice-status" style="font-size:0.74rem;color:var(--muted);margin-top:6px;">🎙️ Voce Neurale Gemini pronta (IT / EN / ES)</div>
           </div>
-          <div style="padding:11px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12px;color:var(--muted);">
-            🔒 <strong>Privacy-by-Design (GDPR):</strong> sul database finisce solo il codice <span class="mono" style="color:var(--text);font-weight:700;">3A-07</span>. Nessun nome, cognome o dato clinico (DSA/BES).
-          </div>
-          <button class="btn btn-primary btn-full" onclick="doLogin('studente')">Entra nell'azienda simulata →</button>
         </div>
 
-        <div id="form-docente" class="stack hidden">
-          <div>
-            <h2 style="margin:0 0 4px;font-size:16px;">Console Docente & Configurazione Scuola</h2>
-            <p style="margin:0;font-size:12.5px;color:var(--muted);">
-              Genera codici anonimi per la classe, gestisci il Piano dei Conti ITE e collega il database Supabase della tua scuola.
-            </p>
+        <div style="font-size:0.84rem;font-weight:800;margin-bottom:8px;">🎭 Come rispondi e agisci da Receptionist?</div>
+        <div id="choices-box" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+        <div id="feedback-box" class="hidden" style="margin-top:12px;padding:13px;border-radius:12px;border:2px solid var(--primary);background:#f0fdfa;">
+          <div id="feedback-title" style="font-weight:800;font-size:0.92rem;margin-bottom:5px;"></div>
+          <p id="feedback-text" style="margin:0 0 8px;font-size:0.84rem;line-height:1.45;"></p>
+          <div id="feedback-norm" style="font-size:0.8rem;background:#fff;padding:9px;border-radius:9px;border:1px solid var(--border);margin-bottom:10px;"></div>
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <button id="btn-retry-room" class="btn btn-outline btn-sm">↺ Riprova questa stanza</button>
+            <button id="btn-next-room" class="btn btn-primary btn-sm">🚶 Vai alla Stanza Successiva →</button>
           </div>
-          <div>
-            <label class="label" for="inp-school-name">Istituto Scolastico</label>
-            <input id="inp-school-name" class="input" value='I.T.E. "A. De Viti De Marco" — Casarano (LE)' />
-          </div>
-          <div>
-            <label class="label" for="inp-teacher-class">Codice Classe da gestire</label>
-            <input id="inp-teacher-class" class="input mono" value="DEVITI-3A" />
-          </div>
-          <button class="btn btn-primary btn-full" onclick="doLogin('docente')">Apri Console Docente →</button>
         </div>
       </div>
 
-      <div class="card stack" style="justify-content:space-between;">
-        <div class="stack" style="gap:10px;">
-          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--primary);letter-spacing:0.05em;">Novità v2 (PWA Reale)</div>
-          <ul style="margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:8px;">
-            <li><strong>Piano dei Conti ITE (~78 conti)</strong> con ricerca istantanea per codice o parola chiave (frecce + Invio) e aggiunta nuovi conti.</li>
-            <li><strong>Tutor Superman via Gemini</strong> (<span class="mono">/api/tutor</span> su Vercel con una sola chiave <span class="mono">GEMINI_API_KEY</span> + fallback offline).</li>
-            <li><strong>Connettore reale Supabase</strong>: salva e sincronizza operazioni, conti e F24 sullo schema <span class="mono">contascuola_app</span>.</li>
-            <li><strong>UDL completo</strong>: font <em>Atkinson</em>, <em>Lexend</em>, <em>OpenDyslexic</em>, temi Crema/Scuro/Contrasto, Reading Ruler e Voce.</li>
-          </ul>
-        </div>
-        <div style="padding:11px;border-radius:11px;background:linear-gradient(135deg,#1e3a8a 0%,#312e81 100%);color:#fff;display:flex;flex-direction:column;gap:7px;">
-          <strong style="font-size:13px;">🔐 Laboratori Gamificati (accesso rapido senza login)</strong>
-          <div class="row-wrap" style="gap:6px;">
-            <a href="./escape_societa.html" class="btn btn-sm" style="text-decoration:none;background:#fff;color:#1e3a8a;font-weight:800;">🔐 Escape Room Società (6 Stanze)</a>
-            <a href="./tour_spa.html" class="btn btn-sm" style="text-decoration:none;background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35);">🏛️ Tour S.p.A. (IV AFM)</a>
-            <a href="./sistema_solare.html" class="btn btn-sm" style="text-decoration:none;background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35);">🪐 Sistema Solare (Cicli)</a>
+      <!-- DESTRA: GLOSSARIO, MAINCOURANTE LIVE & COMPETENZE -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🗣️ Frasario Turistico della Stanza</h3>
+            <span class="badge badge-neutral">🇮🇹 · 🇬🇧 · 🇪🇸</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>🇮🇹 Italiano</th><th>🇬🇧 English</th><th>🇪🇸 Español</th></tr></thead>
+              <tbody id="glossary-body"></tbody>
+            </table>
           </div>
         </div>
-        <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);">
-          <span>Installabile su mobile (PWA)</span>
-          <button id="btn-install-pwa" class="btn btn-sm hidden" onclick="installPwa()">📲 Installa App</button>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📊 Maincourante Live — Suite 204</h3>
+            <span id="mc-status-pill" class="badge badge-info">In prenotazione</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Ospite: <strong>Carmen Morales &amp; Javier Ruiz</strong> (2 notti · Junior Suite)</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Voce / Reparto</th><th>Regime IVA</th><th style="text-align:right;">Importo</th></tr></thead>
+              <tbody id="mc-rows"></tbody>
+              <tfoot>
+                <tr style="font-weight:800;background:#f1f5f9;">
+                  <td colspan="2">TOTALE CONTO CAMERA</td>
+                  <td id="mc-total" style="text-align:right;">€ 0,00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:10px;">📋 Competenze 3ª Turismo</h3>
+          <div id="skills-bars" style="display:flex;flex-direction:column;gap:9px;font-size:0.8rem;"></div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- =========================================================
-       SCHERMATA 2: APP PRINCIPALE
-       ========================================================= -->
-  <div id="screen-app" class="hidden">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand" style="min-width:0;">
-          <div class="brand-logo" style="width:34px;height:34px;font-size:13px;border-radius:9px;">CS</div>
-          <div style="min-width:0;">
-            <div class="row-wrap" style="gap:6px;">
-              <strong style="font-size:14.5px;">ContaScuola</strong>
-              <span id="hdr-role-badge" class="pill mono">3A-07</span>
-              <span id="hdr-sync-badge" class="pill">Locale</span>
-            </div>
-            <div class="row-wrap" style="gap:6px;margin-top:3px;">
-              <select id="hdr-azienda-select" class="select" style="width:auto;max-width:210px;padding:3px 7px;font-size:12px;font-weight:600;" onchange="switchAzienda(this.value)"></select>
-              <select id="hdr-anno-select" class="select" style="width:auto;padding:3px 7px;font-size:12px;font-weight:600;" onchange="switchAnno(this.value)" title="Seleziona esercizio contabile">
-                <option value="2026" selected>Es. 2026</option>
-                <option value="2027">Es. 2027</option>
-                <option value="TUTTI">Tutti gli anni</option>
-              </select>
-              <button class="btn btn-sm" style="padding:3px 7px;font-size:11.5px;" onclick="openAziendaModal('new')" title="Crea una nuova azienda simulata">+ Azienda</button>
-              <button class="btn btn-sm" style="padding:3px 7px;font-size:11.5px;" onclick="openAziendaModal('edit')" title="Modifica ragione sociale o regime IVA">✎</button>
-            </div>
-            <div id="hdr-company" class="hidden"></div>
-          </div>
-        </div>
-        <div class="row-wrap">
-          <button class="btn btn-sm" onclick="openBilancioScuola()" title="Apri i tuoi saldi in BilancioScuola (Artt. 2424–2427, OIC 10, Indici, ESG &amp; Co.An.)">🏛️ BilancioScuola ↗</button>
-          <button class="btn btn-sm" onclick="toggleUdlBar()">👁️ Accessibilità UDL</button>
-          <button class="btn btn-primary btn-sm" onclick="toggleTutorDrawer()">🦸 Superman</button>
-          <button class="btn btn-sm" onclick="logoutToLogin()">Esci</button>
-        </div>
-      </div>
-
-      <!-- Barra Profilo Sensoriale UDL -->
-      <div id="udl-bar" class="udl-bar hidden">
-        <div class="row-wrap">
-          <span style="font-weight:700;color:var(--muted);">Preset:</span>
-          <button class="btn btn-sm" onclick="applyUdlPreset('dsa')">Lettura DSA</button>
-          <button class="btn btn-sm" onclick="applyUdlPreset('focus')">Focus</button>
-          <button class="btn btn-sm" onclick="applyUdlPreset('dark')">Calma scura</button>
-          <button class="btn btn-sm" onclick="applyUdlPreset('contrast')">Alto contrasto</button>
-          <button class="btn btn-sm" onclick="applyUdlPreset('reset')">Standard</button>
-        </div>
-        <div class="row-wrap">
-          <select id="sel-udl-font" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setUdlFont(this.value)">
-            <option value="atkinson">Font: Atkinson</option>
-            <option value="lexend">Font: Lexend</option>
-            <option value="dyslexic">Font: OpenDyslexic</option>
-          </select>
-          <select id="sel-udl-theme" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setUdlTheme(this.value)">
-            <option value="light">Tema: Chiaro</option>
-            <option value="crema">Tema: Crema DSA</option>
-            <option value="dark">Tema: Scuro</option>
-            <option value="contrast">Tema: Alto contrasto</option>
-          </select>
-          <select id="sel-udl-voice" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setTtsVoice(this.value)">
-            <option value="Orus">Voce AI: Orus (Maschile calda)</option>
-            <option value="Puck">Voce AI: Puck (Maschile brillante)</option>
-            <option value="Kore">Voce AI: Kore (Femminile chiara)</option>
-            <option value="Aoede">Voce AI: Aoede (Femminile dolce)</option>
-            <option value="browser">Voce locale (Offline)</option>
-          </select>
-          <select id="sel-udl-rate" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setTtsRate(this.value)">
-            <option value="0.85">Velocità: 0.85x (Lenta DSA)</option>
-            <option value="1" selected>Velocità: 1.0x (Normale)</option>
-            <option value="1.15">Velocità: 1.15x (Rapida)</option>
-          </select>
-          <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-spacing" onchange="toggleUdlClass('udl-spacing', this.checked)" /> Spaziatura</label>
-          <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-ruler" onchange="toggleUdlClass('udl-ruler', this.checked)" /> Riga</label>
-          <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-focus" onchange="toggleUdlClass('udl-focus', this.checked)" /> Focus</label>
-          <button class="btn btn-sm" onclick="stopTTS()">🔇 Stop</button>
-        </div>
-      </div>
-    </header>
-
-    <div class="app-body">
-      <aside class="sidebar">
-        <div class="nav-section">Contabilità</div>
-        <button class="nav-btn" data-nav="primanota" onclick="switchView('primanota')">📒 Prima Nota</button>
-        <button class="nav-btn" data-nav="mastrini" onclick="switchView('mastrini')">📊 Mastrini & Giornale</button>
-        <button class="nav-btn" data-nav="iva" onclick="switchView('iva')">🧾 IVA & Modello F24</button>
-        <button class="nav-btn" data-nav="personale" onclick="switchView('personale')">👥 Personale & Cuneo</button>
-        <button class="nav-btn" data-nav="fatture" onclick="switchView('fatture')">📄 Fatture & Parcelle</button>
-        <button class="nav-btn" data-nav="cespiti" onclick="switchView('cespiti')">🏭 Cespiti & Amm.</button>
-        <button class="nav-btn" data-nav="magazzino" onclick="switchView('magazzino')">📦 Magazzino</button>
-        <button class="nav-btn" data-nav="chiusura" onclick="switchView('chiusura')">📅 Assest. & Chiusura</button>
-        <button class="nav-btn" data-nav="conti" onclick="switchView('conti')">🗂️ Piano dei Conti</button>
-        <div class="nav-section">Didattica & Scuola</div>
-        <button class="nav-btn" data-nav="anagrafiche" onclick="switchView('anagrafiche')">👥 Clienti &amp; Fornitori</button>
-        <button class="nav-btn" data-nav="palestra" onclick="switchView('palestra')">🎯 Fatti di Gestione</button>
-        <a class="nav-btn" href="./discovery3d.html" style="text-decoration:none;">🎮 Scoperta 3D (5 lingue)</a>
-        <a class="nav-btn" href="./sistema_solare.html" style="text-decoration:none;">🪐 Sistema Solare (Cicli)</a>
-        <a class="nav-btn" href="./escape_societa.html" style="text-decoration:none;">🔐 Escape Società (6 Stanze)</a>
-        <a class="nav-btn" href="./tour_spa.html" style="text-decoration:none;">🏛️ Tour S.p.A. (IV AFM)</a>
-        <a class="nav-btn" href="https://notebooklm.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener" style="text-decoration:none;">🗂️ Flashcard &amp; Studio (NotebookLM) ↗</a>
-        <button class="nav-btn" data-nav="docente" onclick="switchView('docente')">🏫 Console Docente</button>
-
-        <div class="card non-essential" style="margin-top:auto;padding:12px;">
-          <div class="row-between" style="font-size:12px;margin-bottom:6px;">
-            <strong>Progressi</strong>
-            <span id="sidebar-xp" class="mono" style="color:var(--primary);font-weight:700;">0 XP</span>
-          </div>
-          <div style="height:7px;border-radius:99px;background:var(--surface-alt);overflow:hidden;border:1px solid var(--border);">
-            <div id="sidebar-xp-bar" style="height:100%;width:20%;background:var(--primary);transition:width 0.3s;"></div>
-          </div>
-          <div id="sidebar-stats" style="font-size:11.5px;color:var(--muted);margin-top:6px;">0 scritture</div>
-        </div>
-      </aside>
-
-      <main class="main">
-        <!-- VISTA 1: PRIMA NOTA (+ SPLIT-SCREEN SPAZIO 3D DELIGHTEX) -->
-        <section id="view-primanota" class="stack">
-          <div class="row-between">
-            <div>
-              <h2 style="margin:0;font-size:19px;">Prima Nota in Partita Doppia</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Cerca i conti digitando codice (es. <span class="mono">20.01</span>) o parola chiave (es. <span class="mono">merci</span>, <span class="mono">iva</span>, <span class="mono">banca</span>).</div>
-            </div>
-            <div class="row-wrap">
-              <button id="btn-toggle-3d" class="btn btn-sm" onclick="toggleSplit3D()">🧊 Spazio 3D</button>
-              <button class="btn btn-sm" onclick="toggleIvaCalc()">🧮 Calcolatrice IVA</button>
-              <button class="btn btn-sm" onclick="speakText('Inserisci data, descrizione e cerca i conti in Dare e Avere. Totale Dare deve essere sempre uguale a Totale Avere.')">🔊 Ascolta</button>
-            </div>
-          </div>
-
-          <div id="banner-3d-mission" class="hidden" style="padding:10px 13px;border-radius:11px;background:var(--primary-soft);color:var(--primary);font-size:12.5px;font-weight:700;"></div>
-
-          <div class="pn-split-wrap">
-            <div class="pn-split-left stack">
-              <div class="card non-essential">
-                <div class="row-between" style="margin-bottom:10px;">
-                  <strong style="font-size:12px;text-transform:uppercase;color:var(--muted);">Carte Evento — Operazioni Guidate</strong>
-                  <span style="font-size:11.5px;color:var(--muted);">Clicca per caricare subito</span>
-                </div>
-                <div class="grid-4">
-                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(0)">
-                    <span>📦 Acquisto merci</span>
-                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 1.000 + IVA 22%</span>
-                  </button>
-                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(1)">
-                    <span>🛍️ Vendita merci</span>
-                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 2.500 + IVA 22%</span>
-                  </button>
-                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(2)">
-                    <span>🏦 Pagamento fornitore</span>
-                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">Bonifico € 1.220</span>
-                  </button>
-                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(3)">
-                    <span>💻 Macchine d'ufficio</span>
-                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 1.500 + IVA 22%</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Calcolatrice IVA -->
-              <div id="iva-calc-panel" class="card hidden">
-                <div class="row-between" style="margin-bottom:10px;">
-                  <strong style="font-size:12.5px;color:var(--primary);">Mini-Calcolatrice IVA & Scorporo</strong>
-                  <button class="btn btn-sm" onclick="toggleIvaCalc()">Chiudi ✕</button>
-                </div>
-                <div class="grid-4" style="align-items:end;">
-                  <div>
-                    <label class="label">Importo (€)</label>
-                    <input id="calc-importo" type="number" step="0.01" value="1000" class="input tabular-nums" oninput="runIvaCalc()" />
-                  </div>
-                  <div>
-                    <label class="label">Aliquota</label>
-                    <select id="calc-aliquota" class="select" onchange="runIvaCalc()">
-                      <option value="22">22% (Ordinaria)</option>
-                      <option value="10">10% (Ridotta)</option>
-                      <option value="4">4% (Minima)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="label">Operazione</label>
-                    <select id="calc-modo" class="select" onchange="runIvaCalc()">
-                      <option value="aggiungi">Calcola + IVA</option>
-                      <option value="scorpora">Scorpora IVA</option>
-                    </select>
-                  </div>
-                  <div style="padding:9px 11px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12px;" class="tabular-nums">
-                    <div class="row-between"><span>Imponibile:</span><strong id="calc-res-imp">€ 1.000,00</strong></div>
-                    <div class="row-between"><span>IVA:</span><strong id="calc-res-iva">€ 220,00</strong></div>
-                    <div class="row-between" style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;"><span>Totale:</span><strong id="calc-res-tot" style="color:var(--primary);">€ 1.220,00</strong></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Barra Smart Coda PMS (nascosta di default per classi AFM, visibile per Turismo) -->
-              <div id="pms-smart-bar" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);font-size:12px;">
-                <span id="pms-smart-label" style="color:var(--muted);">📘 Profilo AFM / Aziendale attivo — Coda alberghiera PMS nascosta</span>
-                <button id="btn-toggle-pms-box" type="button" class="btn btn-sm" onclick="togglePmsInboxManual()">🏨 Mostra coda PMS</button>
-              </div>
-
-              <!-- Ponte PMS Alberghiero: Documenti Attivi e Passivi da Contabilizzare -->
-              <div id="pms-inbox-card" class="card stack" style="gap:10px;border-left:4px solid var(--primary);">
-                <div class="row-between">
-                  <div class="row-wrap" style="gap:8px;align-items:center;">
-                    <strong style="font-size:13px;">🏨 Documenti dal PMS da Contabilizzare</strong>
-                    <span id="pms-inbox-badge" class="pill pill-primary">0 in attesa</span>
-                  </div>
-                  <div class="row-wrap" style="gap:6px;">
-                    <button class="btn btn-sm" onclick="refreshPmsInbox()">🔄 Aggiorna dal PMS</button>
-                  </div>
-                </div>
-                <div id="pms-inbox-list" class="stack" style="gap:8px;font-size:12.5px;color:var(--muted);">
-                  Nessun documento in attesa dal PMS. Quando il Front Desk emette una fattura o i reparti inviano una richiesta di acquisto, apparirà qui.
-                </div>
-              </div>
-
-              <!-- Banner Promemoria Documento PMS caricato in Prima Nota -->
-              <div id="pms-active-doc-banner" class="hidden" style="padding:11px 14px;border-radius:11px;background:var(--primary-soft);border:1px solid var(--primary);font-size:12.5px;"></div>
-
-              <!-- Form Prima Nota -->
-              <div class="card stack">
-                <div class="grid-4">
-                  <div>
-                    <label class="label" for="pn-data">Data operazione</label>
-                    <input id="pn-data" type="date" value="2026-03-18" class="input" />
-                  </div>
-                  <div>
-                    <label class="label" for="pn-causale">Causale contabile</label>
-                    <select id="pn-causale" class="select" onchange="onCausaleChange(this.value)">
-                      <option value="VR">VR — Scrittura varia / libera</option>
-                      <option value="CS">CS — Costituzione società (S.n.c. / S.r.l. / S.p.A.)</option>
-                      <option value="RU">RU — Riparto utile d'esercizio (Soci / Azionisti)</option>
-                      <option value="OB">OB — Prestito obbligazionario (S.p.A.)</option>
-                      <option value="HV">HV — Vendita soggiorno / ristorazione (PMS)</option>
-                      <option value="HA">HA — Acquisto derrate / forniture hotel (PMS)</option>
-                      <option value="FA">FA — Fattura di acquisto merci</option>
-                      <option value="FV">FV — Fattura di vendita merci</option>
-                      <option value="PG">PG — Pagamento fornitore</option>
-                      <option value="IN">IN — Incasso da cliente</option>
-                      <option value="AC">AC — Acquisto bene strumentale</option>
-                      <option value="SR">SR — Fattura servizi / utenze</option>
-                      <option value="ST">ST — Salari e stipendi</option>
-                      <option value="AM">AM — Ammortamento cespiti</option>
-                      <option value="IV">IV — Liquidazione / Versamento IVA</option>
-                      <option value="AS">AS — Scrittura di assestamento al 31/12</option>
-                      <option value="CE">CE — Epilogo Conto di risultato economico</option>
-                      <option value="CH">CH — Chiusura generale dei conti al 31/12</option>
-                      <option value="AP">AP — Riapertura conti / Storni al 01/01</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="label" for="pn-desc">Descrizione operazione</label>
-                    <input id="pn-desc" type="text" placeholder="es. Ricevuta fatt. n. 14 acquisto merci" class="input" />
-                  </div>
-                  <div class="non-essential">
-                    <label class="label" for="pn-doc">Documento (opz.)</label>
-                    <input id="pn-doc" type="text" placeholder="es. Fatt. n. 14" class="input" />
-                  </div>
-                </div>
-
-                <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
-                  <div style="flex:1;min-width:240px;">
-                    <label class="label" for="pn-anagrafica">👥 Cliente / Fornitore per Partitario &amp; Partite Aperte (opz.)</label>
-                    <select id="pn-anagrafica" class="select" onchange="onPnAnagraficaChange()">
-                      <option value="">— Nessun soggetto (scrittura generica) —</option>
-                    </select>
-                  </div>
-                  <button type="button" class="btn btn-sm" onclick="switchView('anagrafiche')">📇 Gestisci Anagrafiche &amp; Partitari</button>
-                </div>
-
-                <div>
-                  <div class="pn-header">
-                    <div>Conto (digita codice o nome)</div>
-                    <div>Natura</div>
-                    <div style="text-align:right;">DARE (€)</div>
-                    <div style="text-align:right;">AVERE (€)</div>
-                    <div></div>
-                  </div>
-                  <div id="pn-rows" class="stack" style="gap:8px;"></div>
-                  <button class="btn btn-sm" style="margin-top:10px;" onclick="addPnRow()">+ Aggiungi riga conto</button>
-                </div>
-
-                <div style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);" class="row-between">
-                  <div class="row-wrap tabular-nums" style="gap:18px;">
-                    <div>
-                      <div style="font-size:11px;color:var(--muted);">Totale DARE</div>
-                      <strong id="tot-dare" style="font-size:16px;">€ 0,00</strong>
-                    </div>
-                    <div>
-                      <div style="font-size:11px;color:var(--muted);">Totale AVERE</div>
-                      <strong id="tot-avere" style="font-size:16px;">€ 0,00</strong>
-                    </div>
-                    <span id="balance-status" class="pill">Inserisci gli importi</span>
-                  </div>
-                  <div class="row-wrap">
-                    <button id="btn-ask-unbalanced" class="btn btn-sm hidden" onclick="askSupermanUnbalanced()">🦸 Chiedi a Superman perché non quadra</button>
-                    <button class="btn btn-primary" onclick="savePrimaNota()">Registra in Prima Nota</button>
-                  </div>
-                </div>
-                <div id="pn-feedback" class="hidden" style="padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
-              </div>
-            </div>
-
-            <!-- Pannello Split-Screen Delightex 3D -->
-            <aside id="panel-delightex-3d" class="panel-3d card hidden">
-              <div class="row-between">
-                <div style="min-width:0;">
-                  <strong style="font-size:14px;display:block;">🧊 Ambiente 3D — Delightex Edu</strong>
-                  <span id="delightex-url-label" class="mono" style="font-size:11px;color:var(--muted);">edu.delightex.com/MAX-KGR</span>
-                </div>
-                <div class="row-wrap">
-                  <button class="btn btn-sm" onclick="editDelightexUrl()" title="Cambia link scena Delightex">✎ Link</button>
-                  <button class="btn btn-sm" onclick="toggleSplit3D(false)">Chiudi ✕</button>
-                </div>
-              </div>
-
-              <div class="row-wrap" style="gap:6px;">
-                <span style="font-size:11.5px;font-weight:700;color:var(--muted);">Oggetti 3D:</span>
-                <button class="btn btn-sm" onclick="triggerMissione3D('cassa')">🏪 Cassa</button>
-                <button class="btn btn-sm" onclick="triggerMissione3D('magazzino')">📦 Magazzino</button>
-                <button class="btn btn-sm" onclick="triggerMissione3D('pc')">🖥️ Ufficio PC</button>
-                <button class="btn btn-sm" onclick="triggerMissione3D('banca')">🏦 Banca</button>
-              </div>
-
-              <div class="iframe-3d-box">
-                <iframe id="delightex-iframe" title="Spazio 3D Delightex ContaScuola" allow="fullscreen; xr-spatial-tracking; accelerometer; gyroscope" allowfullscreen loading="lazy"></iframe>
-              </div>
-
-              <div style="font-size:11.5px;color:var(--muted);">
-                Esplora l'azienda virtuale, tocca un oggetto 3D qui sopra (oppure attiva un link da CoBlocks) e registra subito l'operazione in Prima Nota!
-              </div>
-            </aside>
-          </div>
-        </section>
-
-        <!-- VISTA 2: MASTRINI, GIORNALE & SITUAZIONE CONTABILE -->
-        <section id="view-mastrini" class="stack hidden">
-          <div class="row-between no-print">
-            <div>
-              <h2 style="margin:0;font-size:19px;">Mastrini, Giornale & Situazione Contabile</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Prospetti contabili aggiornati in tempo reale e pronti per la stampa A4 / PDF.</div>
-            </div>
-            <div class="row-wrap">
-              <button id="sub-taccount" class="btn btn-primary btn-sm" onclick="setMastroSub('taccount')">Mastrini a T</button>
-              <button id="sub-giornale" class="btn btn-sm" onclick="setMastroSub('giornale')">Libro Giornale</button>
-              <button id="sub-situazione" class="btn btn-sm" onclick="setMastroSub('situazione')">📑 Situazione Contabile</button>
-            </div>
-          </div>
-
-          <div id="mastro-taccount-grid" class="grid-3"></div>
-
-          <div id="mastro-giornale-box" class="card table-wrap hidden">
-            <table class="tbl">
-              <thead>
-                <tr><th>Data</th><th>Causale</th><th>Conto</th><th>Descrizione</th><th class="num">DARE</th><th class="num">AVERE</th></tr>
-              </thead>
-              <tbody id="giornale-tbody"></tbody>
-            </table>
-          </div>
-
-          <!-- Situazione Contabile per Totali ed Eccedenze (Stampabile A4) -->
-          <div id="mastro-situazione-box" class="stack hidden">
-            <div class="card">
-              <div class="row-between" style="margin-bottom:14px;">
-                <div>
-                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--primary);letter-spacing:0.05em;">Prospetto di Verifica</div>
-                  <h3 id="sit-title" style="margin:2px 0 2px;font-size:18px;">Situazione Contabile per Totali ed Eccedenze</h3>
-                  <div id="sit-meta" style="font-size:12.5px;color:var(--muted);">Azienda • Classe • Data elaborazione</div>
-                </div>
-                <div class="row-wrap no-print">
-                  <span id="sit-quadratura-pill" class="pill pill-ok">⚖️ In quadratura</span>
-                  <button class="btn btn-sm" onclick="openBilancioScuola()" title="Apri questi saldi in BilancioScuola (Artt. 2424–2427, OIC 10, Indici)">🏛️ Apri in BilancioScuola ↗</button>
-                  <button class="btn btn-primary btn-sm" onclick="stampaSituazioneContabile()">🖨️ Stampa / Salva PDF</button>
-                </div>
-              </div>
-
-              <div class="table-wrap">
-                <table class="tbl">
-                  <thead>
-                    <tr>
-                      <th>Codice</th>
-                      <th>Conto</th>
-                      <th>Natura</th>
-                      <th class="num">Totale DARE</th>
-                      <th class="num">Totale AVERE</th>
-                      <th class="num">Eccedenza DARE</th>
-                      <th class="num">Eccedenza AVERE</th>
-                    </tr>
-                  </thead>
-                  <tbody id="sit-tbody"></tbody>
-                  <tfoot id="sit-tfoot"></tfoot>
-                </table>
-              </div>
-            </div>
-
-            <!-- Sintesi Patrimoniale ed Economica -->
-            <div class="grid-3">
-              <div class="card">
-                <div class="label">Situazione Patrimoniale (Saldi)</div>
-                <div class="row-between" style="font-size:13px;margin-top:6px;"><span>Totale Attivo (D):</span><strong id="sit-sp-attivo" class="tabular-nums">€ 0,00</strong></div>
-                <div class="row-between" style="font-size:13px;margin-top:4px;"><span>Passivo & PN (A):</span><strong id="sit-sp-passivo" class="tabular-nums">€ 0,00</strong></div>
-              </div>
-              <div class="card">
-                <div class="label">Situazione Economica (Saldi)</div>
-                <div class="row-between" style="font-size:13px;margin-top:6px;"><span>Totale Ricavi (A):</span><strong id="sit-ce-ricavi" class="tabular-nums">€ 0,00</strong></div>
-                <div class="row-between" style="font-size:13px;margin-top:4px;"><span>Totale Costi (D):</span><strong id="sit-ce-costi" class="tabular-nums">€ 0,00</strong></div>
-              </div>
-              <div class="card">
-                <div class="label">Risultato Provvisorio di Periodo</div>
-                <strong id="sit-risultato" class="tabular-nums" style="font-size:20px;display:block;margin-top:6px;">€ 0,00</strong>
-                <div id="sit-risultato-lbl" style="font-size:12px;color:var(--muted);margin-top:2px;">Pareggio economico</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- VISTA 3: IVA & F24 -->
-        <section id="view-iva" class="stack hidden">
-          <div class="row-between no-print">
-            <div>
-              <h2 style="margin:0;font-size:19px;">Liquidazione IVA & Scadenzario F24</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Mensile, trimestrale (+1% interessi) o annuale, con riporto credito precedente.</div>
-            </div>
-            <div class="row-wrap">
-              <label class="label" style="margin:0;" for="iva-regime-select">Regime:</label>
-              <select id="iva-regime-select" class="select" style="width:auto;" onchange="changeRegimeIva(this.value)">
-                <option value="mensile">Mensile (S.r.l. / S.p.A.)</option>
-                <option value="trimestrale">Trimestrale +1% (S.n.c. / Ditta ind.)</option>
-                <option value="annuale">Annuale</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid-4 no-print">
-            <div class="card"><div class="label">IVA ns/debito</div><strong id="iva-kpi-deb" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
-            <div class="card"><div class="label">IVA ns/credito</div><strong id="iva-kpi-cred" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
-            <div class="card"><div class="label">Credito prec.</div><strong id="iva-kpi-prec" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
-            <div class="card"><div id="iva-kpi-saldo-lbl" class="label">Saldo IVA</div><strong id="iva-kpi-saldo" class="tabular-nums" style="font-size:19px;color:var(--primary);">€ 0,00</strong></div>
-          </div>
-          <div class="card row-between no-print">
-            <div style="font-size:13px;">
-              <strong>Giroconto Liquidazione IVA</strong><br/>
-              <span style="color:var(--muted);font-size:12.5px;">Chiude i conti IVA in Erario c/IVA e genera la scadenza F24.</span>
-            </div>
-            <button class="btn btn-primary" onclick="eseguiLiquidazioneIva()">Registra Liquidazione & Genera F24</button>
-          </div>
-          <div class="card stack">
-            <div class="row-between no-print">
-              <div>
-                <strong style="font-size:14px;">Scadenzario Tributi F24 (IVA, IRPEF 1001, Ritenute 1040, INPS DM10, Addizionali, INAIL)</strong>
-                <div style="font-size:12px;color:var(--muted);">Il versamento chiude automaticamente il mastrino di debito corrispondente</div>
-              </div>
-              <div class="row-wrap">
-                <button class="btn btn-sm" onclick="toggleF24Unificato()">📋 Modello F24 Unificato</button>
-                <button class="btn btn-primary btn-sm" onclick="stampaF24Unificato()">🖨️ Stampa F24 (PDF)</button>
-              </div>
-            </div>
-            <div id="f24-list" class="stack no-print" style="gap:9px;"></div>
-
-            <!-- Delega F24 Unificata per Sezioni (Stampabile A4) -->
-            <div id="f24-unificato-box" class="hidden" style="padding:14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
-              <div class="row-between" style="margin-bottom:10px;">
-                <div>
-                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--primary);letter-spacing:0.05em;">Modello F24 Unificato — Simulazione Didattica</div>
-                  <strong id="f24-uni-title" style="font-size:15px;">Delega di Pagamento F24</strong>
-                  <div id="f24-uni-meta" style="font-size:12px;color:var(--muted);">Contribuente • Scadenza giorno 16</div>
-                </div>
-                <div class="row-wrap no-print">
-                  <button class="btn btn-primary btn-sm" onclick="versaTuttiF24Pendenti()">Versa tutto l'F24 in Banca</button>
-                  <button class="btn btn-sm" onclick="stampaF24Unificato()">🖨️ Stampa</button>
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table class="tbl">
-                  <thead>
-                    <tr><th>Sezione F24</th><th>Codice Tributo</th><th>Descrizione / Periodo</th><th>Scadenza</th><th class="num">Importo a Debito</th></tr>
-                  </thead>
-                  <tbody id="f24-uni-tbody"></tbody>
-                  <tfoot id="f24-uni-tfoot"></tfoot>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- VISTA 3B: GESTIONE PERSONALE & LABORATORIO CUNEO FISCALE -->
-        <section id="view-personale" class="stack hidden">
-          <div class="row-between">
-            <div>
-              <h2 style="margin:0;font-size:19px;">Gestione Personale & Laboratorio Cuneo Fiscale</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Scopri la differenza tra quanto spende l'azienda e quanto entra davvero in tasca al lavoratore, poi registra la busta paga in Partita Doppia e F24.</div>
-            </div>
-            <div class="row-wrap">
-              <button class="btn btn-sm" onclick="speakCuneoExplanation()">🔊 Ascolta spiegazione Cuneo</button>
-              <button class="btn btn-sm" onclick="askSupermanCuneo()">🦸 Chiedi a Superman</button>
-            </div>
-          </div>
-
-          <!-- Controlli Simulatore Busta Paga -->
-          <div class="card stack">
-            <div class="grid-4">
-              <div>
-                <label class="label" for="pag-dipendente">Ruolo / Dipendente simulato</label>
-                <input id="pag-dipendente" class="input" value="Impiegato Amministrativo" placeholder="es. Addetto vendite" />
-              </div>
-              <div>
-                <label class="label" for="pag-ccnl">Contratto (CCNL)</label>
-                <select id="pag-ccnl" class="select" onchange="updatePersonaleCalc()">
-                  <option value="commercio">Commercio / Terziario (14 mensilità)</option>
-                  <option value="metalmeccanico">Metalmeccanico (13 mensilità)</option>
-                  <option value="turismo">Turismo / Pubblici Esercizi (14 mens.)</option>
-                  <option value="studi">Studi Professionali (14 mensilità)</option>
-                </select>
-              </div>
-              <div>
-                <label class="label" for="pag-mese">Mese di competenza</label>
-                <select id="pag-mese" class="select">
-                  <option value="01">Gennaio 2026</option>
-                  <option value="02">Febbraio 2026</option>
-                  <option value="03" selected>Marzo 2026</option>
-                  <option value="04">Aprile 2026</option>
-                  <option value="05">Maggio 2026</option>
-                  <option value="06">Giugno 2026</option>
-                  <option value="07">Luglio 2026</option>
-                  <option value="08">Agosto 2026</option>
-                  <option value="09">Settembre 2026</option>
-                  <option value="10">Ottobre 2026</option>
-                  <option value="11">Novembre 2026</option>
-                  <option value="12">Dicembre 2026</option>
-                </select>
-              </div>
-              <div>
-                <label class="label" for="pag-lordo">Retribuzione Lorda Mensile (€)</label>
-                <input id="pag-lordo" type="number" step="50" min="900" max="8000" value="2000" class="input tabular-nums" oninput="syncLordoFromInput(this.value)" />
-              </div>
-            </div>
-
-            <div>
-              <div class="row-between" style="font-size:12px;color:var(--muted);margin-bottom:4px;">
-                <span>Muovi il cursore per vedere come cambia il Cuneo Fiscale con gli scaglioni IRPEF (23% / 35% / 43%):</span>
-                <strong id="pag-ral-badge" class="mono" style="color:var(--text);">RAL stimata: € 28.000</strong>
-              </div>
-              <input id="pag-lordo-slider" type="range" min="1000" max="5500" step="50" value="2000" style="width:100%;accent-color:var(--primary);" oninput="syncLordoFromSlider(this.value)" />
-            </div>
-
-            <div class="row-wrap" style="font-size:12.5px;gap:14px;">
-              <label class="row-wrap" style="gap:5px;cursor:pointer;">
-                <input type="checkbox" id="pag-chk-ratei" checked onchange="updatePersonaleCalc()" />
-                <span>Ratei 13ª/14ª e TFR</span>
-              </label>
-              <label class="row-wrap" style="gap:5px;cursor:pointer;">
-                <input type="checkbox" id="pag-chk-addizionali" checked onchange="updatePersonaleCalc()" />
-                <span>Addizionali IRPEF (3802 Reg. + 3848 Com.)</span>
-              </label>
-              <label class="row-wrap" style="gap:5px;cursor:pointer;">
-                <input type="checkbox" id="pag-chk-inail" checked onchange="updatePersonaleCalc()" />
-                <span>Premio INAIL azienda (0,8%)</span>
-              </label>
-              <label class="row-wrap" style="gap:5px;cursor:pointer;">
-                <input type="checkbox" id="pag-chk-paga-subito" checked />
-                <span>Bonifico netto immediato</span>
-              </label>
-            </div>
-          </div>
-
-          <!-- 4 KPI Cuneo Fiscale -->
-          <div class="grid-4">
-            <div class="card">
-              <div class="label">Costo Totale Azienda</div>
-              <strong id="pag-kpi-costo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong>
-              <div style="font-size:11.5px;color:var(--muted);">Quanto spende l'impresa</div>
-            </div>
-            <div class="card">
-              <div class="label">Retribuzione Lorda</div>
-              <strong id="pag-kpi-lordo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong>
-              <div style="font-size:11.5px;color:var(--muted);">Base in busta paga</div>
-            </div>
-            <div class="card">
-              <div class="label">Netto in Busta</div>
-              <strong id="pag-kpi-netto" class="tabular-nums" style="font-size:19px;color:var(--success);">€ 0,00</strong>
-              <div style="font-size:11.5px;color:var(--muted);">Quanto incassa il dipendente</div>
-            </div>
-            <div class="card">
-              <div class="label">Cuneo Fiscale (Costo − Netto)</div>
-              <strong id="pag-kpi-cuneo" class="tabular-nums" style="font-size:19px;color:var(--error);">€ 0,00</strong>
-              <div id="pag-kpi-cuneo-perc" style="font-size:11.5px;font-weight:700;color:var(--error);">0% del costo azienda</div>
-            </div>
-          </div>
-
-          <!-- Barra Visiva del Cuneo Fiscale -->
-          <div class="card stack" style="gap:10px;">
-            <div class="row-between">
-              <strong style="font-size:14px;">Dove finiscono i soldi spesi dall'azienda? (Visualizzazione Cuneo Fiscale)</strong>
-              <span id="pag-100-badge" class="pill pill-primary">Su € 100 spesi...</span>
-            </div>
-            <div class="cuneo-track" aria-label="Ripartizione del costo del lavoro">
-              <div id="seg-netto" class="cuneo-seg cuneo-netto" style="width:55%;">Netto</div>
-              <div id="seg-dip"   class="cuneo-seg cuneo-dip"   style="width:15%;">Tratt. dip.</div>
-              <div id="seg-dat"   class="cuneo-seg cuneo-dat"   style="width:18%;">INPS az.</div>
-              <div id="seg-tfr"   class="cuneo-seg cuneo-tfr"   style="width:12%;">TFR/Ratei</div>
-            </div>
-            <div class="row-wrap" style="font-size:12px;gap:14px;">
-              <span><span class="cuneo-dot cuneo-netto"></span>Netto in tasca: <strong id="leg-netto" class="tabular-nums">€ 0</strong></span>
-              <span><span class="cuneo-dot cuneo-dip"></span>IRPEF + Addiz. + INPS dip.: <strong id="leg-dip" class="tabular-nums">€ 0</strong></span>
-              <span><span class="cuneo-dot cuneo-dat"></span>INPS + INAIL azienda: <strong id="leg-dat" class="tabular-nums">€ 0</strong></span>
-              <span><span class="cuneo-dot cuneo-tfr"></span>Ratei 13ª/14ª + TFR (retrib. differita): <strong id="leg-tfr" class="tabular-nums">€ 0</strong></span>
-            </div>
-            <div id="pag-didattica-box" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;color:var(--text);"></div>
-          </div>
-
-          <!-- Dettaglio Busta Paga (Lato Dipendente vs Lato Azienda) + Registra -->
-          <div class="grid-2">
-            <div class="card">
-              <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Lato Lavoratore (Dalla Lorda al Netto)</strong>
-              <table class="tbl">
-                <tbody id="pag-tbl-dip"></tbody>
-              </table>
-            </div>
-            <div class="card">
-              <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Lato Impresa (Oneri & Costo Totale)</strong>
-              <table class="tbl">
-                <tbody id="pag-tbl-az"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="card row-between">
-            <div style="font-size:12.5px;">
-              <strong>Registra la Busta Paga in Contabilità & Genera gli F24</strong><br/>
-              <span style="color:var(--muted);">Crea automaticamente le scritture in Prima Nota (<span class="mono">ST</span>) e le scadenze F24 <strong>1001</strong> (IRPEF), <strong>3802/3848</strong> (Addizionali), <strong>DM10</strong> (INPS) e <strong>INAIL</strong>.</span>
-            </div>
-            <button class="btn btn-primary" onclick="registraBustaPagaInContabilita()">Registra Busta Paga & F24</button>
-          </div>
-          <div id="pag-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
-        </section>
-
-        <!-- VISTA 3C: FATTURE ELETTRONICHE SDI & PARCELLE PROFESSIONISTI (RIT. 20%) -->
-        <section id="view-fatture" class="stack hidden">
-          <div class="row-between">
-            <div>
-              <h2 style="margin:0;font-size:19px;">Fatturazione Elettronica (SDI) & Parcelle Professionisti</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Simula fatture elettroniche XML FatturaPA oppure parcelle di professionisti con Cassa 4%, IVA 22% e Ritenuta d'acconto 20% (F24 cod. 1040).</div>
-            </div>
-            <div class="row-wrap">
-              <button id="fe-tab-sdi" class="btn btn-primary btn-sm" onclick="setFattureSub('sdi')">📄 Fattura SDI (XML)</button>
-              <button id="fe-tab-parcella" class="btn btn-sm" onclick="setFattureSub('parcella')">⚖️ Parcella Professionista (1040)</button>
-            </div>
-          </div>
-
-          <!-- SUB-TAB 1: FATTURA ELETTRONICA SDI -->
-          <div id="fe-sub-sdi" class="stack">
-            <div class="card stack">
-              <div class="grid-4">
-                <div>
-                  <label class="label" for="fe-dir">Ciclo</label>
-                  <select id="fe-dir" class="select" onchange="updateFatturaTotals()">
-                    <option value="vendita">Fattura Emessa (Vendita)</option>
-                    <option value="acquisto">Fattura Ricevuta (Acquisto)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="label" for="fe-td">Tipo Documento SDI</label>
-                  <select id="fe-td" class="select" onchange="updateFatturaTotals()">
-                    <option value="TD01">TD01 — Fattura</option>
-                    <option value="TD04">TD04 — Nota di credito</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="label" for="fe-num">Numero Fattura</label>
-                  <input id="fe-num" class="input mono" value="1/2026" oninput="updateFatturaTotals()" />
-                </div>
-                <div>
-                  <label class="label" for="fe-data">Data Documento</label>
-                  <input id="fe-data" type="date" class="input" value="2026-03-18" onchange="updateFatturaTotals()" />
-                </div>
-              </div>
-
-              <div class="grid-4">
-                <div>
-                  <label class="label" for="fe-controparte">Cliente / Fornitore</label>
-                  <input id="fe-controparte" class="input" value="Beta Distribuzione S.r.l." oninput="updateFatturaTotals()" />
-                </div>
-                <div>
-                  <label class="label" for="fe-piva">Partita IVA (simulata)</label>
-                  <input id="fe-piva" class="input mono" value="01234567890" oninput="updateFatturaTotals()" />
-                </div>
-                <div>
-                  <label class="label" for="fe-sdi">Codice Destinatario SDI</label>
-                  <input id="fe-sdi" class="input mono" maxlength="7" value="M5UXCR1" placeholder="7 car. o 0000000" oninput="updateFatturaTotals()" />
-                </div>
-                <div>
-                  <label class="label" for="fe-pag">Modalità Pagamento</label>
-                  <select id="fe-pag" class="select" onchange="updateFatturaTotals()">
-                    <option value="MP05">MP05 — Bonifico bancario</option>
-                    <option value="MP12">MP12 — Ri.Ba.</option>
-                    <option value="MP08">MP08 — Carta di pagamento</option>
-                    <option value="MP01">MP01 — Contanti</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="stack" style="gap:8px;">
-                <strong style="font-size:12.5px;color:var(--muted);">Righe Beni / Servizi</strong>
-                <div id="fe-rows" class="stack" style="gap:8px;"></div>
-                <div>
-                  <button class="btn btn-sm" onclick="addFatturaRow()">+ Aggiungi riga articolo</button>
-                </div>
-              </div>
-
-              <div class="row-between" style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
-                <div class="row-wrap tabular-nums" style="gap:18px;">
-                  <div><div style="font-size:11px;color:var(--muted);">Imponibile</div><strong id="fe-tot-imp">€ 0,00</strong></div>
-                  <div><div style="font-size:11px;color:var(--muted);">IVA</div><strong id="fe-tot-iva">€ 0,00</strong></div>
-                  <div><div style="font-size:11px;color:var(--muted);">Totale Documento</div><strong id="fe-tot-doc" style="font-size:16px;color:var(--primary);">€ 0,00</strong></div>
-                </div>
-                <div class="row-wrap">
-                  <button class="btn btn-sm" onclick="toggleXmlPreview()">👁️ Anteprima XML</button>
-                  <button class="btn btn-sm" onclick="scaricaFatturaXml()">⬇ Scarica XML FatturaPA</button>
-                  <button class="btn btn-primary" onclick="contabilizzaFatturaElettronica()">Contabilizza in Prima Nota</button>
-                </div>
-              </div>
-
-              <div id="fe-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
-
-              <div id="fe-xml-preview" class="hidden">
-                <div class="row-between" style="margin-bottom:6px;">
-                  <strong style="font-size:12px;color:var(--primary);">Struttura Reale XML FatturaPA v1.2 (Sistema di Interscambio SDI)</strong>
-                  <button class="btn btn-sm" onclick="toggleXmlPreview()">Nascondi XML</button>
-                </div>
-                <pre id="fe-xml-code" class="mono" style="margin:0;padding:12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:11.5px;overflow-x:auto;max-height:300px;"></pre>
-              </div>
-            </div>
-
-            <div class="card stack">
-              <strong style="font-size:14px;">Archivio Fatture Elettroniche Contabilizzate</strong>
-              <div class="table-wrap">
-                <table class="tbl">
-                  <thead>
-                    <tr><th>Data</th><th>Documento</th><th>Ciclo</th><th>Controparte (SDI)</th><th class="num">Totale</th><th>Stato SDI</th></tr>
-                  </thead>
-                  <tbody id="fe-archivio-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- SUB-TAB 2: PARCELLA PROFESSIONISTA & RITENUTA D'ACCONTO 20% (F24 1040) -->
-          <div id="fe-sub-parcella" class="stack hidden">
-            <div class="card stack">
-              <div class="row-between">
-                <strong style="font-size:14px;">⚖️ Calcolo Parcella Professionista & Sostituto d'Imposta (Art. 25 DPR 600/73)</strong>
-                <button class="btn btn-sm" onclick="askSupermanParcella()">🦸 Spiegami la ritenuta 20%</button>
-              </div>
-
-              <div class="grid-4">
-                <div>
-                  <label class="label" for="parc-nome">Professionista (Commercialista / Avvocato / Notaio)</label>
-                  <input id="parc-nome" class="input" value="Dott. Marco Rossi — Commercialista" oninput="updateParcellaCalc()" />
-                </div>
-                <div>
-                  <label class="label" for="parc-num">Numero Parcella</label>
-                  <input id="parc-num" class="input mono" value="12/2026" oninput="updateParcellaCalc()" />
-                </div>
-                <div>
-                  <label class="label" for="parc-data">Data Parcella / Pagamento</label>
-                  <input id="parc-data" type="date" class="input" value="2026-03-18" onchange="updateParcellaCalc()" />
-                </div>
-                <div>
-                  <label class="label" for="parc-regime">Regime Fiscale Professionista</label>
-                  <select id="parc-regime" class="select" onchange="updateParcellaCalc()">
-                    <option value="ordinario">Ordinario (IVA 22% + Ritenuta 20%)</option>
-                    <option value="forfettario">Forfettario (No IVA, No Ritenuta, Bollo € 2)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid-3">
-                <div>
-                  <label class="label" for="parc-onorario">Onorario / Compenso (€)</label>
-                  <input id="parc-onorario" type="number" step="50" min="1" value="1000" class="input tabular-nums" oninput="updateParcellaCalc()" />
-                </div>
-                <div>
-                  <label class="label" for="parc-cassa">Contributo Cassa Previdenziale</label>
-                  <select id="parc-cassa" class="select" onchange="updateParcellaCalc()">
-                    <option value="4" selected>4% (Commercialisti, Avvocati, Ingegneri)</option>
-                    <option value="2">2% (Geometri / Altre casse)</option>
-                    <option value="0">0% (Nessuna rivalsa cassa)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="label" for="parc-art15">Spese anticipate art. 15 (€ — esenti)</label>
-                  <input id="parc-art15" type="number" step="10" min="0" value="0" class="input tabular-nums" oninput="updateParcellaCalc()" />
-                </div>
-              </div>
-
-              <div class="row-wrap" style="font-size:12.5px;">
-                <label class="row-wrap" style="gap:5px;cursor:pointer;">
-                  <input type="checkbox" id="parc-paga-subito" checked onchange="updateParcellaCalc()" />
-                  <span>Registra subito anche il pagamento con trattenuta 20% e genera F24 <strong>cod. 1040</strong> (principio di cassa)</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- 4 KPI Parcella -->
-            <div class="grid-4">
-              <div class="card"><div class="label">Imponibile IVA (Onor. + Cassa)</div><strong id="parc-kpi-imp" class="tabular-nums" style="font-size:18px;">€ 0,00</strong></div>
-              <div class="card"><div class="label">Totale Parcella (Fattura)</div><strong id="parc-kpi-tot" class="tabular-nums" style="font-size:18px;">€ 0,00</strong></div>
-              <div class="card"><div class="label">Ritenuta d'Acconto 20% (1040)</div><strong id="parc-kpi-rit" class="tabular-nums" style="font-size:18px;color:var(--error);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">Solo sull'onorario!</div></div>
-              <div class="card"><div class="label">Netto da Bonificare</div><strong id="parc-kpi-netto" class="tabular-nums" style="font-size:18px;color:var(--success);">€ 0,00</strong></div>
-            </div>
-
-            <!-- Prospetto Parcella + Anteprima Scritture -->
-            <div class="grid-2">
-              <div class="card">
-                <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Prospetto Analitico Parcella</strong>
-                <table class="tbl">
-                  <tbody id="parc-tbl-body"></tbody>
-                </table>
-              </div>
-              <div class="card stack" style="justify-content:space-between;">
-                <div>
-                  <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Scritture in Partita Doppia che verranno generate</strong>
-                  <div id="parc-scritture-preview" style="font-size:12.5px;line-height:1.65;color:var(--text);"></div>
-                </div>
-                <button class="btn btn-primary btn-full" onclick="registraParcellaProfessionista()">Registra Parcella & Genera F24 (1040)</button>
-              </div>
-            </div>
-
-            <div id="parc-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
-          </div>
-        </section>
-
-        <!-- VISTA 3D: CESPITI & AMMORTAMENTI -->
-        <section id="view-cespiti" class="stack hidden">
-          <div class="row-between">
-            <div>
-              <h2 style="margin:0;font-size:19px;">Registro Cespiti & Piano di Ammortamento</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Gestisci i beni strumentali, visualizza il piano pluriennale e contabilizza l'ammortamento annuo in Prima Nota.</div>
-            </div>
-          </div>
-
-          <div class="grid-4">
-            <div class="card"><div class="label">Costo Storico Totale</div><strong id="cesp-kpi-costo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
-            <div class="card"><div class="label">Fondo Ammortamento</div><strong id="cesp-kpi-fondo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
-            <div class="card"><div class="label">Valore Netto Contabile</div><strong id="cesp-kpi-vnc" class="tabular-nums" style="font-size:19px;color:var(--primary);">€ 0,00</strong></div>
-            <div class="card"><div class="label">Quota Annua Stimata</div><strong id="cesp-kpi-quota" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
-          </div>
-
-          <div class="card stack">
-            <strong style="font-size:13.5px;">Inserisci un nuovo bene strumentale</strong>
-            <div class="grid-4" style="align-items:end;">
-              <div>
-                <label class="label" for="cesp-desc">Descrizione Cespite</label>
-                <input id="cesp-desc" class="input" placeholder="es. Tornio CNC / 5 Notebook" />
-              </div>
-              <div>
-                <label class="label" for="cesp-cat">Categoria</label>
-                <select id="cesp-cat" class="select" onchange="onCespiteCatChange(this.value)">
-                  <option value="ufficio">Macchine d'ufficio (20%)</option>
-                  <option value="impianti">Impianti e macchinari (15%)</option>
-                  <option value="automezzi">Automezzi (25%)</option>
-                  <option value="arredamento">Arredamento (12%)</option>
-                  <option value="fabbricati">Fabbricati (3%)</option>
-                  <option value="software">Software (20%)</option>
-                </select>
-              </div>
-              <div>
-                <label class="label" for="cesp-costo">Costo Storico (€)</label>
-                <input id="cesp-costo" type="number" step="0.01" min="1" class="input tabular-nums" placeholder="es. 3000" />
-              </div>
-              <div class="grid-2" style="gap:8px;">
-                <div>
-                  <label class="label" for="cesp-aliquota">Aliq. %</label>
-                  <input id="cesp-aliquota" type="number" step="0.5" min="1" max="100" value="20" class="input tabular-nums" />
-                </div>
-                <div>
-                  <label class="label" for="cesp-data">Data</label>
-                  <input id="cesp-data" type="date" value="2026-03-18" class="input" />
-                </div>
-              </div>
-            </div>
-            <div class="row-between">
-              <label class="row-wrap" style="font-size:12.5px;gap:5px;cursor:pointer;">
-                <input type="checkbox" id="cesp-reg-acq" checked />
-                <span>Registra anche la fattura di acquisto (+ IVA 22%) in Prima Nota</span>
-              </label>
-              <button class="btn btn-primary" onclick="addCespite()">+ Aggiungi Cespite</button>
-            </div>
-            <div id="cesp-feedback" class="hidden" style="padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
-          </div>
-
-          <div class="card table-wrap">
-            <table class="tbl">
-              <thead>
-                <tr><th>Cespite</th><th class="num">Costo Storico</th><th class="num">Aliq.</th><th class="num">Quota Annua</th><th class="num">Fondo Amm.</th><th class="num">VNC</th><th style="text-align:right;">Azioni</th></tr>
-              </thead>
-              <tbody id="cesp-tbody"></tbody>
-            </table>
-          </div>
-
-          <div id="cesp-piano-box" class="card stack hidden">
-            <div class="row-between">
-              <strong id="cesp-piano-title" style="font-size:14px;">Piano di Ammortamento</strong>
-              <button class="btn btn-sm" onclick="selectedCespitePianoId=null;renderCespitiView();">Chiudi ✕</button>
-            </div>
-            <div class="table-wrap">
-              <table class="tbl">
-                <thead>
-                  <tr><th>Anno</th><th class="num">Quota Ammortamento</th><th class="num">Fondo Accumulato</th><th class="num">Valore Netto Contabile (VNC)</th></tr>
-                </thead>
-                <tbody id="cesp-piano-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- VISTA 3E: MAGAZZINO (FIFO / LIFO / CMP) -->
-        <section id="view-magazzino" class="stack hidden">
-          <div class="row-between">
-            <div>
-              <h2 style="margin:0;font-size:19px;">Contabilità di Magazzino — Confronto FIFO, LIFO e CMP</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Registra carichi e scarichi e confronta in tempo reale la valutazione delle rimanenze finali con i 3 metodi scolastici.</div>
-            </div>
-            <div class="row-wrap">
-              <label class="label" style="margin:0;" for="mag-art-select">Articolo:</label>
-              <select id="mag-art-select" class="select" style="width:auto;" onchange="switchArticoloMag(this.value)"></select>
-            </div>
-          </div>
-
-          <div class="grid-4">
-            <div class="card"><div class="label">Giacenza Residua</div><strong id="mag-kpi-qta" class="tabular-nums" style="font-size:19px;">0 pz</strong></div>
-            <div class="card"><div class="label">Rimanenze — FIFO</div><strong id="mag-kpi-fifo" class="tabular-nums" style="font-size:19px;color:var(--primary);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">First In, First Out</div></div>
-            <div class="card"><div class="label">Rimanenze — LIFO</div><strong id="mag-kpi-lifo" class="tabular-nums" style="font-size:19px;color:var(--warning);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">Last In, First Out</div></div>
-            <div class="card"><div class="label">Rimanenze — CMP</div><strong id="mag-kpi-cmp" class="tabular-nums" style="font-size:19px;color:var(--success);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">Costo Medio Ponderato</div></div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card stack">
-              <strong style="font-size:13.5px;">Nuovo Movimento (Carico / Scarico)</strong>
-              <div class="grid-2">
-                <div>
-                  <label class="label" for="mag-mov-tipo">Tipo</label>
-                  <select id="mag-mov-tipo" class="select">
-                    <option value="carico">+ Carico (Acquisto)</option>
-                    <option value="scarico">− Scarico (Vendita/Consumo)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="label" for="mag-mov-data">Data</label>
-                  <input id="mag-mov-data" type="date" value="2026-03-18" class="input" />
-                </div>
-              </div>
-              <div class="grid-3">
-                <div>
-                  <label class="label" for="mag-mov-qta">Quantità</label>
-                  <input id="mag-mov-qta" type="number" min="1" step="1" class="input tabular-nums" placeholder="es. 50" />
-                </div>
-                <div>
-                  <label class="label" for="mag-mov-prezzo">Prezzo unit. (€)</label>
-                  <input id="mag-mov-prezzo" type="number" min="0" step="0.01" class="input tabular-nums" placeholder="es. 12.50" />
-                </div>
-                <div>
-                  <label class="label" for="mag-mov-doc">Documento</label>
-                  <input id="mag-mov-doc" class="input" placeholder="es. DDT n. 4" />
-                </div>
-              </div>
-              <button class="btn btn-primary" onclick="addMovimentoMagazzino()">Registra Movimento</button>
-            </div>
-
-            <div class="card stack" style="justify-content:space-between;">
-              <div class="stack" style="gap:10px;">
-                <strong style="font-size:13.5px;">Nuovo Articolo di Magazzino</strong>
-                <div class="grid-2">
-                  <div>
-                    <label class="label" for="mag-new-cod">Codice</label>
-                    <input id="mag-new-cod" class="input mono" placeholder="es. ART-02" />
-                  </div>
-                  <div>
-                    <label class="label" for="mag-new-nome">Nome Articolo</label>
-                    <input id="mag-new-nome" class="input" placeholder="es. Schermi LED" />
-                  </div>
-                </div>
-                <button class="btn" onclick="addArticoloMagazzino()">+ Crea Articolo</button>
-              </div>
-
-              <div style="padding-top:10px;border-top:1px solid var(--border);" class="row-between">
-                <select id="mag-metodo-reg" class="select" style="width:auto;">
-                  <option value="fifo">Valuta con FIFO</option>
-                  <option value="lifo">Valuta con LIFO</option>
-                  <option value="cmp">Valuta con CMP</option>
-                </select>
-                <button class="btn btn-primary btn-sm" onclick="registraRimanenzeFinali()">Registra Rimanenze al 31/12</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="mag-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
-
-          <div class="card table-wrap">
-            <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Scheda Movimenti di Magazzino</strong>
-            <table class="tbl">
-              <thead>
-                <tr><th>Data</th><th>Tipo</th><th>Documento</th><th class="num">Quantità</th><th class="num">Prezzo Unit.</th><th class="num">Giacenza Progr.</th></tr>
-              </thead>
-              <tbody id="mag-mov-tbody"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- VISTA 4: PIANO DEI CONTI ITE (S.N.C. · S.R.L. · S.P.A. · PERSONALIZZABILE) -->
-        <section id="view-conti" class="stack hidden">
-          <div class="row-between">
-            <div>
-              <h2 style="margin:0;font-size:19px;">Piano dei Conti ITE / AFM — S.n.c. · S.r.l. · S.p.A.</h2>
-              <div id="conti-count-subtitle" style="font-size:12.5px;color:var(--muted);">Conti codificati per forma giuridica, tutti personalizzabili.</div>
-            </div>
-            <div class="row-wrap" style="gap:6px;">
-              <input id="conti-search" class="input" style="width:220px;" placeholder="Filtra per codice o nome..." oninput="renderPianoContiView()" />
-              <button class="btn btn-sm" onclick="ripristinaPianoContiDefault()" title="Ripristina i nomi originali dei conti standard">↺ Ripristina standard</button>
-            </div>
-          </div>
-
-          <!-- Filtri rapidi per Forma Giuridica -->
-          <div class="row-wrap" style="gap:6px;">
-            <button id="cf-ATTIVA" class="btn btn-primary btn-sm" onclick="setContiFormaFilter('ATTIVA')">🏢 Azienda attiva</button>
-            <button id="cf-TUTTE" class="btn btn-sm" onclick="setContiFormaFilter('TUTTE')">Tutti i conti</button>
-            <button id="cf-S.n.c." class="btn btn-sm" onclick="setContiFormaFilter('S.n.c.')">S.n.c.</button>
-            <button id="cf-S.r.l." class="btn btn-sm" onclick="setContiFormaFilter('S.r.l.')">S.r.l.</button>
-            <button id="cf-S.p.A." class="btn btn-sm" onclick="setContiFormaFilter('S.p.A.')">S.p.A.</button>
-            <button id="cf-Ditta individuale" class="btn btn-sm" onclick="setContiFormaFilter('Ditta individuale')">Ditta ind.</button>
-            <button id="cf-TURISMO" class="btn btn-sm" onclick="setContiFormaFilter('TURISMO')">🏨 Turismo/Hotel</button>
-            <button id="cf-CUSTOM" class="btn btn-sm" onclick="setContiFormaFilter('CUSTOM')">✏️ Personalizzati</button>
-          </div>
-
-          <!-- Personalizzazione rapida nomi Soci (S.n.c. / S.a.s.) -->
-          <div id="conti-snc-soci-box" class="card stack hidden" style="gap:8px;border-left:4px solid var(--primary);">
-            <div class="row-between">
-              <strong style="font-size:13px;">👥 Personalizza nomi Soci S.n.c. (Conferimenti &amp; Utili)</strong>
-              <span style="font-size:11.5px;color:var(--muted);">Rinomina subito Socio A / Socio B oppure aggiungi un 3° socio</span>
-            </div>
-            <div class="grid-4" style="align-items:end;">
-              <div>
-                <label class="label">Nome Socio A</label>
-                <input id="snc-socio-a" class="input" placeholder="es. Rossi" />
-              </div>
-              <div>
-                <label class="label">Nome Socio B</label>
-                <input id="snc-socio-b" class="input" placeholder="es. Bianchi" />
-              </div>
-              <div>
-                <label class="label">Aggiungi Socio C (opz.)</label>
-                <input id="snc-socio-c" class="input" placeholder="es. Verdi" />
-              </div>
-              <button class="btn btn-primary" onclick="applicaNomiSociSnc()">Applica nomi soci</button>
-            </div>
-          </div>
-
-          <!-- Aggiungi o Modifica Conto Personalizzato -->
-          <div class="card stack" style="gap:10px;">
-            <div class="row-between">
-              <strong id="conto-form-title" style="font-size:13px;">➕ Aggiungi o personalizza un conto (salvato in locale e su Supabase)</strong>
-              <button id="btn-cancel-edit-conto" class="btn btn-sm hidden" onclick="annullaModificaConto()">Annulla modifica ✕</button>
-            </div>
-            <input type="hidden" id="edit-conto-orig-nome" value="" />
-            <div class="grid-4" style="align-items:end;">
-              <div>
-                <label class="label">Codice</label>
-                <input id="new-conto-codice" class="input mono" placeholder="es. 20.55" />
-              </div>
-              <div>
-                <label class="label">Nome Conto</label>
-                <input id="new-conto-nome" class="input" placeholder="es. Socio Verdi c/conferimenti" />
-              </div>
-              <div>
-                <label class="label">Natura &amp; Sezione</label>
-                <select id="new-conto-nat" class="select">
-                  <option value="COSTO|D">COSTO · Dare</option>
-                  <option value="RICAVO|A">RICAVO · Avere</option>
-                  <option value="ATTIVO|D">ATTIVO · Dare</option>
-                  <option value="PASSIVO|A">PASSIVO · Avere</option>
-                  <option value="IVA|D">IVA · Dare</option>
-                  <option value="IVA|A">IVA · Avere</option>
-                </select>
-              </div>
-              <div>
-                <label class="label">Forma Giuridica</label>
-                <select id="new-conto-forma" class="select">
-                  <option value="TUTTE">Tutte le forme (Comune)</option>
-                  <option value="S.n.c.">Solo S.n.c. / S.a.s.</option>
-                  <option value="S.r.l.">Solo S.r.l.</option>
-                  <option value="S.p.A.">Solo S.p.A.</option>
-                  <option value="Ditta individuale">Solo Ditta individuale</option>
-                </select>
-              </div>
-            </div>
-            <div class="row-between" style="gap:10px;">
-              <input id="new-conto-gruppo" class="input" style="max-width:300px;" placeholder="Gruppo (opz., es. S.n.c. · Gestione Soci)" />
-              <button id="btn-save-conto" class="btn btn-primary" onclick="addCustomConto()">+ Aggiungi Conto</button>
-            </div>
-          </div>
-
-          <div class="card table-wrap">
-            <table class="tbl">
-              <thead>
-                <tr><th>Codice</th><th>Nome Conto</th><th>Forma</th><th>Gruppo</th><th>Natura</th><th style="text-align:right;">Azioni</th></tr>
-              </thead>
-              <tbody id="conti-tbody"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- VISTA 5: PALESTRA FATTI DI GESTIONE -->
-        <section id="view-palestra" class="stack hidden">
-          <div class="row-between">
-            <div>
-              <h2 style="margin:0;font-size:19px;">Palestra — Analisi dei Fatti di Gestione</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Classifica VF+/VF- e VE-/VE+ con verifica deterministica.</div>
-            </div>
-            <div class="row-wrap">
-              <button id="pal-f-tutti" class="btn btn-primary btn-sm" onclick="filterPalestra('tutti')">Tutti</button>
-              <button id="pal-f-base" class="btn btn-sm" onclick="filterPalestra('base')">Base</button>
-              <button id="pal-f-avanzato" class="btn btn-sm" onclick="filterPalestra('avanzato')">Avanzato</button>
-            </div>
-          </div>
-          <div class="card row-between" style="padding:12px 15px;background:var(--primary-soft);border-color:var(--primary);">
-            <div style="font-size:12.5px;">
-              <strong style="color:var(--primary);">🎮 Nuovo! Laboratorio Scoperta 3D (Modello OLS Erasmus+ · IT/EN/ES/FR/DE + CLIL)</strong><br/>
-              <span style="color:var(--text);">Esplora l'azienda virtuale 3D, scopri i conti sugli oggetti e bilancia la Partita Doppia in 5 lingue europee.</span>
-            </div>
-            <a href="./discovery3d.html" class="btn btn-primary btn-sm" style="text-decoration:none;white-space:nowrap;">Apri Gioco 3D →</a>
-          </div>
-          <div class="card stack">
-            <div class="row-between">
-              <div class="row-wrap">
-                <span id="pal-badge-lvl" class="pill pill-primary">BASE</span>
-                <span id="pal-counter" style="font-size:12.5px;color:var(--muted);">Esercizio 1 di 5</span>
-              </div>
-              <div class="row-wrap">
-                <button class="btn btn-sm" onclick="speakCurrentExercise()">🔊 Ascolta</button>
-                <button class="btn btn-sm" onclick="togglePalHint()">💡 Suggerimento</button>
-              </div>
-            </div>
-            <div id="pal-text" style="padding:14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);font-weight:700;font-size:15px;"></div>
-            <div id="pal-hint-box" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;color:var(--muted);"></div>
-            <div id="pal-choices" class="stack" style="gap:10px;"></div>
-            <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border);">
-              <div class="row-wrap">
-                <button class="btn btn-sm" onclick="prevExercise()">← Precedente</button>
-                <button class="btn btn-sm" onclick="nextExercise()">Successivo →</button>
-              </div>
-              <button class="btn btn-primary" onclick="verifyExercise()">Verifica risposta</button>
-            </div>
-            <div id="pal-result" class="hidden" style="padding:12px;border-radius:10px;font-size:13px;"></div>
-          </div>
-        </section>
-
-        <!-- VISTA 6: CONSOLE DOCENTE (ZERO CHIAVI NEL BROWSER) -->
-        <section id="view-docente" class="stack hidden">
-          <div class="row-between">
-            <div>
-              <h2 style="margin:0;font-size:19px;">Console Docente — Gestione Classe & Stato Istituto</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Privacy-by-Design e Zero Chiavi nel Browser: le credenziali cloud sono custodite sul server dall'amministratore dell'Istituto.</div>
-            </div>
-            <span id="doc-cloud-status" class="pill">Verifica Cloud...</span>
-          </div>
-
-          <div class="grid-2">
-            <!-- Stato Infrastruttura Istituto (Zero Chiavi nel Browser) -->
-            <div class="card stack">
-              <strong style="font-size:14.5px;">1. Infrastruttura Cloud Istituto (gestita dall'amministratore)</strong>
-              <p style="margin:0;font-size:12.5px;color:var(--muted);">
-                Nessuna API key circola mai sul PC o sullo smartphone di docenti e studenti. Tutto passa dalle funzioni server protette su Vercel.
-              </p>
-              <div class="stack" style="gap:8px;">
-                <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
-                  <div>
-                    <strong style="font-size:13px;">Database Scuola (<span class="mono">/api/db</span>)</strong>
-                    <div id="doc-db-detail" style="font-size:11.5px;color:var(--muted);">Schema contascuola_app su Supabase UE</div>
-                  </div>
-                  <span id="doc-db-pill" class="pill">Verifica...</span>
-                </div>
-                <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
-                  <div>
-                    <strong style="font-size:13px;">Tutor AI Superman (<span class="mono">/api/tutor</span>)</strong>
-                    <div style="font-size:11.5px;color:var(--muted);">Google Gemini API gestita lato server</div>
-                  </div>
-                  <span id="doc-ai-status" class="pill">Verifica...</span>
-                </div>
-              </div>
-              <div class="row-wrap">
-                <button class="btn btn-sm" onclick="refreshInfrastructureStatus()">🔄 Ricontrolla Stato Server</button>
-              </div>
-            </div>
-
-            <!-- Generatore Codici Classe -->
-            <div class="card stack">
-              <strong style="font-size:14.5px;">2. Genera Codici Studente Pseudonimizzati</strong>
-              <p style="margin:0;font-size:12.5px;color:var(--muted);">
-                Scarica la legenda CSV solo sul tuo computer per associare i cognomi sul registro privato.
-              </p>
-              <div class="grid-2">
-                <div>
-                  <label class="label">Sigla Classe</label>
-                  <input id="doc-sigla" class="input mono" value="3A" />
-                </div>
-                <div>
-                  <label class="label">N. Studenti</label>
-                  <input id="doc-num" type="number" min="2" max="35" value="8" class="input tabular-nums" />
-                </div>
-              </div>
-              <div class="row-wrap">
-                <button class="btn btn-primary" onclick="generateClassCodes()">Genera Codici</button>
-                <button class="btn" onclick="downloadCsvLegenda()">⬇ Esporta CSV Legenda</button>
-              </div>
-              <div id="doc-codes-preview" class="row-wrap"></div>
-            </div>
-          </div>
-
-          <div class="card stack">
-            <div class="row-between">
-              <strong style="font-size:14px;">3. Attività Anonima Classe <span id="doc-class-label" class="mono" style="color:var(--primary);">DEVITI-3A</span></strong>
-              <button class="btn btn-sm" onclick="loadClassProgress()">🔄 Aggiorna progressi</button>
-            </div>
-            <div class="table-wrap">
-              <table class="tbl">
-                <thead>
-                  <tr><th>Codice Studente</th><th>Aziende create</th><th class="num">Scritture</th><th class="num">F24 Generati</th><th class="num">F24 Versati</th></tr>
-                </thead>
-                <tbody id="doc-progress-tbody">
-                  <tr><td colspan="5" style="color:var(--muted);">Clicca "Aggiorna progressi" per leggere l'attività salvata sul cloud della scuola.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- =========================================================
-             VISTA CHIUSURA, ASSESTAMENTO, IMPOSTE & RIPARTO UTILI (v6.0)
-             ========================================================= -->
-        <section id="view-chiusura" class="stack hidden">
-          <div class="row-between">
-            <div>
-              <h2 style="margin:0;font-size:19px;">📅 Assestamento, Imposte Dirette, Riparto & Chiusura Conti</h2>
-              <div id="ch-header-sub" style="font-size:12.5px;color:var(--muted);">Operazioni di fine esercizio e riapertura</div>
-            </div>
-            <label class="row-wrap" style="gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;padding:6px 10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
-              <input type="checkbox" id="chk-chiusura-esercizio" />
-              🎓 Modalità Esercizio (invia in Prima Nota senza importi)
-            </label>
-          </div>
-
-          <div class="row-wrap" style="gap:6px;">
-            <button id="ch-btn-assestamento" class="btn btn-primary btn-sm" onclick="switchChiusuraSub('assestamento')">📐 1. Assestamento 31/12</button>
-            <button id="ch-btn-imposte" class="btn btn-sm" onclick="switchChiusuraSub('imposte')">🏛️ 2. Imposte Dirette (IRES/IRAP)</button>
-            <button id="ch-btn-riparto" class="btn btn-sm" onclick="switchChiusuraSub('riparto')">⚖️ 3. Riparto Utile / Perdita</button>
-            <button id="ch-btn-chiusura" class="btn btn-sm" onclick="switchChiusuraSub('chiusura')">🔒 4. Chiusura 31/12 & Riapertura 01/01</button>
-            <button class="btn btn-sm" onclick="openBilancioScuola()" style="margin-left:auto;border-color:var(--primary);color:var(--primary);font-weight:700;" title="Porta i saldi in BilancioScuola (Artt. 2424–2427 c.c., OIC 10, Indici, ESG &amp; Co.An.)">🏛️ Apri in BilancioScuola ↗</button>
-          </div>
-
-          <!-- SUB-TAB 1: ASSESTAMENTO 31/12 -->
-          <div id="ch-sub-assestamento" class="stack">
-            <div class="grid-2">
-              <!-- Ratei e Risconti -->
-              <div class="card stack">
-                <strong style="font-size:14px;">⏱️ Ratei e Risconti (a giorni effettivi)</strong>
-                <div class="grid-2">
-                  <div>
-                    <label class="label">Tipo Scrittura</label>
-                    <select id="ass-rr-tipo" class="select" onchange="calcRateoRisconto()">
-                      <option value="risconto_attivo">Risconto attivo (costo anticipato)</option>
-                      <option value="risconto_passivo">Risconto passivo (ricavo anticipato)</option>
-                      <option value="rateo_passivo">Rateo passivo (costo posticipato)</option>
-                      <option value="rateo_attivo">Rateo attivo (ricavo posticipato)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="label">Conto Economico</label>
-                    <select id="ass-rr-conto" class="select" onchange="calcRateoRisconto()">
-                      <option value="Assicurazioni">Assicurazioni</option>
-                      <option value="Fitti passivi">Fitti passivi</option>
-                      <option value="Interessi passivi su mutui">Interessi passivi su mutui</option>
-                      <option value="Costi per servizi">Costi per servizi</option>
-                      <option value="Fitti attivi">Fitti attivi</option>
-                      <option value="Interessi attivi bancari">Interessi attivi bancari</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="grid-3">
-                  <div><label class="label">Importo Totale (€)</label><input id="ass-rr-importo" type="number" step="0.01" value="1200" class="input tabular-nums" oninput="calcRateoRisconto()" /></div>
-                  <div><label class="label">Inizio Periodo</label><input id="ass-rr-inizio" type="date" value="2026-10-01" class="input" onchange="calcRateoRisconto()" /></div>
-                  <div><label class="label">Fine Periodo</label><input id="ass-rr-fine" type="date" value="2027-04-01" class="input" onchange="calcRateoRisconto()" /></div>
-                </div>
-                <div id="ass-rr-output" style="padding:10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;"></div>
-                <button class="btn btn-primary btn-sm" onclick="registraRateoRisconto()">📝 Registra / Invia Rateo o Risconto</button>
-              </div>
-
-              <!-- Quota TFR Art. 2120 c.c. -->
-              <div class="card stack">
-                <strong style="font-size:14px;">💼 Quota TFR Annua (Art. 2120 c.c.)</strong>
-                <div class="grid-3">
-                  <div><label class="label">Retribuzioni Annue (€)</label><input id="ass-tfr-retr" type="number" step="0.01" value="54000" class="input tabular-nums" oninput="calcTfrAnnua()" /></div>
-                  <div><label class="label">Fondo TFR al 01/01 (€)</label><input id="ass-tfr-fondo" type="number" step="0.01" value="12000" class="input tabular-nums" oninput="this.dataset.touched='1';calcTfrAnnua()" /></div>
-                  <div><label class="label">Indice ISTAT (%)</label><input id="ass-tfr-istat" type="number" step="0.1" value="2.0" class="input tabular-nums" oninput="calcTfrAnnua()" /></div>
-                </div>
-                <label class="row-wrap" style="gap:6px;font-size:12px;cursor:pointer;">
-                  <input type="checkbox" id="ass-tfr-inps050" checked onchange="calcTfrAnnua()" />
-                  Detrai contributo rivalsa INPS 0,50% su retribuzioni lorde (L. 297/1982)
-                </label>
-                <div id="ass-tfr-output" style="padding:10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;"></div>
-                <button class="btn btn-primary btn-sm" onclick="registraTfrAnnua()">📝 Registra / Invia Quota TFR al 31/12</button>
-              </div>
-
-              <!-- Ratei Dipendenti (13a / 14a / Ferie) -->
-              <div class="card stack">
-                <strong style="font-size:14px;">👥 Ratei Dipendenti (13ª, 14ª & Ferie non godute)</strong>
-                <div class="grid-3">
-                  <div>
-                    <label class="label">Voce Maturata</label>
-                    <select id="ass-dip-tipo" class="select" onchange="calcRateoDipendenti()">
-                      <option value="Ferie maturate non godute">Ferie maturate non godute</option>
-                      <option value="Rateo 14ª mensilità (lug–dic)">Rateo 14ª mensilità (lug–dic)</option>
-                      <option value="Premi di produzione maturati">Premi di produzione maturati</option>
-                    </select>
-                  </div>
-                  <div><label class="label">Importo Lordo (€)</label><input id="ass-dip-lordo" type="number" step="0.01" value="2400" class="input tabular-nums" oninput="calcRateoDipendenti()" /></div>
-                  <div><label class="label">Oneri INPS Az. (%)</label><input id="ass-dip-inps" type="number" step="0.5" value="28" class="input tabular-nums" oninput="calcRateoDipendenti()" /></div>
-                </div>
-                <div id="ass-dip-output" style="padding:10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;"></div>
-                <button class="btn btn-primary btn-sm" onclick="registraRateoDipendenti()">📝 Registra / Invia Rateo Dipendenti</button>
-              </div>
-
-              <!-- Completamento, Svalutazioni, Fondi Rischi & Ammortamenti -->
-              <div class="card stack">
-                <strong style="font-size:14px;">🧾 Fatture da Emettere/Ricevere, Svalutazioni & Ammortamenti</strong>
-                <div class="grid-2">
-                  <div>
-                    <label class="label">Operazione di Assestamento</label>
-                    <select id="ass-comp-tipo" class="select" onchange="calcCompletamentoRapido()">
-                      <option value="svalutazione">Svalutazione crediti (Fondo sval. crediti)</option>
-                      <option value="fatt_emettere">Fatture da emettere (+ IVA)</option>
-                      <option value="fatt_ricevere">Fatture da ricevere (merci/servizi)</option>
-                      <option value="fondo_rischi">Accantonamento Fondo rischi e oneri</option>
-                      <option value="ammortamento">Ammortamento rapido cespite</option>
-                    </select>
-                  </div>
-                  <div id="ass-comp-cespite-wrap" class="hidden">
-                    <label class="label">Categoria Cespite</label>
-                    <select id="ass-comp-cespite" class="select" onchange="calcCompletamentoRapido()">
-                      <option value="impianti">Impianti e macchinari</option>
-                      <option value="ufficio">Macchine d'ufficio</option>
-                      <option value="automezzi">Automezzi</option>
-                      <option value="arredamento">Arredamento</option>
-                      <option value="fabbricati">Fabbricati</option>
-                      <option value="software">Software</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="grid-2">
-                  <div><label id="ass-comp-lbl-base" class="label">Crediti v/clienti (€)</label><input id="ass-sval-base" type="number" step="0.01" value="15000" class="input tabular-nums" oninput="this.dataset.touched='1';calcCompletamentoRapido()" /></div>
-                  <div><label id="ass-comp-lbl-perc" class="label">Aliquota (%)</label><input id="ass-sval-perc" type="number" step="0.1" value="0.5" class="input tabular-nums" oninput="calcCompletamentoRapido()" /></div>
-                </div>
-                <div id="ass-comp-output" style="padding:10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;"></div>
-                <button class="btn btn-primary btn-sm" onclick="registraCompletamentoRapido()">📝 Registra / Invia Scrittura al 31/12</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- SUB-TAB 2: IMPOSTE DIRETTE & ACCONTI (IRES / IRAP) -->
-          <div id="ch-sub-imposte" class="stack hidden">
-            <div class="card stack">
-              <div class="row-between">
-                <strong style="font-size:14.5px;">🏛️ Prospetto Calcolo Imposte Dirette & Acconti (Metodo Storico 40% / 60%)</strong>
-                <button class="btn btn-sm" onclick="syncImposteFromBilancio(true)">🔄 Rileggi RAI dal Bilancio</button>
-              </div>
-              <div id="imp-forma-banner" style="padding:9px 12px;border-radius:10px;background:var(--primary-soft);color:var(--primary);font-size:12.5px;"></div>
-
-              <div class="grid-2">
-                <div class="card stack" style="background:var(--surface-alt);">
-                  <strong style="font-size:13px;">Calcolo IRES (Società di Capitali)</strong>
-                  <div class="grid-2">
-                    <div><label class="label">Risultato Ante Imposte — RAI (€)</label><input id="imp-rai" type="number" step="0.01" value="40000" class="input tabular-nums" oninput="this.dataset.touched='1';calcImposteDirette()" /></div>
-                    <div><label class="label">Aliquota IRES (%)</label><input id="imp-aliq-ires" type="number" step="0.1" value="24" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
-                    <div><label class="label">+ Variazioni in aumento (€)</label><input id="imp-var-aum" type="number" step="0.01" value="2500" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
-                    <div><label class="label">− Variazioni in diminuzione (€)</label><input id="imp-var-dim" type="number" step="0.01" value="0" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
-                  </div>
-                  <div><label class="label">Acconti IRES già versati nell'anno (€)</label><input id="imp-acc-ires" type="number" step="0.01" value="0" class="input tabular-nums" oninput="this.dataset.touched='1';calcImposteDirette()" /></div>
-                </div>
-
-                <div class="card stack" style="background:var(--surface-alt);">
-                  <strong style="font-size:13px;">Calcolo IRAP (Valore Produzione Netta)</strong>
-                  <div class="grid-2">
-                    <div><label class="label">Valore Produzione Netta (€)</label><input id="imp-vpn" type="number" step="0.01" value="45000" class="input tabular-nums" oninput="this.dataset.touched='1';calcImposteDirette()" /></div>
-                    <div><label class="label">Aliquota IRAP % (Ord. 3,90 / Puglia 4,82)</label><input id="imp-aliq-irap" type="number" step="0.01" value="3.90" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
-                    <div><label class="label">+ Costi indeducibili IRAP (€)</label><input id="imp-irap-inded" type="number" step="0.01" value="1500" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
-                    <div><label class="label">− Deduzioni IRAP lavoro (€)</label><input id="imp-irap-ded" type="number" step="0.01" value="0" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
-                  </div>
-                  <div><label class="label">Acconti IRAP già versati nell'anno (€)</label><input id="imp-acc-irap" type="number" step="0.01" value="0" class="input tabular-nums" oninput="this.dataset.touched='1';calcImposteDirette()" /></div>
-                </div>
-              </div>
-
-              <div id="imp-prospetto-out"></div>
-
-              <div class="row-wrap">
-                <button class="btn btn-primary" onclick="registraImposte3112()">📝 Registra Imposte al 31/12 in Prima Nota</button>
-                <button class="btn" onclick="generaScadenzeF24Imposte()">🧾 Genera Scadenze F24 (Saldo + 1° e 2° Acconto)</button>
-                <button class="btn" onclick="window.print()">🖨️ Stampa Prospetto</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- SUB-TAB 3: RIPARTO UTILE / COPERTURA PERDITA -->
-          <div id="ch-sub-riparto" class="stack hidden">
-            <div class="card stack">
-              <div class="row-between">
-                <div class="row-wrap" style="gap:8px;">
-                  <strong style="font-size:14.5px;">⚖️ Simulatore Riparto Utile / Copertura Perdita</strong>
-                  <span id="rip-forma-badge" class="pill mono">S.r.l.</span>
-                </div>
-                <button class="btn btn-sm" onclick="syncRipartoFromBilancio(true)">🔄 Rileggi Risultato dal Bilancio</button>
-              </div>
-
-              <div class="grid-3">
-                <div>
-                  <label class="label">Tipo Risultato</label>
-                  <select id="rip-modo" class="select" onchange="calcRipartoUtilePerdita()">
-                    <option value="utile">Utile d'esercizio (Riparto)</option>
-                    <option value="perdita">Perdita d'esercizio (Copertura)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="label">Importo Utile / Perdita (€)</label>
-                  <input id="rip-importo" type="number" step="0.01" value="25000" class="input tabular-nums" oninput="this.dataset.touched='1';calcRipartoUtilePerdita()" />
-                </div>
-              </div>
-
-              <!-- Ditta Individuale -->
-              <div id="rip-cfg-ditta" class="grid-2 hidden">
-                <div><label class="label">Prelevamenti extra-gestione da chiudere (€)</label><input id="rip-prelev-titolare" type="number" step="0.01" value="0" class="input tabular-nums" oninput="this.dataset.touched='1';calcRipartoUtilePerdita()" /></div>
-              </div>
-
-              <!-- S.n.c. / S.a.s. -->
-              <div id="rip-cfg-snc" class="grid-3 hidden">
-                <div><label class="label">Riserva volontaria (%)</label><input id="rip-snc-ris" type="number" step="1" min="0" max="100" value="10" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
-                <div><label class="label">Quota Socio 1 (%)</label><input id="rip-snc-pct-a" type="number" step="1" min="0" max="100" value="60" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
-                <div style="display:flex;align-items:flex-end;font-size:12px;color:var(--muted);">La quota del Socio 2 è calcolata automaticamente a complemento (100%).</div>
-              </div>
-
-              <!-- Società di Capitali (S.r.l. / S.p.A.) -->
-              <div id="rip-cfg-capitali" class="stack hidden">
-                <div class="grid-4">
-                  <div><label class="label">Capitale Sociale (€)</label><input id="rip-cap-soc" type="number" step="100" value="50000" class="input tabular-nums" oninput="this.dataset.touched='1';calcRipartoUtilePerdita()" /></div>
-                  <div><label class="label">Riserva Legale già esistente (€)</label><input id="rip-ris-leg-esist" type="number" step="10" value="0" class="input tabular-nums" oninput="this.dataset.touched='1';calcRipartoUtilePerdita()" /></div>
-                  <div><label class="label">Riserva Statutaria (%)</label><input id="rip-pct-stat" type="number" step="1" min="0" max="50" value="5" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
-                  <div><label class="label">Riserva Straordinaria (%)</label><input id="rip-pct-straord" type="number" step="1" min="0" max="80" value="10" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
-                </div>
-                <div class="grid-2">
-                  <div><label class="label">% Residuo distribuito ai Soci (S.r.l.)</label><input id="rip-pct-dist" type="number" step="5" min="0" max="100" value="100" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
-                </div>
-                <div id="rip-cfg-spa-azioni" class="grid-2 hidden">
-                  <div><label class="label">Numero Azioni (S.p.A.)</label><input id="rip-spa-azioni" type="number" min="1" value="10000" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
-                  <div><label class="label">Dividendo unitario per azione (€)</label><input id="rip-spa-div" type="number" step="0.05" min="0" value="" placeholder="Auto" class="input tabular-nums" oninput="this.dataset.touched='1';calcRipartoUtilePerdita()" /></div>
-                </div>
-              </div>
-
-              <!-- Copertura Perdita -->
-              <div id="rip-cfg-perdita" class="grid-2 hidden">
-                <div>
-                  <label class="label">Modalità Copertura Perdita</label>
-                  <select id="rip-perdita-modo" class="select" onchange="calcRipartoUtilePerdita()">
-                    <option value="rinvio">Rinvio al futuro esercizio (Perdite a nuovo)</option>
-                    <option value="riserva">Copertura con Riserve disponibili / Patrimonio netto</option>
-                    <option value="capitale">Riduzione del Capitale sociale (Art. 2446 c.c.)</option>
-                    <option value="reintegro">Reintegro in denaro da parte dei soci / azionisti</option>
-                  </select>
-                </div>
-              </div>
-
-              <div id="rip-prospetto-out"></div>
-
-              <div class="row-wrap">
-                <button class="btn btn-primary" onclick="registraRipartoUtilePerdita()">📝 Registra / Invia Delibera in Prima Nota</button>
-                <button class="btn" onclick="window.print()">🖨️ Stampa Prospetto Riparto</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- SUB-TAB 4: CHIUSURA 31/12 & RIAPERTURA 01/01 -->
-          <div id="ch-sub-chiusura" class="stack hidden">
-            <div id="ch-workflow-status"></div>
-
-            <div class="grid-2">
-              <div class="card stack">
-                <strong style="font-size:14px;">🔒 Chiusura Guidata al 31/12 (in 3 Fasi)</strong>
-                <p style="margin:0;font-size:12.5px;color:var(--muted);">
-                  Esegui i passaggi in ordine: nei <strong>Mastrini</strong> vedrai tutti i conti chiudersi a € 0,00, mentre la <strong>Situazione Contabile</strong> continuerà a mostrarti lo Stato Patrimoniale e il Conto Economico ante-chiusura!
-                </p>
-                <button class="btn btn-primary" onclick="eseguiPasso1Epilogo()">1️⃣ Passo 1 — Epilogo Costi e Ricavi al Conto Risultato Economico</button>
-                <button class="btn btn-primary" onclick="eseguiPasso2Risultato()">2️⃣ Passo 2 — Rileva Utile o Perdita d'Esercizio</button>
-                <button class="btn btn-primary" onclick="eseguiPasso3ChiusuraGenerale()">3️⃣ Passo 3 — Chiusura Generale Conti Patrimoniali (Bilancio di Chiusura)</button>
-              </div>
-
-              <div class="card stack">
-                <strong style="font-size:14px;">🔓 Riapertura al 01/01 & Storni Iniziali</strong>
-                <p style="margin:0;font-size:12.5px;color:var(--muted);">
-                  Dopo aver completato il Passo 3, riapri tutti i conti patrimoniali nell'esercizio successivo tramite il <strong>Bilancio di apertura</strong> e storna rimanenze, ratei e risconti.
-                </p>
-                <button class="btn btn-primary" onclick="eseguiPasso4Riapertura()">4️⃣ Passo 4 — Riapertura Generale Conti al 01/01 Anno Successivo</button>
-                <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;" />
-                <strong style="font-size:13px;">5️⃣ Storni Iniziali (Merci, Risconti, Ratei)</strong>
-                <div id="ch-storni-box"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- =======================================================
-             VIEW: ANAGRAFICHE CLIENTI & FORNITORI, PARTITARI & PARTITE APERTE
-             ======================================================= -->
-        <section id="view-anagrafiche" class="hidden stack">
-          <div class="card">
-            <div class="row-between" style="flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-              <div>
-                <h2 style="margin:0;font-size:18px;">👥 Clienti, Fornitori, Partitari & Partite Aperte</h2>
-                <p style="margin:2px 0 0;font-size:12.5px;color:var(--muted);">
-                  Gestione anagrafiche simulate (GDPR Privacy-by-Design), partitari individuali e stampa A4 di Clienti e Fornitori con partite aperte.
-                </p>
-              </div>
-              <div class="row-wrap" style="gap:6px;">
-                <button id="anag-btn-elenco" class="btn btn-primary btn-sm" onclick="switchAnagSub('elenco')">📋 Elenco Anagrafiche</button>
-                <button id="anag-btn-partitario" class="btn btn-sm" onclick="switchAnagSub('partitario')">📑 Partitario Singolo</button>
-                <button id="anag-btn-partite" class="btn btn-sm" onclick="switchAnagSub('partite')">⏳ Partite Aperte & Stampa A4</button>
-              </div>
-            </div>
-            <div style="font-size:12px;background:var(--primary-soft);color:var(--primary);padding:8px 12px;border-radius:10px;">
-              🛡️ <strong>GDPR Didattico:</strong> Inserisci esclusivamente <strong>aziende e soggetti di fantasia</strong> per gli esercizi scolastici. Collegando un soggetto in Prima Nota, il suo Partitario e l'elenco delle Partite Aperte si aggiornano automaticamente.
-            </div>
-          </div>
-
-          <!-- SUB-TAB 1: ELENCO ANAGRAFICHE -->
-          <div id="anag-sub-elenco" class="stack">
-            <div class="card stack">
-              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-                <strong id="anag-form-title" style="font-size:14.5px;">➕ Nuova Anagrafica Cliente / Fornitore (dati di fantasia)</strong>
-                <div class="row-wrap" style="gap:6px;">
-                  <button class="btn btn-sm" onclick="loadSampleAnagrafiche()">✨ Carica 6 Anagrafiche Simulate</button>
-                  <button class="btn btn-sm" onclick="resetAnagForm()">↺ Pulisci</button>
-                </div>
-              </div>
-              <div class="grid-3">
-                <div>
-                  <label class="label" for="anag-tipo">Tipologia Soggetto</label>
-                  <select id="anag-tipo" class="select" onchange="if(!anagEditId) document.getElementById('anag-codice').value = nextAnagCodice(this.value)">
-                    <option value="cliente">Cliente (Crediti v/clienti)</option>
-                    <option value="fornitore">Fornitore (Debiti v/fornitori)</option>
-                    <option value="entrambi">Cliente & Fornitore</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="label" for="anag-codice">Codice Partitario</label>
-                  <input id="anag-codice" class="input mono" placeholder="es. CLI-001" />
-                </div>
-                <div>
-                  <label class="label" for="anag-ragione">Ragione Sociale / Nominativo (simulato) *</label>
-                  <input id="anag-ragione" class="input" placeholder="es. Alfa Distribuzione S.r.l." />
-                </div>
-              </div>
-              <div class="grid-4">
-                <div>
-                  <label class="label" for="anag-piva">Partita IVA / Cod. Fiscale</label>
-                  <input id="anag-piva" class="input mono" placeholder="es. 01234560751" />
-                </div>
-                <div>
-                  <label class="label" for="anag-sdi">Codice SDI</label>
-                  <input id="anag-sdi" class="input mono" value="0000000" maxlength="7" />
-                </div>
-                <div>
-                  <label class="label" for="anag-regime">Area / Regime IVA</label>
-                  <select id="anag-regime" class="select">
-                    <option value="Italia">Italia (Ordinario)</option>
-                    <option value="UE">UE (Intracomunitario)</option>
-                    <option value="Extra-UE">Extra-UE (Import/Export)</option>
-                    <option value="PA">Pubblica Amministrazione (Split)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="label" for="anag-pagamento">Condizioni Pagamento</label>
-                  <select id="anag-pagamento" class="select">
-                    <option value="Bonifico 30 gg">Bonifico 30 gg</option>
-                    <option value="Bonifico 60 gg">Bonifico 60 gg</option>
-                    <option value="Ri.Ba. 30 gg">Ri.Ba. 30 gg</option>
-                    <option value="Ri.Ba. 60 gg">Ri.Ba. 60 gg</option>
-                    <option value="Vista fattura / Contanti">Vista fattura / Contanti</option>
-                    <option value="Addebito SDD">Addebito SDD</option>
-                  </select>
-                </div>
-              </div>
-              <div class="grid-2">
-                <div>
-                  <label class="label" for="anag-citta">Città / Sede</label>
-                  <input id="anag-citta" class="input" placeholder="es. Lecce (LE)" />
-                </div>
-                <div>
-                  <label class="label" for="anag-note">Note Didattiche</label>
-                  <input id="anag-note" class="input" placeholder="es. Fornitore merci alimentari" />
-                </div>
-              </div>
-              <div class="row-between">
-                <span style="font-size:12px;color:var(--muted);">Salva l'anagrafica per ritrovarla subito nel menu <strong>Cliente / Fornitore</strong> della Prima Nota.</span>
-                <button class="btn btn-primary" onclick="saveAnagraficaForm()">💾 Salva Anagrafica</button>
-              </div>
-            </div>
-
-            <div class="card stack">
-              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-                <strong style="font-size:14px;">Rubrica Clienti & Fornitori dell'Azienda</strong>
-                <div class="row-wrap" style="gap:6px;">
-                  <select id="anag-filter-tipo" class="select" style="width:auto;" onchange="renderAnagraficheView()">
-                    <option value="tutti">Tutti</option>
-                    <option value="cliente">Solo Clienti</option>
-                    <option value="fornitore">Solo Fornitori</option>
-                  </select>
-                  <input id="anag-search" class="input" style="width:210px;" placeholder="🔍 Cerca ragione soc. / P.IVA..." oninput="renderAnagraficheView()" />
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table class="tbl">
-                  <thead>
-                    <tr>
-                      <th>Codice</th>
-                      <th>Tipo</th>
-                      <th>Ragione Sociale</th>
-                      <th>P.IVA / SDI</th>
-                      <th>Pagamento</th>
-                      <th class="num">Saldo Aperto</th>
-                      <th>Azioni</th>
-                    </tr>
-                  </thead>
-                  <tbody id="anag-elenco-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- SUB-TAB 2: PARTITARIO SINGOLO -->
-          <div id="anag-sub-partitario" class="hidden stack">
-            <div class="card stack">
-              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-                <strong style="font-size:14.5px;">📑 Scheda Partitario Individuale (Estratto Conto Soggetto)</strong>
-                <div style="min-width:280px;flex:1;max-width:420px;">
-                  <select id="part-select-anag" class="select" onchange="renderPartitarioSingolo()"></select>
-                </div>
-              </div>
-              <div id="part-scheda-box"></div>
-            </div>
-          </div>
-
-          <!-- SUB-TAB 3: PARTITE APERTE & STAMPA A4 -->
-          <div id="anag-sub-partite" class="hidden stack">
-            <div id="pa-kpis" class="grid-4"></div>
-            <div class="card stack">
-              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-                <div>
-                  <strong style="font-size:14.5px;">⏳ Riepilogo Partite Aperte — Clienti & Fornitori</strong>
-                  <div style="font-size:12px;color:var(--muted);">Crediti ancora da incassare e debiti ancora da pagare con stampa A4 dedicata ed esportazione CSV.</div>
-                </div>
-                <div class="row-wrap" style="gap:6px;">
-                  <button class="btn btn-primary btn-sm" onclick="stampaPartiteAperte('tutti')">🖨️ Stampa Tutti Aperti (A4)</button>
-                  <button class="btn btn-sm" onclick="stampaPartiteAperte('clienti')">🖨️ Stampa Clienti Aperti</button>
-                  <button class="btn btn-sm" onclick="stampaPartiteAperte('fornitori')">🖨️ Stampa Fornitori Aperti</button>
-                  <button class="btn btn-sm" onclick="esportaPartiteAperteCsv()">📥 Esporta CSV</button>
-                </div>
-              </div>
-              <div class="row-wrap" style="gap:8px;">
-                <select id="pa-filter-tipo" class="select" style="width:auto;" onchange="renderPartiteAperte()">
-                  <option value="tutti">Clienti e Fornitori</option>
-                  <option value="clienti">Solo Clienti (Crediti)</option>
-                  <option value="fornitori">Solo Fornitori (Debiti)</option>
-                </select>
-                <select id="pa-filter-stato" class="select" style="width:auto;" onchange="renderPartiteAperte()">
-                  <option value="aperte">Solo Partite Aperte (Saldo ≠ 0)</option>
-                  <option value="tutte">Tutte (incluse Saldate)</option>
-                </select>
-              </div>
-              <div class="table-wrap">
-                <table class="tbl">
-                  <thead>
-                    <tr>
-                      <th>Codice</th>
-                      <th>Tipo</th>
-                      <th>Soggetto</th>
-                      <th>Ultimo Doc.</th>
-                      <th class="num">Tot. DARE</th>
-                      <th class="num">Tot. AVERE</th>
-                      <th class="num">Saldo Aperto</th>
-                      <th>Stato</th>
-                      <th>Azioni</th>
-                    </tr>
-                  </thead>
-                  <tbody id="pa-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-
-    <!-- Bottom Nav Mobile -->
-    <nav class="bottom-nav">
-      <button class="mob-btn" data-nav="primanota" onclick="switchView('primanota')"><span>📒</span><span>Nota</span></button>
-      <button class="mob-btn" data-nav="anagrafiche" onclick="switchView('anagrafiche')"><span>👥</span><span>Cli/For</span></button>
-      <button class="mob-btn" data-nav="mastrini" onclick="switchView('mastrini')"><span>📊</span><span>Mastri</span></button>
-      <button class="mob-btn" data-nav="iva" onclick="switchView('iva')"><span>🧾</span><span>IVA/F24</span></button>
-      <button class="mob-btn" data-nav="personale" onclick="switchView('personale')"><span>👥</span><span>Paghe</span></button>
-      <button class="mob-btn" data-nav="fatture" onclick="switchView('fatture')"><span>📄</span><span>SDI</span></button>
-      <button class="mob-btn" data-nav="cespiti" onclick="switchView('cespiti')"><span>🏭</span><span>Cesp.</span></button>
-      <button class="mob-btn" data-nav="magazzino" onclick="switchView('magazzino')"><span>📦</span><span>Mag.</span></button>
-      <button class="mob-btn" data-nav="chiusura" onclick="switchView('chiusura')"><span>📅</span><span>Chius.</span></button>
-      <button class="mob-btn" data-nav="conti" onclick="switchView('conti')"><span>🗂️</span><span>Conti</span></button>
-      <button class="mob-btn" data-nav="palestra" onclick="switchView('palestra')"><span>🎯</span><span>Palestra</span></button>
-      <a class="mob-btn" href="./discovery3d.html" style="text-decoration:none;"><span>🎮</span><span>3D EU</span></a>
-      <a class="mob-btn" href="./sistema_solare.html" style="text-decoration:none;"><span>🪐</span><span>Cicli</span></a>
-      <a class="mob-btn" href="./escape_societa.html" style="text-decoration:none;"><span>🔐</span><span>Escape</span></a>
-      <a class="mob-btn" href="./tour_spa.html" style="text-decoration:none;"><span>🏛️</span><span>Tour S.p.A.</span></a>
-      <a class="mob-btn" href="https://notebooklm.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener" style="text-decoration:none;"><span>🗂️</span><span>Flashcard</span></a>
-      <button class="mob-btn" data-nav="docente" onclick="switchView('docente')"><span>🏫</span><span>Docente</span></button>
-    </nav>
-  </div>
-
-  <!-- =========================================================
-       MODAL: CREA / MODIFICA AZIENDA SIMULATA
-       ========================================================= -->
-  <div id="modal-azienda" class="modal-backdrop hidden" onclick="if(event.target===this) closeAziendaModal()">
-    <div class="modal-box stack" role="dialog" aria-modal="true" aria-labelledby="modal-az-title">
-      <div class="row-between">
-        <h3 id="modal-az-title" style="margin:0;font-size:17px;">Nuova Azienda Simulata</h3>
-        <button class="btn btn-sm" onclick="closeAziendaModal()">Chiudi ✕</button>
-      </div>
-      <input type="hidden" id="az-edit-id" value="" />
-      <div>
-        <label class="label" for="az-nome">Ragione Sociale / Denominazione</label>
-        <input id="az-nome" class="input" placeholder="es. Pasticceria Salento S.n.c." />
-      </div>
-      <div class="grid-2">
+    <!-- DIPLOMA FINALE -->
+    <section id="diploma-panel" class="card hidden" style="border:2px solid var(--primary);background:#f0fdfa;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
-          <label class="label" for="az-forma">Forma Giuridica</label>
-          <select id="az-forma" class="select" onchange="autoDeduciRegimeModal(this.value)">
-            <option value="S.r.l.">S.r.l. (Società a resp. limitata)</option>
-            <option value="S.p.A.">S.p.A. (Società per azioni)</option>
-            <option value="S.n.c.">S.n.c. (Società in nome collettivo)</option>
-            <option value="S.a.s.">S.a.s. (Società in accomandita)</option>
-            <option value="Ditta individuale">Ditta individuale</option>
-            <option value="Società cooperativa">Società cooperativa</option>
-          </select>
+          <span class="badge badge-ok" style="margin-bottom:6px;">🎓 Percorso Completato — 3ª Turismo</span>
+          <h2 id="diploma-title" style="margin:4px 0;">Attestato Receptionist Pro!</h2>
+          <p id="diploma-summary" style="margin:0;font-size:0.88rem;color:var(--muted);"></p>
         </div>
-        <div>
-          <label class="label" for="az-iva">Regime / Periodicità IVA</label>
-          <select id="az-iva" class="select">
-            <option value="mensile">Mensile (16 mese succ.)</option>
-            <option value="trimestrale">Trimestrale (+1% interessi)</option>
-            <option value="annuale">Annuale</option>
-          </select>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button data-replay-lang="es" class="btn btn-primary btn-sm replay-lang-btn">🇪🇸 Riprova in Spagnolo!</button>
+          <button data-replay-lang="en" class="btn btn-outline btn-sm replay-lang-btn">🇬🇧 Riprova in Inglese</button>
+          <a href="/" class="btn btn-accent btn-sm">🏨 Apri HotelScuola PMS →</a>
         </div>
       </div>
-      <div>
-        <label class="label" for="az-credito">Credito IVA periodo precedente (€)</label>
-        <input id="az-credito" type="number" step="0.01" min="0" value="0" class="input tabular-nums" />
-      </div>
-      <div class="row-between" style="padding-top:6px;">
-        <button class="btn" onclick="closeAziendaModal()">Annulla</button>
-        <button class="btn btn-primary" onclick="saveAziendaModal()">Salva Azienda</button>
-      </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <!-- =========================================================
-       DRAWER TUTOR SUPERMAN (GEMINI + OFFLINE FALLBACK)
-       ========================================================= -->
-  <div id="tutor-drawer" class="tutor-drawer hidden">
-    <div class="tutor-head">
-      <div class="row-wrap" style="gap:9px;">
-        <span style="font-size:22px;">🦸</span>
-        <div>
-          <strong style="font-size:14px;display:block;">Tutor Superman</strong>
-          <span id="tutor-engine-lbl" style="font-size:11.5px;color:var(--muted);">Motore didattico pronto</span>
-        </div>
-      </div>
-      <button class="btn btn-sm" onclick="toggleTutorDrawer()">Chiudi ✕</button>
-    </div>
-
-    <div class="row-wrap" style="padding:8px 14px;border-bottom:1px solid var(--border);font-size:12px;">
-      <span style="color:var(--muted);">Stile:</span>
-      <button id="st-semplice" class="btn btn-primary btn-sm" onclick="setTutorStyle('semplice')">Passo-passo</button>
-      <button id="st-esempio" class="btn btn-sm" onclick="setTutorStyle('esempio')">Esempio pratico</button>
-      <button id="st-schema" class="btn btn-sm" onclick="setTutorStyle('schema')">Schema D/A</button>
-      <select id="tutor-voice-select" class="select" style="width:auto;padding:4px 7px;font-size:11.5px;margin-left:auto;" onchange="setTtsVoice(this.value)" title="Voce del Tutor">
-        <option value="Orus">🎙️ Orus</option>
-        <option value="Puck">🎙️ Puck</option>
-        <option value="Kore">🎙️ Kore</option>
-        <option value="Aoede">🎙️ Aoede</option>
-        <option value="browser">🔇 Locale</option>
-      </select>
-      <button class="btn btn-sm" style="padding:4px 7px;" onclick="stopTTS()" title="Ferma audio">⏹</button>
-    </div>
-
-    <div id="tutor-messages" class="tutor-msgs"></div>
-
-    <div class="tutor-foot">
-      <div class="row-wrap">
-        <button class="btn btn-sm" onclick="quickTutor('Come funziona Dare e Avere per Banca e Cassa?')">Banca/Cassa?</button>
-        <button class="btn btn-sm" onclick="quickTutor('Come registro un acquisto merci con IVA 22%?')">Acquisto + IVA?</button>
-        <button class="btn btn-sm" onclick="quickTutor('Come funziona liquidazione IVA e F24?')">IVA e F24?</button>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <input id="tutor-input" class="input" placeholder="Chiedi aiuto a Superman..." onkeydown="if(event.key==='Enter') sendTutorMsg()" />
-        <button id="tutor-send-btn" class="btn btn-primary" onclick="sendTutorMsg()">Invia</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="./piano_conti_ite.js"></script>
-  <script src="./app.js"></script>
-  <script src="./moduli_operativi.js"></script>
-  <script src="./chiusura_bilancio.js"></script>
-  <script src="./anagrafiche_partitari.js"></script>
   <script>
     (function () {
       'use strict';
-      let pmsManualOpen = null;
 
-      function isTourismContext() {
-        const classCode = (document.getElementById('inp-class-code')?.value || document.getElementById('hdr-role-badge')?.textContent || '').toUpperCase();
-        const azName = (document.getElementById('hdr-azienda-select')?.selectedOptions?.[0]?.textContent || '').toUpperCase();
-        return /\bTUR\b|TURISMO|ALBERGHIER/.test(classCode) || /HOTEL|RESORT|B&B|VILLAGGIO|AGRITURISMO/.test(azName);
+      const GUEST_SVG = `
+        <svg viewBox="0 0 64 64" style="width:100%;height:100%;" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="#f59e0b" opacity="0.16"/>
+          <path d="M16 32 C16 14, 48 14, 48 32 C48 44, 44 48, 44 48 L20 48 C20 48, 16 44, 16 32 Z" fill="#451a03"/>
+          <circle cx="32" cy="31" r="13" fill="#fed7aa"/>
+          <circle cx="27.5" cy="30" r="1.8" fill="#1e293b"/>
+          <circle cx="36.5" cy="30" r="1.8" fill="#1e293b"/>
+          <path d="M27 36 Q32 40.5 37 36" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+          <path d="M15 57 C18 45, 46 45, 49 57" fill="#e11d48"/>
+          <circle cx="32" cy="48" r="2.8" fill="#fde047"/>
+        </svg>`;
+
+      const RECEPTIONISTS = {
+        sofia: { name: 'Sofia', emoji: '👩‍💼' },
+        luca: { name: 'Luca', emoji: '👨‍💼' },
+        alex: { name: 'Alex', emoji: '🧑‍💼' }
+      };
+
+      const LANG_INFO = {
+        it: { label: '🇮🇹 Italiano', bcp: 'it-IT', voice: 'Aoede' },
+        en: { label: '🇬🇧 English', bcp: 'en-GB', voice: 'Kore' },
+        es: { label: '🇪🇸 Español', bcp: 'es-ES', voice: 'Aoede' }
+      };
+
+      const ROOMS = [
+        {
+          id: 'booking', num: 1, icon: '💻', img: './assets/tour/room1_booking.jpg',
+          shortTitle: '1. Prenotazioni', title: '1. Ufficio Prenotazioni (Booking Office)', phase: 'Pre-Arrivo',
+          subtitle: 'Verifica disponibilità sul Tableau, preventivo chiaro con imposta di soggiorno, caparra e Voucher.',
+          guestName: 'Carmen Morales (Chiamata Booking)',
+          hotspots: [
+            { id: 'b1', x: 35, y: 60, icon: '💻', label: 'Tableau PMS', hero: false, title: '💻 Tableau Disponibilità & Tariffe', body: 'Prima di confermare, controlla sempre il Tableau anti-overbooking nel PMS: la Junior Suite 204 è libera dal 14 al 16 giugno a € 140/notte (B&B).', tri: '🇮🇹 Disponibilità · 🇬🇧 Room availability · 🇪🇸 Disponibilidad' },
+            { id: 'b2', x: 50, y: 73, icon: '☎️', label: 'Chiamata Ospite!', hero: true, title: '☎️ Telefonata in Arrivo — Carmen Morales', body: 'Rispondi entro 3 squilli sorridendo (il sorriso si sente nella voce!), ascolta le richieste speciali (celiachia) e fai un preventivo trasparente.', tri: '🇮🇹 Buongiorno, Ufficio Prenotazioni · 🇬🇧 Reservations Desk · 🇪🇸 Departamento de Reservas' },
+            { id: 'b3', x: 70, y: 84, icon: '📒', label: 'Caparra & Voucher', hero: false, title: '📒 Caparra Confirmatoria & Cancellation Policy', body: 'Una prenotazione garantita prevede caparra (es. 30%) o carta a garanzia, termini chiari di cancellazione gratuita e invio scritto del Voucher.', tri: '🇮🇹 Caparra · 🇬🇧 Deposit · 🇪🇸 Señal / Depósito' },
+            { id: 'b4', x: 18, y: 44, icon: '🌊', label: 'Territorio & Vista', hero: false, title: '🌊 Valorizzare il Territorio nella Vendita', body: 'Descrivere la vista mare tra gli ulivi secolari e la colazione a km 0 aiuta il cliente a percepire il valore della Junior Suite rispetto a una camera standard.', tri: '🇮🇹 Vista mare · 🇬🇧 Sea view · 🇪🇸 Vistas al mar' }
+          ],
+          dialogue: {
+            it: 'Buongiorno! Vorremmo prenotare una Junior Suite per 2 notti dal 14 al 16 giugno per due persone, con colazione inclusa. Mio marito è celiaco: potete gestirlo? Quanto costa e come confermiamo?',
+            en: 'Good morning! We would like to book a Junior Suite for 2 nights from June 14th to 16th, bed and breakfast for two guests. My husband is gluten-free: can you arrange that? What is the rate and how do we confirm?',
+            es: '¡Buenos días! Queremos reservar una Junior Suite para 2 noches del 14 al 16 de junio para dos personas, con desayuno incluido. Mi marido es celíaco: ¿podéis gestionarlo? ¿Cuál es la tarifa y cómo confirmamos?'
+          },
+          glossary: [
+            { it: 'Caparra confirmatoria', en: 'Booking deposit', es: 'Señal / Depósito' },
+            { it: 'Colazione inclusa (B&B)', en: 'Bed & Breakfast', es: 'Alojamiento y desayuno' },
+            { it: 'Politica di cancellazione', en: 'Cancellation policy', es: 'Política de cancelación' }
+          ],
+          choices: [
+            {
+              quality: 'best', xp: 30, satDelta: +8, skill: 'accoglienza',
+              text: {
+                it: 'Confermo disponibilità della Junior Suite a € 140/notte (€ 280 totali, B&B) + € 2/ospite/notte di imposta di soggiorno. Annoto subito la celiachia nel CRM e invio il Voucher con caparra 30% e cancellazione gratuita fino a 7 giorni prima.',
+                en: 'We are delighted to confirm our Junior Suite at €140/night (€280 total, B&B) plus €2/guest/night city tax. I will record the gluten-free requirement in our CRM and send your Voucher with a 30% deposit and free cancellation up to 7 days prior.',
+                es: '¡Encantados! Confirmamos la Junior Suite a 140 €/noche (280 € total, B&B) más 2 €/persona/noche de tasa turística. Anoto la celiaquía en el CRM y le envío el bono con 30% de señal y cancelación gratuita hasta 7 días antes.'
+              },
+              feedback: 'Risposta da manuale! Tariffa trasparente, imposta di soggiorno separata, allergia registrata subito nel CRM e Voucher scritto.',
+              norm: '📘 Regola Front Office: l\'imposta di soggiorno va comunicata prima dell\'arrivo e le allergie vanno registrate subito in prenotazione.'
+            },
+            {
+              quality: 'mid', xp: 15, satDelta: 0, skill: 'accoglienza',
+              text: {
+                it: 'Sì, la camera è libera a € 280 totali. Per la colazione senza glutine ne parliamo quando arrivate in hotel. Intanto la blocco a voce.',
+                en: 'Yes, the room is available for €280 total. We can talk about the gluten-free breakfast when you arrive. I will hold it verbally for now.',
+                es: 'Sí, la habitación está libre por 280 €. Del desayuno sin gluten hablamos al llegar. De momento la bloqueo de palabra.'
+              },
+              feedback: 'Incompleta: bloccare a voce espone al rischio no-show e avvisare tardi la cucina crea disagi all\'ospite celiaco.',
+              norm: '⚠️ Conferma sempre per iscritto (Voucher) e trasmetti subito le allergie al reparto Ristorante.'
+            },
+            {
+              quality: 'bad', xp: 5, satDelta: -15, skill: 'accoglienza',
+              text: {
+                it: 'Costa € 280 non rimborsabili subito e purtroppo non garantiamo prodotti senza glutine a colazione.',
+                en: 'It costs €280 non-refundable right now and we cannot guarantee gluten-free breakfast.',
+                es: 'Cuesta 280 € no reembolsables ahora y no garantizamos desayuno sin gluten.'
+              },
+              feedback: 'Troppo rigido e poco ospitale: rischi di perdere subito una prenotazione ad alto valore.',
+              norm: '💡 Offri sempre soluzioni flessibili e attenzione agli allergeni (Reg. UE 1169/2011).'
+            }
+          ]
+        },
+        {
+          id: 'checkin', num: 2, icon: '🛎️', img: './assets/tour/room2_reception.jpg',
+          shortTitle: '2. Hall Reception', title: '2. Hall & Banco Reception (Check-in)', phase: 'Arrivo & TULPS',
+          subtitle: 'Accoglienza al banco, identificazione documenti (TULPS Art. 109), ISTAT C/59 e consegna chiavi.',
+          guestName: 'Carmen Morales (Al Banco Reception)',
+          hotspots: [
+            { id: 'r1', x: 16, y: 60, icon: '🛂', label: 'Alloggiati Web', hero: false, title: '🛂 PC Front Desk — Alloggiati Web (TULPS Art. 109)', body: 'Obbligo di legge in Italia: tutti gli ospiti vanno identificati con documento valido e trasmessi alla Questura entro 24 ore (entro 6 ore per soggiorni di 1 notte), insieme al modello ISTAT C/59.', tri: '🇮🇹 Schedina PS · 🇬🇧 Police registration · 🇪🇸 Parte de viajeros' },
+            { id: 'r2', x: 51, y: 76, icon: '🛎️', label: 'Arrivo Ospite!', hero: true, title: '🛎️ Accoglienza al Banco Reception', body: 'Alzati o accogli con contatto visivo e sorriso! Verifica la prenotazione di Carmen Morales e gestisci la richiesta sul secondo documento con cortesia.', tri: '🇮🇹 Benvenuti in hotel · 🇬🇧 Welcome to our hotel · 🇪🇸 ¡Bienvenidos al hotel!' },
+            { id: 'r3', x: 63, y: 74, icon: '🔑', label: 'Chiave Suite 204', hero: false, title: '🔑 Consegna Keycard & Privacy', body: 'Consegna la chiave magnetica indicando il numero di camera discretamente (mai ad alta voce se ci sono estranei vicini) e ricorda gli orari di colazione e Spa.', tri: '🇮🇹 Chiave magnetica · 🇬🇧 Key card · 🇪🇸 Tarjeta llave' },
+            { id: 'r4', x: 88, y: 66, icon: '📖', label: 'Welcome Kit', hero: false, title: '📖 Materiale Informativo & Esperienze', body: 'Offri la mappa del territorio, gli orari del ristorante e il Wi-Fi gratuito: il momento del check-in costruisce la prima impressione!', tri: '🇮🇹 Brochure informativa · 🇬🇧 Welcome guide · 🇪🇸 Folleto de bienvenida' }
+          ],
+          dialogue: {
+            it: 'Salve! Siamo i signori Morales-Ruiz, abbiamo la prenotazione della Junior Suite 204. Siamo un po\' stanchi dal viaggio: mio marito sta ancora parcheggiando l\'auto, posso darvi solo il mio documento adesso?',
+            en: 'Hello! We are Morales-Ruiz, we booked Junior Suite 204. We are quite tired from our trip: my husband is still parking the car, can I just give you my ID for now?',
+            es: '¡Hola! Somos Morales-Ruiz, tenemos reserva para la Junior Suite 204. Venimos cansados del viaje: mi marido está aparcando el coche, ¿puedo darle solo mi documento por ahora?'
+          },
+          glossary: [
+            { it: 'Documento d\'identità', en: 'ID card / Passport', es: 'DNI / Pasaporte' },
+            { it: 'Schedina Alloggiati (PS)', en: 'Police registration', es: 'Parte de viajeros' },
+            { it: 'Chiave magnetica', en: 'Key card', es: 'Tarjeta llave' }
+          ],
+          choices: [
+            {
+              quality: 'best', xp: 30, satDelta: +8, skill: 'normativa',
+              text: {
+                it: 'Benvenuti! Intanto registro subito il Suo documento e le consegno la chiave della 204 così può riposare; per legge (TULPS Art. 109) dovremo poi registrare anche quello di Suo marito oggi per Alloggiati Web. La colazione senza glutine è già confermata!',
+                en: 'Welcome! Let me register your ID now and hand you the key to Suite 204 so you can rest; by Italian law (TULPS Art. 109) we will also need your husband\'s ID today for Police registration. Your gluten-free breakfast is already confirmed!',
+                es: '¡Bienvenidos! Registro su documento ahora y le doy la llave de la Suite 204 para que descanse; por ley (TULPS Art. 109) necesitaremos también el documento de su marido hoy para el parte de viajeros. ¡El desayuno sin gluten ya está confirmado!'
+              },
+              feedback: 'Perfetto equilibrio tra calore umano e rispetto della legge! Accoglienza impeccabile senza infrangere il TULPS.',
+              norm: '🛂 TULPS Art. 109 + ISTAT C/59: vanno identificati tutti gli ospiti e trasmessi alla Questura entro 24h.'
+            },
+            {
+              quality: 'mid', xp: 15, satDelta: -2, skill: 'normativa',
+              text: {
+                it: 'No, non posso darle la chiave finché non arriva anche Suo marito col passaporto: aspettate qui in piedi.',
+                en: 'No, I cannot give you the key until your husband arrives with his passport: please wait standing here.',
+                es: 'No, no puedo darle la llave hasta que llegue su marido con el pasaporte: esperen aquí de pie.'
+              },
+              feedback: 'Norma giusta ma tono troppo brusco: in ospitalità si unisce sempre la regola alla gentilezza.',
+              norm: '💡 Fai accomodare l\'ospite o consegna la chiave ricordando di passare col secondo documento appena rientra.'
+            },
+            {
+              quality: 'bad', xp: 5, satDelta: -12, skill: 'normativa',
+              text: {
+                it: 'Nessun problema! Basta un solo documento per tutta la camera, quello di Suo marito non serve.',
+                en: 'No problem! One ID is enough for the whole room, we do not need your husband\'s document.',
+                es: '¡Sin problema! Con un solo documento para la habitación basta, el de su marido no hace falta.'
+              },
+              feedback: 'Errore normativo grave! Ogni ospite va registrato per la Pubblica Sicurezza.',
+              norm: '🚨 Violazione TULPS Art. 109: omettere la schedina Alloggiati comporta sanzioni per l\'albergatore.'
+            }
+          ]
+        },
+        {
+          id: 'housekeeping', num: 3, icon: '🛏️', img: './assets/tour/room3_suite.jpg',
+          shortTitle: '3. Suite & HK', title: '3. Junior Suite 204 & Housekeeping', phase: 'Soggiorno',
+          subtitle: 'Gestione empatica di un imprevisto (metodo L.A.S.T.), coordinamento governante e manutenzione.',
+          guestName: 'Carmen Morales (Chiama dalla Suite 204)',
+          hotspots: [
+            { id: 's1', x: 9, y: 74, icon: '☎️', label: 'Chiamata Reclamo!', hero: true, title: '☎️ Telefono Camera — Segnalazione Ospite', body: 'Carmen chiama dalla Suite 204: mancano gli asciugamani del secondo ospite e il climatizzatore emette un leggero ronzio. Applica il metodo L.A.S.T.!', tri: '🇮🇹 Gestione reclami · 🇬🇧 Complaint handling · 🇪🇸 Gestión de quejas' },
+            { id: 's2', x: 51, y: 58, icon: '🧺', label: 'Housekeeping', hero: false, title: '🧺 Biancheria & Controllo Governante', body: 'Invia subito la cameriera ai piani con il set spugne completo (entro 5 minuti) e aggiorna il log Housekeeping nel PMS!', tri: '🇮🇹 Asciugamani / Piani · 🇬🇧 Towels / Housekeeping · 🇪🇸 Toallas / Pisos' },
+            { id: 's3', x: 93, y: 29, icon: '🌡️', label: 'Clima 21°C', hero: false, title: '🌡️ Termostato & Manutenzione Tecnica', body: 'Apri subito un ticket al reparto Manutenzione per pulire il filtro/ventola del climatizzatore senza disturbare il riposo degli ospiti.', tri: '🇮🇹 Climatizzatore / Guasto · 🇬🇧 Air conditioning / Maintenance · 🇪🇸 Aire acondicionado / Mantenimiento' },
+            { id: 's4', x: 72, y: 56, icon: '🌅', label: 'Terrazza Suite', hero: false, title: '🌅 Servizio di Recupero (Service Recovery)', body: 'Un piccolo gesto di attenzione (es. aperitivo di benvenuto in terrazza) trasforma un reclamo in una recensione a 5 stelle!', tri: '🇮🇹 Aperitivo omaggio · 🇬🇧 Complimentary drink · 🇪🇸 Bebida de cortesía' }
+          ],
+          dialogue: {
+            it: 'Scusi reception, siamo appena entrati nella 204: la camera è bellissima, ma manca il set di asciugamani per il secondo ospite e il climatizzatore fa un leggero ronzio.',
+            en: 'Excuse me reception, we just entered Suite 204: the room is lovely, but the second guest\'s towel set is missing and the air conditioning is making a slight humming noise.',
+            es: 'Disculpe recepción, acabamos de entrar en la 204: la habitación es preciosa, pero falta el juego de toallas para el segundo huésped y el aire acondicionado hace un ligero zumbido.'
+          },
+          glossary: [
+            { it: 'Governante / Piani', en: 'Housekeeping', es: 'Departamento de pisos' },
+            { it: 'Manutenzione tecnica', en: 'Maintenance', es: 'Mantenimiento' },
+            { it: 'Gestione reclamo', en: 'Complaint handling', es: 'Gestión de quejas' }
+          ],
+          choices: [
+            {
+              quality: 'best', xp: 30, satDelta: +10, skill: 'problem',
+              text: {
+                it: 'La ringrazio per la segnalazione e mi scuso sinceramente! Mando subito l\'Housekeeping con gli asciugamani entro 5 minuti e il tecnico per il clima. Nel frattempo vi offriamo un aperitivo di benvenuto al Lounge Bar!',
+                en: 'Thank you for letting us know and please accept my sincere apologies! I am sending Housekeeping with towels within 5 minutes and our technician right away. Meanwhile, please enjoy a complimentary welcome drink at our Lounge Bar!',
+                es: '¡Gracias por avisarnos y le pido mil disculpas! Envío a pisos con las toallas en 5 minutos y al técnico enseguida. ¡Mientras tanto les invitamos a una bebida de bienvenida en el Lounge Bar!'
+              },
+              feedback: 'Eccellente applicazione del metodo L.A.S.T. (Listen, Apologize, Solve, Thank)! Hai trasformato un disservizio in fidelizzazione.',
+              norm: '🧹 Coordinamento Reparti: registra subito l\'intervento su Housekeeping/Manutenzione in HotelScuola PMS.'
+            },
+            {
+              quality: 'mid', xp: 15, satDelta: -3, skill: 'problem',
+              text: {
+                it: 'Appena la cameriera finisce il turno le porto gli asciugamani. Per il clima provi a spegnerlo e riaccenderlo.',
+                en: 'As soon as the maid finishes her shift I will bring the towels. For the AC, try turning it off and on.',
+                es: 'Cuando la camarera termine su turno le subo las toallas. Para el aire, pruebe a apagarlo y encenderlo.'
+              },
+              feedback: 'Troppo lento e poco professionale: le mancanze in camera vanno risolte entro 5–10 minuti.',
+              norm: '⚠️ Non lasciare mai al cliente il compito di risolvere un problema tecnico.'
+            },
+            {
+              quality: 'bad', xp: 5, satDelta: -18, skill: 'problem',
+              text: {
+                it: 'Impossibile, la camera risultava "Pulita" sul computer: forse gli asciugamani li avete spostati voi!',
+                en: 'Impossible, the room was marked "Clean" on our computer: maybe you misplaced the towels yourselves!',
+                es: 'Imposible, la habitación aparecía como "Limpia" en el ordenador: ¡a lo mejor los movieron ustedes!'
+              },
+              feedback: 'Mai contraddire o colpevolizzare l\'ospite!',
+              norm: '🚨 Regola d\'oro: ascolta sempre con empatia e assumiti la responsabilità della soluzione.'
+            }
+          ]
+        },
+        {
+          id: 'extras', num: 4, icon: '🍽️', img: './assets/tour/room4_restaurant_spa.jpg',
+          shortTitle: '4. Rist. & Spa', title: '4. Ristorante Gourmet & Centro Spa', phase: 'Servizi Extra',
+          subtitle: 'Gestione allergeni, Upselling consulenziale e addebito ordinato per reparto in Maincourante.',
+          guestName: 'Carmen Morales (Sala Ristorante & Spa)',
+          hotspots: [
+            { id: 'e1', x: 28, y: 78, icon: '📖', label: 'Menu & Dialogo!', hero: true, title: '📖 Menu Ristorante & Sicurezza Allergeni', body: 'Gli ospiti vogliono cenare con 2 menu degustazione (€ 30 ciascuno, uno senza glutine) e prenotare la Spa. Verifica allergeni e cogli l\'occasione di Upselling!', tri: '🇮🇹 Menu senza glutine · 🇬🇧 Gluten-free menu · 🇪🇸 Menú sin gluten' },
+            { id: 'e2', x: 47, y: 50, icon: '🫒', label: 'Buffet Km 0', hero: false, title: '🫒 Prodotti Tipici Km 0 & Food Cost', body: 'Nel reparto Ristorante di HotelScuola PMS ogni piatto ha il suo Food Cost % (target ideale 25–30%) e la lista allergeni (Reg. UE 1169/2011).', tri: '🇮🇹 Prodotti locali · 🇬🇧 Local produce · 🇪🇸 Productos locales' },
+            { id: 'e3', x: 76, y: 62, icon: '💆', label: 'Spa & Upselling', hero: false, title: '💆 Private Spa Suite — Opportunità di Upselling!', body: 'Proporre con garbo la Private Spa Suite di coppia (€ 55 con tisana bio) aumenta il ricavo medio per camera (RevPAR / TRevPAR) e la soddisfazione del cliente!', tri: '🇮🇹 Percorso benessere · 🇬🇧 Wellness spa · 🇪🇸 Circuito Spa' },
+            { id: 'e4', x: 95, y: 72, icon: '🧺', label: 'Kit Spa', hero: false, title: '🧺 Addebito in Camera (Maincourante)', body: 'Tutti gli extra di Ristorante e Spa vanno addebitati subito sul conto della Suite 204 distinti per reparto (IVA 10%).', tri: '🇮🇹 Addebito in camera · 🇬🇧 Charge to room · 🇪🇸 Cargar a la habitación' }
+          ],
+          dialogue: {
+            it: 'Stasera vorremmo cenare qui al ristorante dell\'hotel (due menu degustazione tipici, uno senza glutine, da € 30 ciascuno) e prenotare un percorso Spa di coppia domani mattina. Possiamo addebitare tutto sul conto della camera?',
+            en: 'Tonight we would like to dine at the hotel restaurant (two local tasting menus, one gluten-free, €30 each) and book a couple\'s Spa session tomorrow morning. Can we charge everything to our room bill?',
+            es: 'Esta noche nos gustaría cenar en el restaurante del hotel (dos menús degustación locales, uno sin gluten, de 30 € cada uno) y reservar un circuito Spa de pareja mañana por la mañana. ¿Podemos cargarlo todo a la cuenta de la habitación?'
+          },
+          glossary: [
+            { it: 'Addebito in camera', en: 'Charge to the room', es: 'Cargar a la habitación' },
+            { it: 'Allergeni alimentari', en: 'Food allergens', es: 'Alérgenos alimentarios' },
+            { it: 'Vendita aggiuntiva', en: 'Upselling', es: 'Venta adicional (Upselling)' }
+          ],
+          choices: [
+            {
+              quality: 'best', xp: 30, satDelta: +9, skill: 'vendita',
+              text: {
+                it: 'Certamente! Confermo i 2 menu degustazione (€ 60, avvisando lo Chef per il menu senza glutine) e vi propongo la Private Spa Suite di coppia con tisana bio (€ 55). Addebito tutto comodamente sulla Maincourante della 204!',
+                en: 'Certainly! I confirm the 2 tasting menus (€60, alerting our Chef for the gluten-free menu) and recommend our Private Spa Suite for two with organic tea (€55). I will post everything to Suite 204\'s folio!',
+                es: '¡Por supuesto! Confirmo los 2 menús degustación (60 €, avisando al Chef para la opción sin gluten) y les recomiendo nuestra Private Spa Suite de pareja con infusión bio (55 €). ¡Lo cargo todo en la cuenta de la 204!'
+              },
+              feedback: 'Grande vendita consulenziale (Upselling) + sicurezza alimentare + addebito perfetto in Maincourante (+€ 115,00 di extra)!',
+              norm: '📊 Maincourante: gli extra di Ristorante e Spa vanno registrati subito per reparto (IVA 10%).'
+            },
+            {
+              quality: 'mid', xp: 15, satDelta: +1, skill: 'vendita',
+              text: {
+                it: 'Segniamo € 60 per la cena in camera. Per la Spa però dovete passare in reception domani a chiedere.',
+                en: 'We will put €60 for dinner on your room. For the Spa, please go ask at reception tomorrow.',
+                es: 'Apuntamos 60 € de la cena en la habitación. Para el Spa deben ir a preguntar mañana a recepción.'
+              },
+              feedback: 'Hai perso un\'opportunità di upselling e costretto l\'ospite a un giro inutile tra i reparti.',
+              norm: '💡 In un PMS integrato Ristorante, Spa e Front Desk lavorano sullo stesso conto camera in tempo reale.'
+            },
+            {
+              quality: 'bad', xp: 5, satDelta: -10, skill: 'vendita',
+              text: {
+                it: 'No, gli extra vanno pagati solo in contanti subito al tavolo, non li addebitiamo in camera.',
+                en: 'No, extras must be paid in cash immediately at the table, never charged to the room.',
+                es: 'No, los extras se pagan solo en efectivo en la mesa, nunca los cargamos a la habitación.'
+              },
+              feedback: 'Poco comodo per il cliente: l\'addebito su camera aumenta i ricavi extra e rende la Maincourante completa.',
+              norm: '💡 Il conto unico di soggiorno (Maincourante) è il cuore operativo della contabilità alberghiera.'
+            }
+          ]
+        },
+        {
+          id: 'checkout', num: 5, icon: '🧾', img: './assets/tour/room5_checkout.jpg',
+          shortTitle: '5. Check-out', title: '5. Desk Check-out & Congedo', phase: 'Partenza & Fisco',
+          subtitle: 'Controllo Maincourante, IVA 10% + Art. 15 Imposta di Soggiorno, documento fiscale e fidelizzazione.',
+          guestName: 'Carmen Morales (Al Desk Check-out)',
+          hotspots: [
+            { id: 'c1', x: 21, y: 72, icon: '💳', label: 'POS & Pagamento', hero: false, title: '💳 Terminale POS & Incasso', body: 'Fai sempre visionare il dettaglio del conto PRIMA di passare la carta sul POS. Verifica anche eventuali caparre già versate da scalare!', tri: '🇮🇹 Pagamento con carta · 🇬🇧 Card payment · 🇪🇸 Pago con tarjeta' },
+            { id: 'c2', x: 48, y: 58, icon: '📊', label: 'Conto & Dialogo!', hero: true, title: '📊 Monitor Check-out — Riepilogo Maincourante', body: 'Alloggio € 280 + Extra Ristorante/Spa € 115 = € 395 (IVA 10% inclusa: Imp. € 359,09 + IVA € 35,91) + € 8,00 Imposta di Soggiorno (esclusa IVA Art. 15) = € 403,00.', tri: '🇮🇹 Conto della camera · 🇬🇧 Room bill / Folio · 🇪🇸 Cuenta de la habitación' },
+            { id: 'c3', x: 64, y: 69, icon: '🧾', label: 'Documento Fiscale', hero: false, title: '🧾 Documento Commerciale vs Fattura + ContaScuola', body: 'Per clienti privati si emette Documento Commerciale; per Aziende/P.IVA si emette Fattura Elettronica. Su HotelScuola PMS il documento passa automaticamente in Prima Nota su ContaScuola!', tri: '🇮🇹 Ricevuta / Fattura · 🇬🇧 Receipt / Invoice · 🇪🇸 Ticket / Factura' },
+            { id: 'c4', x: 82, y: 75, icon: '🫒', label: 'Omaggio & Saluto', hero: false, title: '🫒 Congedo, Omaggio Territoriale & Recensioni', body: 'Un piccolo omaggio di olio EVO locale e un saluto caloroso nella lingua dell\'ospite consolidano la reputazione online e il ritorno dell\'ospite (CRM)!', tri: '🇮🇹 Buon viaggio! · 🇬🇧 Safe travels! · 🇪🇸 ¡Buen viaje!' }
+          ],
+          dialogue: {
+            it: 'Buongiorno! Siamo stati benissimo, grazie di tutto! Siamo pronti per il check-out dalla 204. Paghiamo con carta come privati: possiamo verificare il conto prima del pagamento?',
+            en: 'Good morning! We had a wonderful stay, thank you for everything! We are ready to check out of Suite 204. We are paying by card as private guests: may we review the bill before paying?',
+            es: '¡Buenos días! Hemos estado de maravilla, ¡gracias por todo! Estamos listos para el check-out de la 204. Pagamos con tarjeta como particulares: ¿podemos revisar la cuenta antes de pagar?'
+          },
+          glossary: [
+            { it: 'Imposta di soggiorno (Art. 15)', en: 'City tax (VAT exempt)', es: 'Tasa turística (exenta IVA)' },
+            { it: 'Documento Commerciale', en: 'Fiscal receipt', es: 'Ticket / Recibo fiscal' },
+            { it: 'Buon viaggio / Recensione', en: 'Safe travels / Review', es: 'Buen viaje / Reseña' }
+          ],
+          choices: [
+            {
+              quality: 'best', xp: 30, satDelta: +10, skill: 'fisco',
+              text: {
+                it: 'Ecco la Maincourante: Soggiorno € 280 + Ristorante/Spa € 115 (€ 395 IVA 10% incl.) + € 8,00 Imposta di Soggiorno esclusa Art. 15 = € 403,00. Emetto Documento Commerciale, incasso con POS e invio la scrittura a ContaScuola. Buon rientro!',
+                en: 'Here is your folio: Stay €280 + Restaurant/Spa €115 (€395 incl. 10% VAT) + €8.00 City Tax (VAT exempt Art. 15) = €403.00. I will issue your Fiscal Receipt, process your card and thank you warmly. Safe travels!',
+                es: 'Aquí tiene el detalle: Estancia 280 € + Restaurante/Spa 115 € (395 € IVA 10% incl.) + 8,00 € Tasa Turística (exenta Art. 15) = 403,00 €. Emito el recibo fiscal, cobro con tarjeta y ¡les deseamos un feliz viaje!'
+              },
+              feedback: 'Chiusura da 10 e lode! Verifica preventiva del conto, IVA 10% corretta, Imposta di Soggiorno Art. 15 esclusa e Documento Commerciale emesso!',
+              norm: '🧾 Regola Fiscale: Alloggio e Ristorazione scontano IVA 10%; Imposta di Soggiorno esclusa Art. 15 DPR 633/72.'
+            },
+            {
+              quality: 'mid', xp: 15, satDelta: -2, skill: 'fisco',
+              text: {
+                it: 'Sono € 403,00 con IVA al 22% su tutto inclusa la tassa di soggiorno. Arrivederci.',
+                en: 'It is €403.00 with 22% VAT on everything including city tax. Goodbye.',
+                es: 'Son 403,00 € con 22% de IVA en todo incluida la tasa turística. Adiós.'
+              },
+              feedback: 'Errore fiscale: in Italia alloggio e ristorazione hanno IVA al 10% e l\'imposta di soggiorno è esclusa da IVA (Art. 15).',
+              norm: '⚠️ Ricorda: IVA 10% servizi alberghieri + Art. 15 escluso IVA per l\'imposta di soggiorno.'
+            },
+            {
+              quality: 'bad', xp: 5, satDelta: -14, skill: 'fisco',
+              text: {
+                it: 'Passi pure la carta sul POS, il dettaglio e la ricevuta non servono.',
+                en: 'Just tap your card, the itemized bill and receipt are not needed.',
+                es: 'Solo pase la tarjeta, el detalle y el recibo no hacen falta.'
+              },
+              feedback: 'Errore grave: il Documento Commerciale (o Fattura) va SEMPRE emesso anche pagando con POS.',
+              norm: '🚨 Obbligo fiscale: la ricevuta POS non sostituisce mai il Documento Commerciale o la Fattura.'
+            }
+          ]
+        }
+      ];
+
+      const state = {
+        lang: 'it',
+        rec: 'sofia',
+        roomIdx: 0,
+        answers: {},
+        visitedPins: new Set(),
+        showTr: false,
+        satisfaction: 80,
+        xp: 0,
+        skills: { accoglienza: 0, normativa: 0, problem: 0, vendita: 0, fisco: 0 }
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function renderStageAndThumbs() {
+        const rm = ROOMS[state.roomIdx];
+        const rec = RECEPTIONISTS[state.rec];
+
+        $('tl-photo').src = rm.img;
+        $('tl-photo').alt = rm.title;
+        $('tl-room-chip').textContent = `${rm.icon} ${rm.num}/5 · ${rm.title} (${rm.phase})`;
+        $('tl-avatar-badge').textContent = `${rec.emoji} ${rec.name} · Esplora i pallini sulla foto o rispondi qui sotto`;
+        $('tl-popover').classList.add('hidden');
+
+        // Pins ThingLink
+        $('tl-pins-layer').innerHTML = rm.hotspots.map((h) => {
+          const vis = state.visitedPins.has(h.id);
+          const cls = h.hero ? 'tl-pin hero' : (vis ? 'tl-pin visited' : 'tl-pin info');
+          return `
+            <button class="${cls}" data-pin="${h.id}" style="left:${h.x}%;top:${h.y}%;" title="${h.title}">
+              <span>${h.icon}</span>
+              <span class="tl-pin-label">${h.label}</span>
+            </button>`;
+        }).join('');
+
+        const visitedInRoom = rm.hotspots.filter((h) => state.visitedPins.has(h.id)).length;
+        $('tl-hotspot-hint').textContent = `📍 ${visitedInRoom}/${rm.hotspots.length} hotspot esplorati qui`;
+
+        // Thumbnails
+        $('tl-thumbs').innerHTML = ROOMS.map((r, idx) => {
+          const done = Boolean(state.answers[r.id]);
+          return `
+            <button class="tl-thumb ${idx === state.roomIdx ? 'active' : ''}" data-thumb="${idx}">
+              <img src="${r.img}" alt="${r.shortTitle}" loading="lazy" />
+              <div class="tl-thumb-cap">
+                <span>${r.shortTitle}</span>
+                <span>${done ? '✅' : r.icon}</span>
+              </div>
+            </button>`;
+        }).join('');
       }
 
-      function syncPmsInboxVisibility() {
-        const card = document.getElementById('pms-inbox-card');
-        const bar = document.getElementById('pms-smart-bar');
-        if (!card || !bar) return;
+      function openHotspotPopover(pinId) {
+        const rm = ROOMS[state.roomIdx];
+        const h = rm.hotspots.find((x) => x.id === pinId);
+        if (!h) return;
+        const firstVisit = !state.visitedPins.has(h.id);
+        state.visitedPins.add(h.id);
+        if (firstVisit) {
+          recalcTotals();
+          renderHeaderStats();
+        }
 
-        const isTur = isTourismContext();
-        const showCard = pmsManualOpen !== null ? pmsManualOpen : isTur;
+        $('pop-title').textContent = h.title;
+        $('pop-body').textContent = h.body;
+        $('pop-trilingual').textContent = h.tri;
+        $('pop-action-roleplay').classList.toggle('hidden', !h.hero);
+        $('tl-popover').classList.remove('hidden');
 
-        card.classList.toggle('hidden', !showCard);
+        // Aggiorna stato pin
+        const pinBtn = document.querySelector(`[data-pin="${h.id}"]`);
+        if (pinBtn && !h.hero) { pinBtn.classList.remove('info'); pinBtn.classList.add('visited'); }
+        const visitedInRoom = rm.hotspots.filter((x) => state.visitedPins.has(x.id)).length;
+        $('tl-hotspot-hint').textContent = `📍 ${visitedInRoom}/${rm.hotspots.length} hotspot esplorati qui`;
+      }
 
-        if (isTur && pmsManualOpen === null) {
-          bar.classList.add('hidden');
+      function renderHeaderStats() {
+        const totalPins = ROOMS.reduce((s, r) => s + r.hotspots.length, 0);
+        $('hdr-hotspots').textContent = `${state.visitedPins.size} / ${totalPins}`;
+        $('hdr-progress').textContent = `${Object.keys(state.answers).length} / ${ROOMS.length}`;
+        const satEl = $('hdr-sat');
+        satEl.textContent = `⭐ ${state.satisfaction}%`;
+        satEl.className = state.satisfaction >= 85 ? 'badge badge-ok' : (state.satisfaction >= 65 ? 'badge badge-warn' : 'badge badge-danger');
+        $('hdr-xp').textContent = `${state.xp} XP`;
+
+        document.querySelectorAll('.lang-pill').forEach((b) => b.classList.toggle('active', b.dataset.lang === state.lang));
+        document.querySelectorAll('.rec-pill').forEach((b) => b.classList.toggle('active', b.dataset.rec === state.rec));
+      }
+
+      function renderMaincourante() {
+        const rows = [];
+        let tot = 0;
+        let status = 'In prenotazione';
+        if (state.answers.booking) { rows.push({ v: '🛏️ Alloggio Suite 204 (2 notti B&B)', iva: 'IVA 10% incl.', imp: 280 }); tot += 280; status = 'Confermata'; }
+        if (state.answers.checkin) status = 'In Casa (TULPS OK)';
+        if (state.answers.housekeeping) rows.push({ v: '🍹 Aperitivo Benvenuto (Omaggio)', iva: 'Omaggio', imp: 0 });
+        if (state.answers.extras) {
+          rows.push({ v: '🍽️ Ristorante (2 Menu · 1 Gluten-Free)', iva: 'IVA 10% incl.', imp: 60 }); tot += 60;
+          if (state.answers.extras.quality === 'best') { rows.push({ v: '💆 Private Spa Suite Coppia', iva: 'IVA 10% incl.', imp: 55 }); tot += 55; }
+        }
+        if (state.answers.checkout) { rows.push({ v: '🏛️ Imposta Soggiorno (2×2 notti)', iva: 'Escl. Art. 15', imp: 8 }); tot += 8; status = '✅ Saldata'; }
+
+        $('mc-status-pill').textContent = status;
+        $('mc-rows').innerHTML = rows.length
+          ? rows.map((r) => `<tr><td>${r.v}</td><td style="color:var(--muted);">${r.iva}</td><td style="text-align:right;font-weight:700;">€ ${r.imp.toFixed(2).replace('.', ',')}</td></tr>`).join('')
+          : '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:12px;">Completa la Stanza 1 (Prenotazioni) per aprire il conto camera!</td></tr>';
+        $('mc-total').textContent = `€ ${tot.toFixed(2).replace('.', ',')}`;
+      }
+
+      function renderSkills() {
+        const items = [
+          { k: 'accoglienza', lbl: '🤝 Accoglienza & Booking' },
+          { k: 'normativa', lbl: '🛂 Normativa TULPS & ISTAT' },
+          { k: 'problem', lbl: '🧹 Problem Solving & HK' },
+          { k: 'vendita', lbl: '🍽️ Upselling & Maincourante' },
+          { k: 'fisco', lbl: '🧾 Check-out, IVA 10% & Art. 15' }
+        ];
+        $('skills-bars').innerHTML = items.map((it) => `
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>${it.lbl}</span><strong>${state.skills[it.k]}%</strong></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fg" style="width:${state.skills[it.k]}%;"></div></div>
+          </div>`).join('');
+      }
+
+      function renderAll() {
+        const rm = ROOMS[state.roomIdx];
+        const lInfo = LANG_INFO[state.lang];
+        const ans = state.answers[rm.id];
+
+        $('room-title').textContent = rm.title;
+        $('room-subtitle').textContent = rm.subtitle;
+        $('guest-avatar-box').innerHTML = GUEST_SVG;
+        $('guest-name-lbl').textContent = rm.guestName;
+        $('guest-lang-badge').textContent = lInfo.label;
+        $('guest-dialogue').textContent = `«${rm.dialogue[state.lang]}»`;
+
+        if (state.lang === 'it') {
+          $('btn-toggle-tr').classList.add('hidden');
+          $('guest-translation').classList.add('hidden');
         } else {
-          bar.classList.remove('hidden');
-          const badgeTxt = document.getElementById('pms-inbox-badge')?.textContent?.trim() || '';
-          const lbl = document.getElementById('pms-smart-label');
-          const btn = document.getElementById('btn-toggle-pms-box');
-          if (showCard) {
-            if (lbl) lbl.textContent = '🏨 Coda documenti alberghieri (PMS) aperta';
-            if (btn) btn.textContent = 'Nascondi coda PMS';
-          } else {
-            if (lbl) lbl.textContent = `📘 Profilo AFM / Aziendale attivo — Coda alberghiera PMS nascosta ${badgeTxt ? '(' + badgeTxt + ')' : ''}`;
-            if (btn) btn.textContent = '🏨 Mostra coda PMS';
-          }
+          $('btn-toggle-tr').classList.remove('hidden');
+          $('guest-translation').textContent = `🇮🇹 Traduzione: «${rm.dialogue.it}»`;
+          $('guest-translation').classList.toggle('hidden', !state.showTr);
+        }
+
+        $('glossary-body').innerHTML = rm.glossary.map((g) =>
+          `<tr><td><strong>${g.it}</strong></td><td>${g.en}</td><td style="color:var(--primary);font-weight:700;">${g.es}</td></tr>`
+        ).join('');
+
+        const labels = ['A', 'B', 'C'];
+        $('choices-box').innerHTML = rm.choices.map((ch, ci) => {
+          let cls = 'rp-choice';
+          if (ans && ci === ans.choiceIdx) cls += ' ' + ch.quality;
+          return `<button data-choice="${ci}" class="${cls}"><strong>[${labels[ci]}]</strong> ${ch.text[state.lang]}</button>`;
+        }).join('');
+
+        const fb = $('feedback-box');
+        if (ans) {
+          const ch = rm.choices[ans.choiceIdx];
+          fb.classList.remove('hidden');
+          fb.style.borderColor = ch.quality === 'best' ? '#16a34a' : (ch.quality === 'mid' ? '#d97706' : '#dc2626');
+          fb.style.background = ch.quality === 'best' ? '#f0fdf4' : (ch.quality === 'mid' ? '#fffbeb' : '#fef2f2');
+          $('feedback-title').textContent = ch.quality === 'best'
+            ? `🌟 Ottima scelta da Receptionist Pro! (+${ch.xp} XP)`
+            : (ch.quality === 'mid' ? `⚠️ Risposta parziale (+${ch.xp} XP)` : `🚨 Attenzione: errore operativo o normativo (+${ch.xp} XP)`);
+          $('feedback-text').textContent = ch.feedback;
+          $('feedback-norm').textContent = ch.norm;
+          $('btn-next-room').textContent = state.roomIdx < ROOMS.length - 1
+            ? `🚶 Vai a ${ROOMS[state.roomIdx + 1].shortTitle} →`
+            : '🎓 Apri Attestato Finale!';
+        } else {
+          fb.classList.add('hidden');
+        }
+
+        const allDone = Object.keys(state.answers).length === ROOMS.length;
+        $('diploma-panel').classList.toggle('hidden', !allDone);
+        if (allDone) {
+          const rec = RECEPTIONISTS[state.rec];
+          const bestCount = Object.values(state.answers).filter((a) => a.quality === 'best').length;
+          $('diploma-title').textContent = `🏆 ${rec.emoji} ${rec.name} — Receptionist ${bestCount >= 4 ? '5 Stelle Superior' : 'Operativo'} (${state.xp} XP)`;
+          $('diploma-summary').textContent = `Hai completato tutte le 5 stanze del Tour Interattivo in ${lInfo.label} esplorando ${state.visitedPins.size} hotspot con ${bestCount}/5 risposte eccellenti e soddisfazione ospite al ${state.satisfaction}%!`;
+        }
+
+        renderStageAndThumbs();
+        renderHeaderStats();
+        renderMaincourante();
+        renderSkills();
+      }
+
+      function recalcTotals() {
+        let sat = 80;
+        let xp = state.visitedPins.size * 5;
+        const sk = { accoglienza: 0, normativa: 0, problem: 0, vendita: 0, fisco: 0 };
+        ROOMS.forEach((rm) => {
+          const a = state.answers[rm.id];
+          if (!a) return;
+          const ch = rm.choices[a.choiceIdx];
+          sat += ch.satDelta;
+          xp += ch.xp;
+          sk[ch.skill] = ch.quality === 'best' ? 100 : (ch.quality === 'mid' ? 60 : 25);
+        });
+        state.satisfaction = Math.max(20, Math.min(100, sat));
+        state.xp = xp;
+        state.skills = sk;
+      }
+
+      // ---- AUDIO NEURALE GEMINI TRILINGUE + FALLBACK BROWSER ----
+      const audioCache = new Map();
+      let activeAudio = null;
+      let activeUtterance = null;
+      let speakTimer = null;
+      let abortCtrl = null;
+
+      function stopAudio() {
+        if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+        if (abortCtrl) { try { abortCtrl.abort(); } catch (_) {} abortCtrl = null; }
+        if (activeAudio) { try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {} activeAudio = null; }
+        activeUtterance = null;
+        if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+          window.speechSynthesis.cancel();
+        }
+        $('guest-avatar-box').classList.remove('speaking');
+      }
+
+      function speakBrowser(text, bcp, forceLocal = false) {
+        if (!('speechSynthesis' in window)) return;
+        const pref = bcp.slice(0, 2).toLowerCase();
+        const vs = (window.speechSynthesis.getVoices() || []).filter((v) => v.lang.toLowerCase().startsWith(pref));
+        const pool = forceLocal ? vs.filter((v) => v.localService) : vs;
+        const best = (pool.length ? pool : vs).slice().sort((a, b) => {
+          const sc = (v) => ((/natural|neural|online/i.test(v.name) ? 100 : 0) + (forceLocal ? (v.localService ? 80 : -50) : (/google/i.test(v.name) ? 80 : 30)));
+          return sc(b) - sc(a);
+        })[0];
+
+        const u = new SpeechSynthesisUtterance(text);
+        activeUtterance = u;
+        u.lang = bcp;
+        if (best) u.voice = best;
+        u.rate = 0.96;
+        u.onstart = () => {
+          $('guest-avatar-box').classList.add('speaking');
+          $('voice-status').textContent = best ? `🔊 Voce ${bcp}: ${best.name}` : `🔊 Voce ${bcp}`;
+        };
+        u.onend = () => { $('guest-avatar-box').classList.remove('speaking'); activeUtterance = null; };
+        u.onerror = () => {
+          $('guest-avatar-box').classList.remove('speaking');
+          if (!forceLocal) speakBrowser(text, bcp, true);
+        };
+        const run = () => {
+          try { window.speechSynthesis.resume(); } catch (_) {}
+          window.speechSynthesis.speak(u);
+        };
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          speakTimer = setTimeout(run, 90);
+        } else {
+          run();
         }
       }
 
-      window.togglePmsInboxManual = function () {
-        const card = document.getElementById('pms-inbox-card');
-        pmsManualOpen = card ? card.classList.contains('hidden') : true;
-        syncPmsInboxVisibility();
-      };
+      async function speakGuest() {
+        stopAudio();
+        const rm = ROOMS[state.roomIdx];
+        const lInfo = LANG_INFO[state.lang];
+        const text = rm.dialogue[state.lang];
+        const key = `${state.lang}::${rm.id}`;
 
-      const azSel = document.getElementById('hdr-azienda-select');
-      if (azSel) {
-        azSel.addEventListener('change', () => { pmsManualOpen = null; syncPmsInboxVisibility(); });
+        const playUrl = (url) => {
+          const a = new Audio(url);
+          activeAudio = a;
+          a.onplay = () => {
+            $('guest-avatar-box').classList.add('speaking');
+            $('voice-status').textContent = `✨ Voce Neurale Gemini (${lInfo.label})`;
+          };
+          a.onended = () => { $('guest-avatar-box').classList.remove('speaking'); activeAudio = null; };
+          a.onerror = () => { $('guest-avatar-box').classList.remove('speaking'); activeAudio = null; };
+          a.play().catch(() => speakBrowser(text, lInfo.bcp));
+        };
+
+        if (audioCache.has(key)) return playUrl(audioCache.get(key));
+
+        $('voice-status').textContent = `⏳ Genero voce naturale Gemini (${lInfo.label})...`;
+        abortCtrl = new AbortController();
+        try {
+          const res = await fetch('https://contascuola-app.vercel.app/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, voice: lInfo.voice, lang: lInfo.bcp }),
+            signal: abortCtrl.signal
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          audioCache.set(key, url);
+          playUrl(url);
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          speakBrowser(text, lInfo.bcp);
+        } finally {
+          abortCtrl = null;
+        }
       }
-      const badge = document.getElementById('pms-inbox-badge');
-      if (badge) {
-        new MutationObserver(syncPmsInboxVisibility).observe(badge, { childList: true, characterData: true, subtree: true });
-      }
-      window.addEventListener('DOMContentLoaded', syncPmsInboxVisibility);
-      setTimeout(syncPmsInboxVisibility, 350);
+
+      // ---- EVENTI ----
+      $('tl-pins-layer').addEventListener('click', (e) => {
+        const pin = e.target.closest('[data-pin]');
+        if (pin) openHotspotPopover(pin.dataset.pin);
+      });
+      $('pop-close').onclick = () => $('tl-popover').classList.add('hidden');
+      $('pop-action-roleplay').onclick = () => {
+        $('tl-popover').classList.add('hidden');
+        $('roleplay-anchor').scrollIntoView({ behavior: 'smooth' });
+        speakGuest();
+      };
+      $('tl-thumbs').addEventListener('click', (e) => {
+        const t = e.target.closest('[data-thumb]');
+        if (!t) return;
+        stopAudio();
+        state.roomIdx = Number(t.dataset.thumb);
+        state.showTr = false;
+        renderAll();
+      });
+      $('btn-prev-room').onclick = () => {
+        stopAudio();
+        state.roomIdx = (state.roomIdx - 1 + ROOMS.length) % ROOMS.length;
+        state.showTr = false;
+        renderAll();
+      };
+      $('btn-next-room-top').onclick = () => {
+        stopAudio();
+        state.roomIdx = (state.roomIdx + 1) % ROOMS.length;
+        state.showTr = false;
+        renderAll();
+      };
+      $('choices-box').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-choice]');
+        if (!btn) return;
+        const rm = ROOMS[state.roomIdx];
+        const ci = Number(btn.dataset.choice);
+        const ch = rm.choices[ci];
+        state.answers[rm.id] = { choiceIdx: ci, quality: ch.quality, xp: ch.xp };
+        recalcTotals();
+        renderAll();
+      });
+      $('btn-retry-room').onclick = () => {
+        delete state.answers[ROOMS[state.roomIdx].id];
+        recalcTotals();
+        renderAll();
+      };
+      $('btn-next-room').onclick = () => {
+        stopAudio();
+        if (state.roomIdx < ROOMS.length - 1) {
+          state.roomIdx += 1;
+          state.showTr = false;
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          $('diploma-panel').scrollIntoView({ behavior: 'smooth' });
+        }
+      };
+      $('lang-switcher').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-lang]');
+        if (!b) return;
+        stopAudio();
+        state.lang = b.dataset.lang;
+        state.showTr = false;
+        renderAll();
+      });
+      document.querySelectorAll('.rec-pill').forEach((b) => {
+        b.onclick = () => { state.rec = b.dataset.rec; renderAll(); };
+      });
+      $('btn-toggle-tr').onclick = () => {
+        state.showTr = !state.showTr;
+        $('guest-translation').classList.toggle('hidden', !state.showTr);
+      };
+      $('btn-speak-guest').onclick = speakGuest;
+      $('btn-stop-audio').onclick = stopAudio;
+      $('btn-reset-tour').onclick = () => {
+        stopAudio();
+        state.roomIdx = 0; state.answers = {}; state.visitedPins = new Set(); state.showTr = false;
+        recalcTotals(); renderAll();
+      };
+      document.querySelectorAll('.replay-lang-btn').forEach((b) => {
+        b.onclick = () => {
+          stopAudio();
+          state.lang = b.dataset.replayLang;
+          state.roomIdx = 0; state.answers = {}; state.showTr = false;
+          recalcTotals(); renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      });
+
+      if ('speechSynthesis' in window) { window.speechSynthesis.onvoiceschanged = () => {}; window.speechSynthesis.getVoices(); }
+      renderAll();
     })();
   </script>
 </body>

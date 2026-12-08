@@ -1762,9 +1762,280 @@
     $('m-btn-save-draft').onclick = () => submitSchedina(false);
   }
 
-  // ---- TAB 6: ECONOMATO ----
+  // ---- TAB 6: ECONOMATO & MAGAZZINO SCORTE / PUNTO DI RIORDINO ----
+  function getSeasonConfig() {
+    const val = $('scorte-stagione') ? $('scorte-stagione').value : 'bassa';
+    if (val === 'ferragosto') return { key: 'ferragosto', label: 'Ferragosto / Picco', mult: 2.5, extraLead: 1 };
+    if (val === 'media') return { key: 'media', label: 'Media Stagione', mult: 1.5, extraLead: 0 };
+    return { key: 'bassa', label: 'Bassa Stagione', mult: 1, extraLead: 0 };
+  }
+
+  function calcScortaMetrics(item, sCfg) {
+    const giac = Math.max(0, Number(item.giacenza) || 0);
+    const consBase = Math.max(0.1, Number(item.consumo_giornaliero) || 1);
+    const leadBase = Math.max(1, parseInt(item.lead_time_gg, 10) || 2);
+    const sicBase = Math.max(0, Number(item.scorta_sicurezza) || 0);
+    const parBase = Math.max(1, Number(item.par_stock) || 10);
+
+    const consStag = Math.round(consBase * sCfg.mult * 10) / 10;
+    const leadStag = leadBase + sCfg.extraLead;
+    const sicStag = Math.ceil(sicBase * (sCfg.mult > 1 ? Math.min(2, sCfg.mult * 0.8) : 1));
+    const rop = Math.ceil(consStag * leadStag + sicStag);
+    const parStag = Math.max(rop + Math.ceil(consStag * 2), Math.ceil(parBase * (sCfg.mult > 1 ? Math.min(2, sCfg.mult * 0.85) : 1)));
+    const qtaRiordino = Math.max(1, Math.ceil(parStag - giac));
+    const autonomiaGg = consStag > 0 ? Math.round((giac / consStag) * 10) / 10 : 99;
+
+    let stato = 'OK';
+    if (giac <= rop) stato = 'CRITICO';
+    else if (giac <= Math.ceil(rop * 1.25)) stato = 'ATTENZIONE';
+
+    return { giac, consStag, leadStag, sicStag, rop, parStag, qtaRiordino, autonomiaGg, stato };
+  }
+
+  function renderMagazzinoScorte() {
+    const all = (state.resortData && state.resortData.scorte) || [];
+    const sCfg = getSeasonConfig();
+    const repFilter = $('scorte-filter-reparto') ? $('scorte-filter-reparto').value : 'TUTTI';
+    const statoFilter = $('scorte-filter-stato') ? $('scorte-filter-stato').value : 'TUTTI';
+    const q = ($('scorte-search') ? $('scorte-search').value : '').trim().toLowerCase();
+
+    const enriched = all.map((item) => ({ item, m: calcScortaMetrics(item, sCfg) }));
+    const criticiCount = enriched.filter((x) => x.m.stato === 'CRITICO').length;
+    const fefoCount = enriched.filter((x) => x.item.deperibile).length;
+    const valoreTot = enriched.reduce((sum, x) => sum + x.m.giac * (Number(x.item.costo_unitario) || 0), 0);
+
+    if ($('scorte-kpis')) {
+      $('scorte-kpis').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Articoli in Magazzino</div><div class="kpi-val">${all.length}</div><div class="kpi-sub">${esc(sCfg.label)} (${sCfg.mult}×)</div></div>
+        <div class="kpi" style="${criticiCount > 0 ? 'border-color:#ef4444;background:#fef2f2;' : ''}"><div class="kpi-label">🔴 Sotto Punto di Riordino</div><div class="kpi-val" style="color:${criticiCount > 0 ? '#b91c1c' : '#15803d'};">${criticiCount}</div><div class="kpi-sub">${criticiCount > 0 ? 'Rischio rottura di stock!' : 'Scorte in sicurezza'}</div></div>
+        <div class="kpi"><div class="kpi-label">🥛 Freschi / FEFO (HACCP)</div><div class="kpi-val">${fefoCount}</div><div class="kpi-sub">Controllo scadenze attivo</div></div>
+        <div class="kpi"><div class="kpi-label">Valore Stimato Scorte</div><div class="kpi-val">${eur(valoreTot)}</div><div class="kpi-sub">Costo imponibile in giacenza</div></div>
+      `;
+    }
+
+    const filtered = enriched.filter(({ item, m }) => {
+      if (repFilter !== 'TUTTI' && item.reparto !== repFilter) return false;
+      if (statoFilter === 'CRITICO' && m.stato !== 'CRITICO') return false;
+      if (statoFilter === 'FEFO' && !item.deperibile) return false;
+      if (q) {
+        const hay = `${item.codice} ${item.nome} ${item.reparto} ${item.fornitore_abituale}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    // Ordina mettendo prima gli articoli critici sotto ROP!
+    const rank = { CRITICO: 0, ATTENZIONE: 1, OK: 2 };
+    filtered.sort((a, b) => (rank[a.m.stato] - rank[b.m.stato]) || String(a.item.reparto).localeCompare(String(b.item.reparto)) || String(a.item.codice).localeCompare(String(b.item.codice)));
+
+    const tbody = $('scorte-table-body');
+    if (!tbody) return;
+    if (!all.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align:center;padding:22px;color:var(--muted);">
+            <div style="font-size:0.95rem;margin-bottom:8px;">📦 Nessun articolo ancora caricato nel magazzino di questo resort.</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('btn-scorte-seed').click()">⚡ Carica subito i 18 Articoli Standard Resort (Uova, Latte, Carta Igienica, Caffè, Spa...)</button>
+          </td>
+        </tr>`;
+      return;
+    }
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px;">Nessun articolo corrisponde ai filtri selezionati.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(({ item, m }) => {
+      const badgeCls = m.stato === 'CRITICO' ? 'badge-danger' : (m.stato === 'ATTENZIONE' ? 'badge-warn' : 'badge-ok');
+      const statoLbl = m.stato === 'CRITICO' ? '🔴 RIORDINA' : (m.stato === 'ATTENZIONE' ? '🟡 ATTENZIONE' : '🟢 OK');
+      const fefoTag = item.deperibile
+        ? `<span class="badge badge-info" style="font-size:0.68rem;margin-left:4px;">🥛 FEFO${item.data_scadenza ? ' ' + esc(item.data_scadenza) : ''}</span>`
+        : '';
+      return `
+        <tr style="${m.stato === 'CRITICO' ? 'background:#fff5f5;' : ''}">
+          <td>
+            <strong>${esc(item.codice || '---')}</strong> · ${esc(item.nome)} ${fefoTag}
+            <div style="font-size:0.74rem;color:var(--muted);">${esc(item.fornitore_abituale || 'Fornitore generico')} · ${eur(item.costo_unitario)} / ${esc(item.unita)} (IVA ${item.aliquota_iva}%)</div>
+          </td>
+          <td><span style="font-size:0.78rem;font-weight:600;">${esc(item.reparto)}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;" data-scorta-mov="${item.id}" data-delta="-1" title="Scarico 1 unità al reparto">−</button>
+              <strong style="min-width:52px;text-align:center;">${m.giac} ${esc(item.unita)}</strong>
+              <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;" data-scorta-mov="${item.id}" data-delta="5" title="Carico rapido +5 unità">+5</button>
+            </div>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">Autonomia: <strong>${m.autonomiaGg} gg</strong></div>
+          </td>
+          <td style="font-size:0.8rem;">
+            <strong>${m.consStag}</strong> ${esc(item.unita)}/gg
+            <div style="font-size:0.72rem;color:var(--muted);">Consegna: ${m.leadStag} gg · Sic.: ${m.sicStag}</div>
+          </td>
+          <td style="font-size:0.8rem;">
+            ROP: <strong style="color:${m.stato === 'CRITICO' ? '#b91c1c' : 'var(--primary)'};">${m.rop} ${esc(item.unita)}</strong>
+            <div style="font-size:0.72rem;color:var(--muted);">Par Stock: ${m.parStag} ${esc(item.unita)}</div>
+          </td>
+          <td><span class="badge ${badgeCls}">${statoLbl}</span></td>
+          <td>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" class="btn ${m.stato === 'CRITICO' ? 'btn-primary' : 'btn-outline'} btn-sm" data-scorta-order="${item.id}" title="Precompila ordine Economato fino al Par Stock">🛒 +${m.qtaRiordino}</button>
+              <button type="button" class="btn btn-outline btn-sm" data-scorta-edit="${item.id}" title="Modifica parametri ROP / Par Stock">✏️</button>
+              <button type="button" class="btn btn-danger btn-sm" data-scorta-del="${item.id}" title="Elimina articolo">🗑️</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function precompileRdaFromScorta(item) {
+    const sCfg = getSeasonConfig();
+    const m = calcScortaMetrics(item, sCfg);
+    const qty = m.qtaRiordino;
+    const imp = Math.round(qty * (Number(item.costo_unitario) || 0) * 100) / 100;
+
+    if ($('rda-data') && !$('rda-data').value) $('rda-data').value = todayISO(0);
+    if ($('rda-reparto')) $('rda-reparto').value = item.reparto || 'Cucina & F&B';
+    if ($('rda-fornitore')) $('rda-fornitore').value = item.fornitore_abituale || 'Fornitore Resort S.r.l.';
+    if ($('rda-desc')) $('rda-desc').value = `Riordino ${item.codice ? '[' + item.codice + '] ' : ''}${item.nome} — Q.tà ${qty} ${item.unita} (${sCfg.label}, Par Stock ${m.parStag})`;
+    if ($('rda-imponibile')) $('rda-imponibile').value = imp > 0 ? imp.toFixed(2) : '10.00';
+    if ($('rda-iva')) $('rda-iva').value = String([4, 10, 22].includes(Number(item.aliquota_iva)) ? item.aliquota_iva : 10);
+    if ($('rda-scorta-id')) $('rda-scorta-id').value = String(item.id);
+    if ($('rda-scorta-qty')) $('rda-scorta-qty').value = String(qty);
+    if ($('rda-auto-carico')) $('rda-auto-carico').checked = true;
+    if ($('rda-scorta-label')) $('rda-scorta-label').textContent = `📥 Carica automaticamente +${qty} ${item.unita} di "${item.nome}" in magazzino alla conferma`;
+    if ($('rda-scorta-banner')) $('rda-scorta-banner').classList.remove('hidden');
+
+    updateRdaPreview();
+    const formEl = $('form-rda');
+    if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast(`Ordine precompilato per ${qty} ${item.unita} (${eur(imp)} + IVA ${item.aliquota_iva}%). Conferma per inviare a ContaScuola!`, 'ok');
+  }
+
+  function clearRdaScortaLink() {
+    if ($('rda-scorta-id')) $('rda-scorta-id').value = '';
+    if ($('rda-scorta-qty')) $('rda-scorta-qty').value = '';
+    if ($('rda-scorta-banner')) $('rda-scorta-banner').classList.add('hidden');
+  }
+
+  function openScortaModal(item) {
+    const isEdit = Boolean(item && item.id);
+    const it = item || {
+      codice: '', reparto: 'Cucina & F&B', nome: '', unita: 'pz',
+      giacenza: 10, consumo_giornaliero: 2, lead_time_gg: 2, scorta_sicurezza: 3, par_stock: 15,
+      costo_unitario: 10, aliquota_iva: 10, fornitore_abituale: '', deperibile: false, data_scadenza: ''
+    };
+    openModal(
+      isEdit ? `✏️ Modifica Articolo Magazzino (${it.codice || it.nome})` : '➕ Nuovo Articolo Magazzino & Punto di Riordino',
+      `
+        <form id="m-form-scorta">
+          <div class="form-grid">
+            <div class="field"><label>Codice</label><input id="ms-codice" type="text" value="${esc(it.codice)}" placeholder="Es. FB-07" /></div>
+            <div class="field"><label>Reparto</label>
+              <select id="ms-reparto">
+                ${['Cucina & F&B', 'Bar & Colazioni', 'Housekeeping & Lavanderia', 'Spa & Benessere', 'Manutenzione & Utenze'].map((r) => `<option value="${r}" ${it.reparto === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Descrizione Articolo *</label><input id="ms-nome" type="text" value="${esc(it.nome)}" required placeholder="Es. Uova fresche cat. A (vassoio 30 pz)" /></div>
+            <div class="field"><label>Unità di misura</label><input id="ms-unita" type="text" value="${esc(it.unita)}" placeholder="vassoi, lt, pacchi..." /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Giacenza attuale</label><input id="ms-giac" type="number" step="0.5" min="0" value="${it.giacenza}" required /></div>
+            <div class="field"><label>Consumo medio / giorno (1×)</label><input id="ms-cons" type="number" step="0.1" min="0.1" value="${it.consumo_giornaliero}" required /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Lead Time consegna (giorni)</label><input id="ms-lead" type="number" min="1" max="30" value="${it.lead_time_gg}" required /></div>
+            <div class="field"><label>Scorta di Sicurezza</label><input id="ms-sic" type="number" step="0.5" min="0" value="${it.scorta_sicurezza}" required /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Par Stock (Scorta Obiettivo)</label><input id="ms-par" type="number" step="1" min="1" value="${it.par_stock}" required /></div>
+            <div class="field"><label>Costo Unitario (€ imponibile)</label><input id="ms-costo" type="number" step="0.01" min="0" value="${it.costo_unitario}" required /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Aliquota IVA (%)</label>
+              <select id="ms-iva">
+                <option value="4" ${Number(it.aliquota_iva) === 4 ? 'selected' : ''}>4% (Beni prima necessità)</option>
+                <option value="10" ${Number(it.aliquota_iva) === 10 ? 'selected' : ''}>10% (Alimentari / Servizi)</option>
+                <option value="22" ${Number(it.aliquota_iva) === 22 ? 'selected' : ''}>22% (Aliquota ordinaria)</option>
+              </select>
+            </div>
+            <div class="field"><label>Fornitore abituale</label><input id="ms-forn" type="text" value="${esc(it.fornitore_abituale)}" placeholder="Es. Caseificio del Sud S.r.l." /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field" style="display:flex;align-items:center;gap:8px;padding-top:18px;">
+              <input id="ms-dep" type="checkbox" ${it.deperibile ? 'checked' : ''} />
+              <label for="ms-dep" style="margin:0;cursor:pointer;">🥛 Articolo deperibile (regola FEFO / HACCP)</label>
+            </div>
+            <div class="field"><label>Data scadenza lotto (opz.)</label><input id="ms-scad" type="date" value="${esc(it.data_scadenza || '')}" /></div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-close').click()">Annulla</button>
+            <button type="submit" class="btn btn-primary">💾 Salva Articolo</button>
+          </div>
+        </form>
+      `
+    );
+
+    $('m-form-scorta').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const res = await api('scorte_save', {
+          resort_id: state.activeResort.id,
+          item: {
+            id: isEdit ? item.id : undefined,
+            codice: $('ms-codice').value,
+            reparto: $('ms-reparto').value,
+            nome: $('ms-nome').value,
+            unita: $('ms-unita').value,
+            giacenza: Number($('ms-giac').value),
+            consumo_giornaliero: Number($('ms-cons').value),
+            lead_time_gg: Number($('ms-lead').value),
+            scorta_sicurezza: Number($('ms-sic').value),
+            par_stock: Number($('ms-par').value),
+            costo_unitario: Number($('ms-costo').value),
+            aliquota_iva: Number($('ms-iva').value),
+            fornitore_abituale: $('ms-forn').value,
+            deperibile: $('ms-dep').checked,
+            data_scadenza: $('ms-scad').value
+          }
+        });
+        if (res.migration_needed) {
+          toast('Esegui prima schema_magazzino_pms.sql in Supabase SQL Editor.', 'err');
+          return;
+        }
+        state.resortData.scorte = res.scorte || [];
+        closeModal();
+        renderMagazzinoScorte();
+        toast(isEdit ? 'Articolo magazzino aggiornato!' : 'Nuovo articolo aggiunto al magazzino!', 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+  }
+
+  function exportScorteCsv() {
+    const all = (state.resortData && state.resortData.scorte) || [];
+    if (!all.length) { toast('Nessuna scorta da esportare.', 'err'); return; }
+    const sCfg = getSeasonConfig();
+    const header = ['Codice', 'Reparto', 'Articolo', 'Unita', 'Giacenza', 'Consumo_gg_Stagione', 'Lead_Time_gg', 'Punto_Riordino_ROP', 'Par_Stock', 'Stato', 'Qta_Riordino', 'Costo_Unitario', 'IVA_%', 'Fornitore', 'FEFO_Deperibile', 'Scadenza'];
+    const rows = all.map((it) => {
+      const m = calcScortaMetrics(it, sCfg);
+      return [it.codice, it.reparto, it.nome, it.unita, m.giac, m.consStag, m.leadStag, m.rop, m.parStag, m.stato, m.qtaRiordino, it.costo_unitario, it.aliquota_iva, it.fornitore_abituale, it.deperibile ? 'SI' : 'NO', it.data_scadenza || ''];
+    });
+    const csv = '\uFEFF' + [header, ...rows].map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `scorte_rop_${(state.activeResort?.slug || 'resort')}_${sCfg.key}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('CSV Scorte & Punto di Riordino esportato!', 'ok');
+  }
+
   function renderEconomato() {
     if (!$('rda-data').value) $('rda-data').value = todayISO(0);
+    renderMagazzinoScorte();
     const list = state.resortData.richieste_acquisto || [];
     $('rda-table-body').innerHTML = list.length
       ? list.map((x) => {
@@ -2782,15 +3053,26 @@
         imponibile: Number($('rda-imponibile').value) || 0,
         aliquota_iva: Number($('rda-iva').value) || 10
       };
+      const linkedScortaId = Number($('rda-scorta-id')?.value || 0);
+      const linkedQty = Number($('rda-scorta-qty')?.value || 0);
+      const autoCarico = Boolean($('rda-auto-carico')?.checked);
       try {
         const res = await api('save_rda', { resort_id: state.activeResort.id, rda, invia_subito: inviaSubito });
+        let restockedNote = '';
+        if (linkedScortaId && linkedQty > 0 && autoCarico) {
+          try {
+            await api('scorte_movimento', { resort_id: state.activeResort.id, item_id: linkedScortaId, delta: linkedQty });
+            restockedNote = ` (+${linkedQty} caricati in magazzino!)`;
+          } catch (_) {}
+        }
         $('rda-fornitore').value = '';
         $('rda-desc').value = '';
         $('rda-imponibile').value = '';
+        clearRdaScortaLink();
         updateRdaPreview();
         toast(inviaSubito && res.bridge?.inviato
-          ? `Fattura passiva ${res.rda.numero_fattura_passiva} inviata in Prima Nota ContaScuola!`
-          : `Richiesta ${res.rda.codice_rda} salvata!`, 'ok');
+          ? `Fattura passiva ${res.rda.numero_fattura_passiva} inviata in Prima Nota ContaScuola!${restockedNote}`
+          : `Richiesta ${res.rda.codice_rda} salvata!${restockedNote}`, 'ok');
         await openResortPms(state.activeResort.id);
       } catch (err) {
         toast(err.message, 'err');
@@ -2798,6 +3080,104 @@
     };
     $('form-rda').onsubmit = (e) => { e.preventDefault(); submitRda(true); };
     $('btn-rda-draft').onclick = () => submitRda(false);
+    if ($('btn-rda-clear-scorta')) $('btn-rda-clear-scorta').onclick = clearRdaScortaLink;
+
+    // Magazzino Scorte, Par Stock & Punto di Riordino (Alta Stagione)
+    if ($('scorte-stagione')) $('scorte-stagione').onchange = renderMagazzinoScorte;
+    if ($('scorte-filter-reparto')) $('scorte-filter-reparto').onchange = renderMagazzinoScorte;
+    if ($('scorte-filter-stato')) $('scorte-filter-stato').onchange = renderMagazzinoScorte;
+    if ($('scorte-search')) $('scorte-search').oninput = renderMagazzinoScorte;
+    if ($('btn-scorte-new')) $('btn-scorte-new').onclick = () => openScortaModal(null);
+    if ($('btn-scorte-csv')) $('btn-scorte-csv').onclick = exportScorteCsv;
+
+    if ($('btn-scorte-seed')) {
+      $('btn-scorte-seed').onclick = async () => {
+        if (!state.activeResort) return;
+        try {
+          const res = await api('scorte_seed_default', { resort_id: state.activeResort.id });
+          if (res.migration_needed) {
+            const b = $('scorte-migration-banner');
+            if (b) {
+              b.innerHTML = '⚠️ <strong>Migrazione SQL richiesta una sola volta:</strong> esegui <code>schema_magazzino_pms.sql</code> in Supabase → SQL Editor per attivare il magazzino cloud e i 18 articoli resort.';
+              b.classList.remove('hidden');
+            }
+            toast('Esegui prima schema_magazzino_pms.sql in Supabase SQL Editor.', 'err');
+            return;
+          }
+          if ($('scorte-migration-banner')) $('scorte-migration-banner').classList.add('hidden');
+          state.resortData.scorte = res.scorte || [];
+          renderMagazzinoScorte();
+          toast(res.inserted > 0
+            ? `Caricati ${res.inserted} articoli standard resort da Supabase! Prova a selezionare "Ferragosto" per vedere gli allarmi ROP.`
+            : 'Tutti i 18 articoli standard sono già presenti nel magazzino di questo resort.', 'ok');
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+    }
+
+    if ($('btn-scorte-sim-day')) {
+      $('btn-scorte-sim-day').onclick = async () => {
+        if (!state.activeResort) return;
+        const list = (state.resortData && state.resortData.scorte) || [];
+        if (!list.length) { toast('Carica prima gli articoli di magazzino!', 'err'); return; }
+        const sCfg = getSeasonConfig();
+        try {
+          const res = await api('scorte_simula_giorno', { resort_id: state.activeResort.id, moltiplicatore: sCfg.mult });
+          state.resortData.scorte = res.scorte || [];
+          renderMagazzinoScorte();
+          const crit = state.resortData.scorte.filter((it) => calcScortaMetrics(it, sCfg).stato === 'CRITICO').length;
+          toast(`Simulata 1 giornata di consumi (${sCfg.label} ${sCfg.mult}×). Articoli sotto Punto di Riordino: ${crit}!`, crit > 0 ? 'warn' : 'ok');
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+    }
+
+    if ($('scorte-table-body')) {
+      $('scorte-table-body').onclick = async (e) => {
+        const list = (state.resortData && state.resortData.scorte) || [];
+        const movBtn = e.target.closest('[data-scorta-mov]');
+        if (movBtn) {
+          const itemId = Number(movBtn.dataset.scortaMov);
+          const delta = Number(movBtn.dataset.delta);
+          try {
+            const res = await api('scorte_movimento', { resort_id: state.activeResort.id, item_id: itemId, delta });
+            state.resortData.scorte = res.scorte || [];
+            renderMagazzinoScorte();
+            toast(delta < 0 ? `Scarico reparto registrato (giacenza: ${res.nuova_giacenza})` : `Carico rapido +${delta} registrato (giacenza: ${res.nuova_giacenza})`, 'ok');
+          } catch (err) {
+            toast(err.message, 'err');
+          }
+          return;
+        }
+        const ordBtn = e.target.closest('[data-scorta-order]');
+        if (ordBtn) {
+          const item = list.find((x) => Number(x.id) === Number(ordBtn.dataset.scortaOrder));
+          if (item) precompileRdaFromScorta(item);
+          return;
+        }
+        const editBtn = e.target.closest('[data-scorta-edit]');
+        if (editBtn) {
+          const item = list.find((x) => Number(x.id) === Number(editBtn.dataset.scortaEdit));
+          if (item) openScortaModal(item);
+          return;
+        }
+        const delBtn = e.target.closest('[data-scorta-del]');
+        if (delBtn) {
+          const itemId = Number(delBtn.dataset.scortaDel);
+          if (!confirm('Eliminare questo articolo dal magazzino del resort?')) return;
+          try {
+            const res = await api('scorte_delete', { resort_id: state.activeResort.id, item_id: itemId });
+            state.resortData.scorte = res.scorte || [];
+            renderMagazzinoScorte();
+            toast('Articolo eliminato dal magazzino.', 'ok');
+          } catch (err) {
+            toast(err.message, 'err');
+          }
+        }
+      };
+    }
 
     // Config Identità Resort
     $('form-resort-identity').onsubmit = async (e) => {

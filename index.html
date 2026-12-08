@@ -24,13 +24,14 @@
       <button id="btn-nav-hub" class="btn btn-ghost-light btn-sm hidden">🏠 Hub Classe</button>
       <button id="btn-nav-booking" class="btn btn-ghost-light btn-sm hidden">🌐 Booking Classe</button>
       <a href="/tour_hotel.html" class="btn btn-ghost-light btn-sm">🏛️ Tour Hotel (IT/EN/ES)</a>
-<a href="ponte_hotel.html" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: #0284c7; color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: none;">
-  <span>🏨</span>
-  <span>Ponte Hotel</span>
-</a>
+      <a href="/ponte_hotel.html" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: #0284c7; color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: none;">
+        <span>🏨</span>
+        <span>Ponte Hotel</span>
+      </a>
       <a href="/escape_hotel.html" class="btn btn-ghost-light btn-sm">🔐 Escape Room (6)</a>
-<a href="https://notebooklm.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm">🎬 Video &amp; Slide PD ↗</a>
+      <a href="https://notebooklm.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm">🎬 Video &amp; Slide PD ↗</a>
       <a href="https://contascuola-app.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm">📊 ContaScuola ↗</a>
+      <a href="https://contascuola-app.vercel.app/help" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm" title="Centro Guida, FAQ e Manuali Docenti &amp; Studenti">❓ Help &amp; Guide ↗</a>
       <button id="btn-nav-docente" class="btn btn-ghost-light btn-sm">🎓 Docente</button>
       <button id="btn-logout" class="btn btn-ghost-light btn-sm hidden">🚪 Esci</button>
     </div>
@@ -454,8 +455,72 @@
         </div>
       </div>
 
-      <!-- TAB 6: ECONOMATO (CICLO PASSIVO -> CONTASCUOLA) -->
+      <!-- TAB 6: ECONOMATO (MAGAZZINO SCORTE & PUNTO DI RIORDINO + CICLO PASSIVO -> CONTASCUOLA) -->
       <div id="tab-economato" class="tab-panel hidden">
+        <!-- CRUSCOTTO MAGAZZINO REPARTI, PAR STOCK & PUNTO DI RIORDINO -->
+        <div class="card" style="margin-bottom:16px;border-left:4px solid var(--primary);">
+          <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3 class="card-title">📦 Magazzino Reparti, Par Stock &amp; Punto di Riordino (ROP)</h3>
+              <div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">
+                Formula operativa: <strong>Punto di Riordino = (Consumo/gg × Stagione × Lead Time) + Scorta Sicurezza</strong> · Regola <strong>FEFO</strong> per freschi &amp; HACCP
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="btn-scorte-seed" class="btn btn-primary btn-sm">⚡ Carica 18 Articoli Resort</button>
+              <button type="button" id="btn-scorte-sim-day" class="btn btn-accent btn-sm" title="Simula una giornata di prelievi di tutti i reparti in base alla stagione selezionata">📉 Simula 1 Giorno Consumi</button>
+              <button type="button" id="btn-scorte-new" class="btn btn-outline btn-sm">➕ Nuovo Articolo</button>
+              <button type="button" id="btn-scorte-csv" class="btn btn-outline btn-sm">📄 CSV Scorte</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="scorte-kpis" style="margin-bottom:12px;"></div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-radius:10px;background:var(--surface-soft);margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:0.82rem;">📅 Stagione:</strong>
+              <select id="scorte-stagione" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-weight:700;font-size:0.82rem;">
+                <option value="bassa">🌱 Bassa Stagione (Consumi 1× · Lead Time standard)</option>
+                <option value="media">☀️ Media Stagione (Consumi 1,5× · Occupazione 75%)</option>
+                <option value="ferragosto">🔥 Ferragosto / Picco (Consumi 2,5× · Lead Time +1 gg)</option>
+              </select>
+            </div>
+            <select id="scorte-filter-reparto" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:0.82rem;">
+              <option value="TUTTI">Tutti i reparti</option>
+              <option value="Cucina & F&B">🍳 Cucina &amp; F&amp;B</option>
+              <option value="Bar & Colazioni">☕ Bar &amp; Colazioni</option>
+              <option value="Housekeeping & Lavanderia">🧹 Housekeeping &amp; Lavanderia</option>
+              <option value="Spa & Benessere">💆 Spa &amp; Benessere</option>
+              <option value="Manutenzione & Utenze">🔧 Manutenzione &amp; Utenze</option>
+            </select>
+            <select id="scorte-filter-stato" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:0.82rem;">
+              <option value="TUTTI">Tutti gli stati</option>
+              <option value="CRITICO">🔴 Solo Sotto Punto di Riordino</option>
+              <option value="FEFO">🥛 Solo Freschi / FEFO</option>
+            </select>
+            <input id="scorte-search" type="search" placeholder="🔎 Cerca uova, latte, carta igienica..." style="flex:1;min-width:170px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:0.82rem;" />
+          </div>
+
+          <div id="scorte-migration-banner" class="info-banner hidden" style="background:#fef3c7;border-color:#f59e0b;color:#78350f;margin-bottom:10px;"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cod. / Articolo</th>
+                  <th>Reparto</th>
+                  <th>Giacenza</th>
+                  <th>Cons./gg · Lead</th>
+                  <th>Punto Riordino (ROP) / Par</th>
+                  <th>Stato</th>
+                  <th>Azioni &amp; Riordino</th>
+                </tr>
+              </thead>
+              <tbody id="scorte-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="split-2">
           <div class="card">
             <div class="card-header">
@@ -465,6 +530,8 @@
               <strong>Ponte Nativo Ciclo Passivo:</strong> ogni acquisto inviato da Economato compare istantaneamente nella <strong>Prima Nota di ContaScuola</strong> pronto per la registrazione in Partita Doppia!
             </div>
             <form id="form-rda">
+              <input id="rda-scorta-id" type="hidden" value="" />
+              <input id="rda-scorta-qty" type="hidden" value="" />
               <div class="form-grid">
                 <div class="field">
                   <label for="rda-data">Data Documento</label>
@@ -474,6 +541,7 @@
                   <label for="rda-reparto">Reparto Richiedente</label>
                   <select id="rda-reparto">
                     <option value="Cucina & F&B">Cucina & F&B</option>
+                    <option value="Bar & Colazioni">Bar & Colazioni</option>
                     <option value="Housekeeping & Lavanderia">Housekeeping & Lavanderia</option>
                     <option value="Spa & Benessere">Spa & Benessere</option>
                     <option value="Manutenzione & Utenze">Manutenzione & Utenze</option>
@@ -502,6 +570,13 @@
                     <option value="22">22% (Aliquota ordinaria)</option>
                   </select>
                 </div>
+              </div>
+              <div id="rda-scorta-banner" class="hidden" style="padding:8px 10px;border-radius:9px;background:#dcfce7;border:1px solid #86efac;color:#14532d;font-size:0.8rem;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;">
+                  <input id="rda-auto-carico" type="checkbox" checked />
+                  <span id="rda-scorta-label">📥 Carica automaticamente la merce in magazzino alla conferma</span>
+                </label>
+                <button type="button" id="btn-rda-clear-scorta" class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:0.74rem;">✕ Scollega</button>
               </div>
               <div id="rda-preview" style="padding:10px;background:var(--surface-soft);border-radius:10px;font-size:0.85rem;margin-bottom:12px;">
                 Imponibile: <strong>€ 0,00</strong> · IVA: <strong>€ 0,00</strong> · Totale: <strong>€ 0,00</strong>
@@ -934,8 +1009,8 @@
 
   <!-- TOASTS -->
   <div id="toast-container" class="toast-container"></div>
-<script src="/adaptive_tutor_pms.js"></script>
-<script src="ponte_autocorrezione.js"></script>
+  <script src="/adaptive_tutor_pms.js"></script>
+  <script src="/ponte_autocorrezione.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

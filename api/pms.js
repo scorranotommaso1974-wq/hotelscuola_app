@@ -491,7 +491,7 @@ module.exports = async function handler(req, res) {
       if (!isResortMember(resort, codiceStudente, teacherPin)) {
         return res.status(403).json({ error: 'Non fai parte del team di questo resort. Chiedi il Codice Invito o usa la Vetrina Booking.' });
       }
-      const [prenotazioni, alloggiati, istat, fatture, richieste_acquisto, reparti_log, class_wallets, clienti] = await Promise.all([
+      const [prenotazioni, alloggiati, istat, fatture, richieste_acquisto, reparti_log, class_wallets, clienti, scorte] = await Promise.all([
         sbFetch(cfg, 'pms_prenotazioni', 'GET', `resort_id=eq.${resortId}&order=created_at.desc`),
         sbFetch(cfg, 'pms_alloggiati', 'GET', `resort_id=eq.${resortId}&order=created_at.desc`),
         sbFetch(cfg, 'pms_istat', 'GET', `resort_id=eq.${resortId}&order=data_registrazione.desc`),
@@ -499,7 +499,8 @@ module.exports = async function handler(req, res) {
         sbFetch(cfg, 'pms_richieste_acquisto', 'GET', `resort_id=eq.${resortId}&order=created_at.desc`),
         sbFetch(cfg, 'pms_reparti_log', 'GET', `resort_id=eq.${resortId}&order=created_at.desc&limit=100`),
         sbFetch(cfg, 'pms_wallet', 'GET', `codice_classe=eq.${encodeURIComponent(resort.codice_classe)}&order=codice_studente.asc`),
-        sbFetch(cfg, 'pms_clienti', 'GET', `resort_id=eq.${resortId}&order=nominativo.asc`).catch(() => [])
+        sbFetch(cfg, 'pms_clienti', 'GET', `resort_id=eq.${resortId}&order=nominativo.asc`).catch(() => []),
+        sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&order=reparto.asc,codice.asc`).catch(() => [])
       ]);
       return res.status(200).json({
         ok: true,
@@ -511,7 +512,8 @@ module.exports = async function handler(req, res) {
         richieste_acquisto,
         reparti_log,
         class_wallets,
-        clienti
+        clienti,
+        scorte
       });
     }
 
@@ -1488,6 +1490,205 @@ module.exports = async function handler(req, res) {
       const cls = cleanCode(body.codice_classe || codiceClasse || 'CLASSE');
       await sbFetch(cfg, 'escape_leaderboard', 'DELETE', `escape_key=eq.${encodeURIComponent(escKey)}&codice_classe=eq.${encodeURIComponent(cls)}`);
       return res.status(200).json({ ok: true });
+    }
+
+    // ------------------------------------------------------------------------
+    // 14. MAGAZZINO REPARTI, PAR STOCK & PUNTO DI RIORDINO (ALTA STAGIONE)
+    // ------------------------------------------------------------------------
+    if (action === 'scorte_seed_default') {
+      const resortId = Number(body.resort_id);
+      if (!resortId) return res.status(400).json({ error: 'resort_id mancante' });
+      const rows = await sbFetch(cfg, 'pms_resorts', 'GET', `id=eq.${resortId}&limit=1`);
+      if (!rows.length) return res.status(404).json({ error: 'Resort non trovato.' });
+      const resort = rows[0];
+      if (!isResortMember(resort, codiceStudente, teacherPin)) {
+        return res.status(403).json({ error: 'Non autorizzato.' });
+      }
+
+      const FALLBACK_CATALOG = [
+        { codice: 'FB-01', reparto: 'Cucina & F&B', nome: 'Uova fresche cat. A (vassoio 30 pz)', unita: 'vassoi', giacenza_iniziale: 14, consumo_giornaliero: 3, lead_time_gg: 2, scorta_sicurezza: 4, par_stock: 24, costo_unitario: 6.80, aliquota_iva: 10, fornitore_abituale: 'Masseria Avicola Salento S.r.l.', deperibile: true },
+        { codice: 'FB-02', reparto: 'Cucina & F&B', nome: 'Latte fresco Alta Qualità (brick 1 lt)', unita: 'lt', giacenza_iniziale: 40, consumo_giornaliero: 10, lead_time_gg: 2, scorta_sicurezza: 12, par_stock: 70, costo_unitario: 1.45, aliquota_iva: 4, fornitore_abituale: 'Caseificio del Sud S.r.l.', deperibile: true },
+        { codice: 'FB-03', reparto: 'Cucina & F&B', nome: 'Olio EVO Salento DOP (latta 5 lt)', unita: 'latte', giacenza_iniziale: 8, consumo_giornaliero: 1, lead_time_gg: 3, scorta_sicurezza: 3, par_stock: 14, costo_unitario: 44.00, aliquota_iva: 4, fornitore_abituale: 'Frantoio Ulivi Antichi', deperibile: false },
+        { codice: 'FB-04', reparto: 'Cucina & F&B', nome: 'Farina Tipo 00 & Semola (sacco 5 kg)', unita: 'sacchi', giacenza_iniziale: 12, consumo_giornaliero: 2, lead_time_gg: 3, scorta_sicurezza: 4, par_stock: 20, costo_unitario: 6.20, aliquota_iva: 4, fornitore_abituale: 'Molino Pugliese S.r.l.', deperibile: false },
+        { codice: 'FB-05', reparto: 'Cucina & F&B', nome: 'Mozzarella & Latticini freschi (vasca 2 kg)', unita: 'vasche', giacenza_iniziale: 9, consumo_giornaliero: 2, lead_time_gg: 2, scorta_sicurezza: 3, par_stock: 16, costo_unitario: 17.50, aliquota_iva: 4, fornitore_abituale: 'Caseificio del Sud S.r.l.', deperibile: true },
+        { codice: 'FB-06', reparto: 'Cucina & F&B', nome: 'Ortaggi & Frutta fresca Km 0 (cassetta 10 kg)', unita: 'cassette', giacenza_iniziale: 9, consumo_giornaliero: 3, lead_time_gg: 1, scorta_sicurezza: 3, par_stock: 18, costo_unitario: 18.00, aliquota_iva: 4, fornitore_abituale: 'Ortofrutta Ugento Bio', deperibile: true },
+        { codice: 'BR-01', reparto: 'Bar & Colazioni', nome: 'Caffè in grani Miscela Espresso (conf. 1 kg)', unita: 'kg', giacenza_iniziale: 18, consumo_giornaliero: 3, lead_time_gg: 3, scorta_sicurezza: 5, par_stock: 30, costo_unitario: 18.50, aliquota_iva: 22, fornitore_abituale: 'Torrefazione Adriatica S.r.l.', deperibile: false },
+        { codice: 'BR-02', reparto: 'Bar & Colazioni', nome: 'Cornetti & Brioche colazione (cartone 50 pz)', unita: 'cartoni', giacenza_iniziale: 13, consumo_giornaliero: 3, lead_time_gg: 2, scorta_sicurezza: 4, par_stock: 22, costo_unitario: 24.00, aliquota_iva: 10, fornitore_abituale: 'Forno Salentino S.r.l.', deperibile: true },
+        { codice: 'BR-03', reparto: 'Bar & Colazioni', nome: 'Acqua minerale vetro 0,75 lt (cassa 12 bott.)', unita: 'casse', giacenza_iniziale: 34, consumo_giornaliero: 8, lead_time_gg: 2, scorta_sicurezza: 10, par_stock: 65, costo_unitario: 5.40, aliquota_iva: 22, fornitore_abituale: 'Bevande Sud Distribuzione', deperibile: false },
+        { codice: 'BR-04', reparto: 'Bar & Colazioni', nome: 'Succhi di frutta & Premute Bio (cartone 12 lt)', unita: 'cartoni', giacenza_iniziale: 13, consumo_giornaliero: 3, lead_time_gg: 2, scorta_sicurezza: 4, par_stock: 24, costo_unitario: 16.80, aliquota_iva: 10, fornitore_abituale: 'Bevande Sud Distribuzione', deperibile: true },
+        { codice: 'HK-01', reparto: 'Housekeeping & Lavanderia', nome: 'Carta igienica Ecolabel 3 veli (pacco 24 rotoli)', unita: 'pacchi', giacenza_iniziale: 18, consumo_giornaliero: 4, lead_time_gg: 2, scorta_sicurezza: 5, par_stock: 32, costo_unitario: 11.20, aliquota_iva: 22, fornitore_abituale: 'EcoHygiene Hotel S.r.l.', deperibile: false },
+        { codice: 'HK-02', reparto: 'Housekeeping & Lavanderia', nome: 'Kit cortesia Eco-Bio camere (box 50 set)', unita: 'box', giacenza_iniziale: 9, consumo_giornaliero: 2, lead_time_gg: 3, scorta_sicurezza: 3, par_stock: 20, costo_unitario: 38.00, aliquota_iva: 22, fornitore_abituale: 'EcoHygiene Hotel S.r.l.', deperibile: false },
+        { codice: 'HK-03', reparto: 'Housekeeping & Lavanderia', nome: 'Detergente igienizzante HACCP (tanica 5 lt)', unita: 'taniche', giacenza_iniziale: 10, consumo_giornaliero: 2, lead_time_gg: 3, scorta_sicurezza: 3, par_stock: 18, costo_unitario: 14.50, aliquota_iva: 22, fornitore_abituale: 'EcoHygiene Hotel S.r.l.', deperibile: false },
+        { codice: 'HK-04', reparto: 'Housekeeping & Lavanderia', nome: 'Set biancheria spugna & lenzuola (noleggio)', unita: 'set', giacenza_iniziale: 45, consumo_giornaliero: 14, lead_time_gg: 1, scorta_sicurezza: 15, par_stock: 95, costo_unitario: 9.50, aliquota_iva: 22, fornitore_abituale: 'Lavanderia Industriale Salento', deperibile: false },
+        { codice: 'SP-01', reparto: 'Spa & Benessere', nome: 'Olio massaggio Bio mandorle & agrumi (1 lt)', unita: 'flaconi', giacenza_iniziale: 8, consumo_giornaliero: 1, lead_time_gg: 4, scorta_sicurezza: 3, par_stock: 14, costo_unitario: 26.00, aliquota_iva: 22, fornitore_abituale: 'Botanica Mediterranea Spa', deperibile: false },
+        { codice: 'SP-02', reparto: 'Spa & Benessere', nome: 'Ciabattine & Kit Spa ospiti (box 25 set)', unita: 'box', giacenza_iniziale: 7, consumo_giornaliero: 2, lead_time_gg: 3, scorta_sicurezza: 3, par_stock: 18, costo_unitario: 42.00, aliquota_iva: 22, fornitore_abituale: 'Botanica Mediterranea Spa', deperibile: false },
+        { codice: 'MN-01', reparto: 'Manutenzione & Utenze', nome: 'Cloro & Regolatore pH Piscina (fusto 25 kg)', unita: 'fusti', giacenza_iniziale: 6, consumo_giornaliero: 1, lead_time_gg: 3, scorta_sicurezza: 2, par_stock: 12, costo_unitario: 58.00, aliquota_iva: 22, fornitore_abituale: 'AcquaPool Service S.r.l.', deperibile: false },
+        { codice: 'MN-02', reparto: 'Manutenzione & Utenze', nome: 'Lampade LED & Ricambi elettrici (box 20 pz)', unita: 'box', giacenza_iniziale: 5, consumo_giornaliero: 0.5, lead_time_gg: 4, scorta_sicurezza: 2, par_stock: 8, costo_unitario: 34.00, aliquota_iva: 22, fornitore_abituale: 'ElettroForniture Sud S.r.l.', deperibile: false }
+      ];
+
+      try {
+        const existing = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&select=codice`);
+        const existingCodes = new Set((existing || []).map((r) => String(r.codice || '').toUpperCase()));
+
+        let catalog = [];
+        try {
+          catalog = await sbFetch(cfg, 'pms_catalogo_scorte_standard', 'GET', 'order=codice.asc');
+        } catch (_) {
+          catalog = [];
+        }
+        if (!Array.isArray(catalog) || !catalog.length) catalog = FALLBACK_CATALOG;
+
+        const addDaysISO = (days) => {
+          const d = new Date(Date.now() + days * 86400000);
+          return d.toISOString().slice(0, 10);
+        };
+
+        let inserted = 0;
+        let seq = 0;
+        const toInsert = [];
+        for (const item of catalog) {
+          const code = String(item.codice || '').toUpperCase();
+          if (existingCodes.has(code)) continue;
+          seq += 1;
+          toInsert.push({
+            id: uid() + seq,
+            resort_id: resortId,
+            codice_classe: resort.codice_classe,
+            codice: code,
+            reparto: item.reparto,
+            nome: item.nome,
+            unita: item.unita || 'pz',
+            giacenza: Number(item.giacenza_iniziale ?? item.giacenza ?? 10),
+            consumo_giornaliero: Number(item.consumo_giornaliero ?? 2),
+            lead_time_gg: Math.max(1, parseInt(item.lead_time_gg, 10) || 2),
+            scorta_sicurezza: Number(item.scorta_sicurezza ?? 3),
+            par_stock: Number(item.par_stock ?? 15),
+            costo_unitario: Number(item.costo_unitario ?? 10),
+            aliquota_iva: [4, 10, 22].includes(Number(item.aliquota_iva)) ? Number(item.aliquota_iva) : 10,
+            fornitore_abituale: item.fornitore_abituale || '',
+            deperibile: Boolean(item.deperibile),
+            data_scadenza: item.deperibile ? addDaysISO(code === 'FB-02' || code === 'FB-05' || code === 'FB-06' ? 4 : 8) : ''
+          });
+        }
+
+        if (toInsert.length) {
+          await sbFetch(cfg, 'pms_magazzino_scorte', 'POST', '', toInsert);
+          inserted = toInsert.length;
+        }
+        const scorte = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&order=reparto.asc,codice.asc`);
+        return res.status(200).json({ ok: true, inserted, scorte });
+      } catch (err) {
+        return res.status(200).json({ ok: false, migration_needed: true, error: err.message });
+      }
+    }
+
+    if (action === 'scorte_save') {
+      const resortId = Number(body.resort_id);
+      const item = body.item || {};
+      if (!resortId || !String(item.nome || '').trim()) {
+        return res.status(400).json({ error: 'Dati articolo incompleti (nome obbligatorio).' });
+      }
+      const rows = await sbFetch(cfg, 'pms_resorts', 'GET', `id=eq.${resortId}&limit=1`);
+      if (!rows.length) return res.status(404).json({ error: 'Resort non trovato.' });
+      const resort = rows[0];
+      if (!isResortMember(resort, codiceStudente, teacherPin)) {
+        return res.status(403).json({ error: 'Non autorizzato.' });
+      }
+
+      const rec = {
+        codice: String(item.codice || '').trim().toUpperCase().slice(0, 16),
+        reparto: String(item.reparto || 'Cucina & F&B').trim().slice(0, 60),
+        nome: String(item.nome || '').trim().slice(0, 140),
+        unita: String(item.unita || 'pz').trim().slice(0, 20),
+        giacenza: Math.max(0, Number(item.giacenza) || 0),
+        consumo_giornaliero: Math.max(0.1, Number(item.consumo_giornaliero) || 1),
+        lead_time_gg: Math.max(1, parseInt(item.lead_time_gg, 10) || 2),
+        scorta_sicurezza: Math.max(0, Number(item.scorta_sicurezza) || 0),
+        par_stock: Math.max(1, Number(item.par_stock) || 10),
+        costo_unitario: Math.max(0, Number(item.costo_unitario) || 0),
+        aliquota_iva: [4, 10, 22].includes(Number(item.aliquota_iva)) ? Number(item.aliquota_iva) : 10,
+        fornitore_abituale: String(item.fornitore_abituale || '').trim().slice(0, 120),
+        deperibile: Boolean(item.deperibile),
+        data_scadenza: String(item.data_scadenza || '').trim().slice(0, 10),
+        updated_at: new Date().toISOString()
+      };
+
+      try {
+        if (item.id) {
+          await sbFetch(cfg, 'pms_magazzino_scorte', 'PATCH', `id=eq.${Number(item.id)}&resort_id=eq.${resortId}`, rec);
+        } else {
+          await sbFetch(cfg, 'pms_magazzino_scorte', 'POST', '', {
+            id: uid(),
+            resort_id: resortId,
+            codice_classe: resort.codice_classe,
+            ...rec
+          });
+        }
+        const scorte = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&order=reparto.asc,codice.asc`);
+        return res.status(200).json({ ok: true, scorte });
+      } catch (err) {
+        return res.status(200).json({ ok: false, migration_needed: true, error: err.message });
+      }
+    }
+
+    if (action === 'scorte_movimento') {
+      const resortId = Number(body.resort_id);
+      const itemId = Number(body.item_id);
+      const delta = Number(body.delta) || 0;
+      if (!resortId || !itemId || !delta) return res.status(400).json({ error: 'Parametri movimento non validi.' });
+      const rows = await sbFetch(cfg, 'pms_resorts', 'GET', `id=eq.${resortId}&limit=1`);
+      if (!rows.length) return res.status(404).json({ error: 'Resort non trovato.' });
+      const resort = rows[0];
+      if (!isResortMember(resort, codiceStudente, teacherPin)) {
+        return res.status(403).json({ error: 'Non autorizzato.' });
+      }
+      const curr = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `id=eq.${itemId}&resort_id=eq.${resortId}&limit=1`);
+      if (!curr.length) return res.status(404).json({ error: 'Articolo non trovato.' });
+      const nuovaGiacenza = Math.max(0, Math.round((Number(curr[0].giacenza || 0) + delta) * 100) / 100);
+      const patch = { giacenza: nuovaGiacenza, updated_at: new Date().toISOString() };
+      if (body.data_scadenza) patch.data_scadenza = String(body.data_scadenza).slice(0, 10);
+      await sbFetch(cfg, 'pms_magazzino_scorte', 'PATCH', `id=eq.${itemId}&resort_id=eq.${resortId}`, patch);
+      const scorte = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&order=reparto.asc,codice.asc`);
+      return res.status(200).json({ ok: true, nuova_giacenza: nuovaGiacenza, scorte });
+    }
+
+    if (action === 'scorte_simula_giorno') {
+      const resortId = Number(body.resort_id);
+      const mult = Math.max(0.5, Math.min(4, Number(body.moltiplicatore) || 1));
+      if (!resortId) return res.status(400).json({ error: 'resort_id mancante' });
+      const rows = await sbFetch(cfg, 'pms_resorts', 'GET', `id=eq.${resortId}&limit=1`);
+      if (!rows.length) return res.status(404).json({ error: 'Resort non trovato.' });
+      const resort = rows[0];
+      if (!isResortMember(resort, codiceStudente, teacherPin)) {
+        return res.status(403).json({ error: 'Non autorizzato.' });
+      }
+      const list = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&order=reparto.asc,codice.asc`);
+      const nowIso = new Date().toISOString();
+      await Promise.all((list || []).map((item) => {
+        const scarico = Math.round(Number(item.consumo_giornaliero || 1) * mult * 10) / 10;
+        const nextQty = Math.max(0, Math.round((Number(item.giacenza || 0) - scarico) * 10) / 10);
+        return sbFetch(cfg, 'pms_magazzino_scorte', 'PATCH', `id=eq.${item.id}&resort_id=eq.${resortId}`, {
+          giacenza: nextQty,
+          updated_at: nowIso
+        });
+      }));
+      const scorte = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&order=reparto.asc,codice.asc`);
+      return res.status(200).json({ ok: true, scorte });
+    }
+
+    if (action === 'scorte_delete') {
+      const resortId = Number(body.resort_id);
+      const itemId = Number(body.item_id);
+      if (!resortId || !itemId) return res.status(400).json({ error: 'Parametri mancanti' });
+      const rows = await sbFetch(cfg, 'pms_resorts', 'GET', `id=eq.${resortId}&limit=1`);
+      if (!rows.length) return res.status(404).json({ error: 'Resort non trovato.' });
+      const resort = rows[0];
+      if (!isResortMember(resort, codiceStudente, teacherPin)) {
+        return res.status(403).json({ error: 'Non autorizzato.' });
+      }
+      await sbFetch(cfg, 'pms_magazzino_scorte', 'DELETE', `id=eq.${itemId}&resort_id=eq.${resortId}`);
+      const scorte = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&order=reparto.asc,codice.asc`);
+      return res.status(200).json({ ok: true, scorte });
     }
 
     return res.status(400).json({ error: `Azione non riconosciuta: ${action}` });
