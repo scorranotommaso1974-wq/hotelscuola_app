@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Tour VR Eco-Hotel (IT · EN · ES — Meta Quest WebXR) · HotelScuola PMS</title>
+  <link rel="icon" href="/manifest.webmanifest" />
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #042f2e; }
+    .hidden { display: none !important; }
+    #hud-top {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      pointer-events: none;
+    }
+    .hud-group {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(4, 47, 46, 0.88); backdrop-filter: blur(8px);
+      border: 1px solid rgba(94, 234, 212, 0.35); border-radius: 12px;
+      padding: 7px 10px; color: #f0fdfa; pointer-events: auto;
+    }
+    .hud-btn {
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(94, 234, 212, 0.45);
+      background: rgba(15, 118, 110, 0.55); color: #f0fdfa; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .hud-btn:hover { background: #0f766e; border-color: #fde047; }
+    .hud-btn.active { background: #d97706; border-color: #fde047; color: #fff; }
+    .hud-btn.primary { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+    #hud-bottom {
+      position: fixed; bottom: 14px; left: 10px; right: 90px; z-index: 20;
+      display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    }
+    #station-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto;
+      background: rgba(4, 47, 46, 0.88); backdrop-filter: blur(8px);
+      border: 1px solid rgba(94, 234, 212, 0.35); border-radius: 12px;
+      padding: 7px 10px; width: fit-content; max-width: 100%;
+    }
+    #vr-tip {
+      background: rgba(4, 47, 46, 0.84); color: #ccfbf1; font-size: 12px;
+      padding: 6px 11px; border-radius: 9px; width: fit-content; pointer-events: auto;
+      border: 1px solid rgba(94, 234, 212, 0.25);
+    }
+    body.in-vr #hud-top, body.in-vr #hud-bottom, body.in-vr #practice-modal { display: none !important; }
+
+    /* Modal Esercizi Pratici Turismo */
+    #practice-modal {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .practice-box {
+      width: 100%; max-width: 820px; max-height: 90vh; overflow-y: auto;
+      background: #ffffff; color: #0f172a; border-radius: 18px;
+      border: 2px solid #0f766e; padding: 20px; box-shadow: 0 24px 54px rgba(0, 0, 0, 0.45);
+    }
+    .ex-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .ex-tab {
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 6px 11px; border-radius: 9px; border: 1px solid #cbd5e1;
+      background: #f1f5f9; color: #0f172a; cursor: pointer;
+    }
+    .ex-tab.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .ex-tab.done { background: #dcfce7; color: #15803d; border-color: #15803d; }
+    .ex-card {
+      padding: 14px; border-radius: 12px; background: #f0fdfa; border: 1px solid #5eead4; margin-top: 8px;
+    }
+    .ex-inp {
+      width: 160px; padding: 8px 10px; border-radius: 8px; border: 2px solid #0f766e;
+      font-family: ui-monospace, monospace; font-size: 16px; font-weight: 800; text-align: right;
+    }
+    .ex-feedback {
+      margin-top: 12px; padding: 11px 13px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    }
+    .ex-ok { background: #dcfce7; color: #14532d; border: 1px solid #16a34a; }
+    .ex-err { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; }
+    .ex-info { background: #e0f2fe; color: #075985; border: 1px solid #0284c7; }
+  </style>
+</head>
+<body>
+  <!-- HUD OVERLAY (PC / LIM / Smartphone) -->
+  <div id="hud-top">
+    <div class="hud-group">
+      <strong style="font-size:13.5px;" id="hud-brand">🥽 Tour VR Eco-Hotel (Turismo)</strong>
+      <button class="hud-btn active" id="btn-lang-it" onclick="setLang('it')">🇮🇹 IT</button>
+      <button class="hud-btn" id="btn-lang-en" onclick="setLang('en')">🇬🇧 EN</button>
+      <button class="hud-btn" id="btn-lang-es" onclick="setLang('es')">🇪🇸 ES</button>
+    </div>
+    <div class="hud-group">
+      <button class="hud-btn active" id="btn-autovoice" onclick="toggleAutoVoice()">🔊 Auto-Voce: ON</button>
+      <button class="hud-btn" onclick="speakCurrentStation()">▶️ Riascolta</button>
+      <button class="hud-btn" onclick="stopVrSpeech()">🔇 Stop</button>
+      <button class="hud-btn primary" id="btn-open-practice" onclick="openPracticeModal()">📝 Esercizi Hotel (0/4)</button>
+      <a href="/tour_hotel.html" class="hud-btn">🖼️ Tour ThingLink</a>
+      <a href="/" class="hud-btn">🏨 Torna al PMS</a>
+    </div>
+  </div>
+
+  <div id="hud-bottom">
+    <div id="station-bar">
+      <button class="hud-btn active" id="st-btn-0" onclick="teleportTo(0)">0. Booking</button>
+      <button class="hud-btn" id="st-btn-1" onclick="teleportTo(1)">1. Reception</button>
+      <button class="hud-btn" id="st-btn-2" onclick="teleportTo(2)">2. Suite L.A.S.T.</button>
+      <button class="hud-btn" id="st-btn-3" onclick="teleportTo(3)">3. F&amp;B Ferragosto</button>
+      <button class="hud-btn" id="st-btn-4" onclick="teleportTo(4)">4. Check-out</button>
+      <button class="hud-btn" id="st-btn-5" onclick="teleportTo(5)">5. Rooftop Sfida VR</button>
+    </div>
+    <div id="vr-tip">
+      <strong>Meta Quest:</strong> premi <strong>VR</strong> in basso a destra · teletrasportati sui <strong>dischi verdi a terra</strong> (la voce AI madrelingua IT/EN/ES parte da sola!), cambia lingua col pannello 3D all'ingresso e supera la <strong>Sfida VR sul Rooftop</strong>!
+    </div>
+  </div>
+
+  <!-- MODAL 4 ESERCIZI PRATICI FINALI SUL CICLO OSPITE & GESTIONE HOTEL -->
+  <div id="practice-modal" class="hidden" onclick="if(event.target===this) closePracticeModal()">
+    <div class="practice-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <strong style="font-size:18px;color:#0f766e;" id="pr-title">📝 Esercizi Pratici Turismo — Ciclo Ospite &amp; Alta Stagione</strong>
+          <div style="font-size:12.5px;color:#475569;" id="pr-sub">Calcola caparra 30%, scadenza TULPS, Punto di Riordino Ferragosto e Fattura Hotel (IVA 10% + Art. 15).</div>
+        </div>
+        <button class="hud-btn" style="background:#f1f5f9;color:#0f172a;border-color:#cbd5e1;" onclick="closePracticeModal()">Chiudi ✕</button>
+      </div>
+
+      <div class="ex-tabs" id="ex-tabs"></div>
+
+      <div class="ex-card">
+        <div style="font-size:11.5px;font-weight:800;color:#0f766e;text-transform:uppercase;" id="ex-tag">Stazione</div>
+        <div style="font-size:16px;font-weight:800;margin:4px 0 10px;color:#0f172a;" id="ex-question">...</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label for="ex-input" style="font-weight:700;font-size:14px;" id="ex-unit-lbl">Risposta:</label>
+          <input id="ex-input" type="number" step="0.01" class="ex-inp" placeholder="0" onkeydown="if(event.key==='Enter') checkPractice()" />
+          <span id="ex-suffix" style="font-weight:800;color:#0f766e;">€</span>
+        </div>
+      </div>
+
+      <div id="ex-feedback" class="ex-feedback ex-info">Inserisci il risultato numerico e clicca "Verifica".</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="hud-btn primary" onclick="checkPractice()">✅ Verifica</button>
+          <button class="hud-btn" style="background:#fef3c7;color:#92400e;border-color:#f59e0b;" onclick="showPracticeHint()">💡 Formula / Aiuto</button>
+        </div>
+        <strong style="font-size:13.5px;color:#15803d;" id="ex-score-lbl">Completati: 0 / 4</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENA WEBXR A-FRAME: GALLERIA ECO-HOTEL MEDITERRANEO -->
+  <a-scene
+    id="vr-scene"
+    renderer="antialias: true; colorManagement: true;"
+    background="color: #042f2e"
+    webxr="optionalFeatures: local-floor, bounded-floor, hand-tracking;"
+    cursor="rayOrigin: mouse"
+    raycaster="objects: .clickable"
+  >
+    <a-assets>
+      <img id="img-r1" src="/assets/tour/room1_booking.jpg" crossorigin="anonymous" />
+      <img id="img-r2" src="/assets/tour/room2_reception.jpg" crossorigin="anonymous" />
+      <img id="img-r3" src="/assets/tour/room3_suite.jpg" crossorigin="anonymous" />
+      <img id="img-r4" src="/assets/tour/room4_restaurant_spa.jpg" crossorigin="anonymous" />
+      <img id="img-r5" src="/assets/tour/room5_checkout.jpg" crossorigin="anonymous" />
+      <img id="img-r6" src="/assets/tour/room6_rooftop_vip.jpg" crossorigin="anonymous" />
+
+      <canvas id="tex-r0" width="1024" height="640"></canvas>
+      <canvas id="tex-r1" width="1024" height="640"></canvas>
+      <canvas id="tex-r2" width="1024" height="640"></canvas>
+      <canvas id="tex-r3" width="1024" height="640"></canvas>
+      <canvas id="tex-r4" width="1024" height="640"></canvas>
+      <canvas id="tex-quiz" width="1024" height="640"></canvas>
+      <canvas id="tex-opt-0" width="640" height="128"></canvas>
+      <canvas id="tex-opt-1" width="640" height="128"></canvas>
+      <canvas id="tex-opt-2" width="640" height="128"></canvas>
+      <canvas id="tex-next" width="512" height="120"></canvas>
+      <canvas id="tex-lang-it" width="256" height="128"></canvas>
+      <canvas id="tex-lang-en" width="256" height="128"></canvas>
+      <canvas id="tex-lang-es" width="256" height="128"></canvas>
+    </a-assets>
+
+    <!-- RIG GIOCATORE + CONTROLLER META QUEST -->
+    <a-entity id="player-rig" position="0 0 13" rotation="0 0 0">
+      <a-camera id="main-cam" position="0 1.65 0" look-controls="pointerLockEnabled: false" wasd-controls="acceleration: 22"></a-camera>
+      <a-entity id="left-hand" laser-controls="hand: left" raycaster="objects: .clickable; far: 24" line="color: #5eead4; opacity: 0.85"></a-entity>
+      <a-entity id="right-hand" laser-controls="hand: right" raycaster="objects: .clickable; far: 24" line="color: #fde047; opacity: 0.85"></a-entity>
+    </a-entity>
+
+    <!-- LUCI MEDITERRANEE CALDE -->
+    <a-entity light="type: ambient; color: #fef3c7; intensity: 0.88"></a-entity>
+    <a-entity light="type: hemisphere; color: #fffbeb; groundColor: #115e59; intensity: 0.72"></a-entity>
+    <a-entity light="type: point; color: #fff7ed; intensity: 0.9; distance: 26" position="0 5.2 10"></a-entity>
+    <a-entity light="type: point; color: #fff7ed; intensity: 0.9; distance: 26" position="0 5.2 -2"></a-entity>
+    <a-entity light="type: point; color: #fef3c7; intensity: 0.95; distance: 28" position="0 5.2 -16"></a-entity>
+
+    <!-- ARCHITETTURA GALLERIA MEDITERRANEA -->
+    <a-entity id="resort-gallery">
+      <a-plane position="0 0 -4" rotation="-90 0 0" width="12.5" height="44" color="#134e4a" material="roughness: 0.6"></a-plane>
+      <a-plane position="0 0.01 -4" rotation="-90 0 0" width="2.4" height="40" color="#fef3c7" material="roughness: 0.8"></a-plane>
+      <a-plane position="-1.25 0.015 -4" rotation="-90 0 0" width="0.08" height="40" color="#14b8a6" material="emissive: #0f766e; emissiveIntensity: 0.6"></a-plane>
+      <a-plane position="1.25 0.015 -4" rotation="-90 0 0" width="0.08" height="40" color="#f59e0b" material="emissive: #d97706; emissiveIntensity: 0.6"></a-plane>
+
+      <!-- Pareti pietra leccese chiara -->
+      <a-box position="-6.2 3 -4" width="0.3" height="6" depth="44" color="#fefce8"></a-box>
+      <a-box position="6.2 3 -4" width="0.3" height="6" depth="44" color="#fefce8"></a-box>
+      <a-box position="0 3 18" width="12.7" height="6" depth="0.3" color="#0f766e"></a-box>
+      <a-box position="0 3 -26" width="12.7" height="6" depth="0.3" color="#042f2e"></a-box>
+
+      <!-- Soffitto legno e lucernari azzurri -->
+      <a-plane position="0 6 -4" rotation="90 0 0" width="12.5" height="44" color="#0f766e"></a-plane>
+      <a-plane position="0 5.94 8" rotation="90 0 0" width="5.2" height="6" color="#e0f2fe" material="emissive: #7dd3fc; emissiveIntensity: 0.75"></a-plane>
+      <a-plane position="0 5.94 -4" rotation="90 0 0" width="5.2" height="6" color="#e0f2fe" material="emissive: #7dd3fc; emissiveIntensity: 0.75"></a-plane>
+      <a-plane position="0 5.94 -16" rotation="90 0 0" width="5.2" height="6" color="#fef3c7" material="emissive: #fcd34d; emissiveIntensity: 0.75"></a-plane>
+    </a-entity>
+
+    <!-- TOTEM LINGUA 3D ALL'INGRESSO (CLICCABILE COL CONTROLLER META QUEST!) -->
+    <a-entity position="0 1.4 9.5">
+      <a-box width="3.1" height="0.85" depth="0.14" color="#0f766e"></a-box>
+      <a-plane id="vr-lang-it" class="clickable" data-vr-lang="it" position="-0.95 0 0.08" width="0.85" height="0.52" material="src: #tex-lang-it; shader: flat"></a-plane>
+      <a-plane id="vr-lang-en" class="clickable" data-vr-lang="en" position="0 0 0.08" width="0.85" height="0.52" material="src: #tex-lang-en; shader: flat"></a-plane>
+      <a-plane id="vr-lang-es" class="clickable" data-vr-lang="es" position="0.95 0 0.08" width="0.85" height="0.52" material="src: #tex-lang-es; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- STAZIONE 0: BOOKING (SX testo, DX foto HD) -->
+    <a-entity position="-6 2.4 10" rotation="0 90 0">
+      <a-box width="4.4" height="2.8" depth="0.1" color="#0f766e"></a-box>
+      <a-plane id="panel-r0" class="clickable" data-station="0" position="0 0 0.06" width="4.15" height="2.55" material="src: #tex-r0; shader: flat"></a-plane>
+    </a-entity>
+    <a-entity position="6 2.4 10" rotation="0 -90 0">
+      <a-box width="4.4" height="2.6" depth="0.1" color="#d97706"></a-box>
+      <a-plane class="clickable" data-station="0" position="0 0 0.06" width="4.15" height="2.34" material="src: #img-r1; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- STAZIONE 1: RECEPTION & TULPS (DX testo, SX foto HD) -->
+    <a-entity position="6 2.4 4" rotation="0 -90 0">
+      <a-box width="4.4" height="2.8" depth="0.1" color="#0284c7"></a-box>
+      <a-plane id="panel-r1" class="clickable" data-station="1" position="0 0 0.06" width="4.15" height="2.55" material="src: #tex-r1; shader: flat"></a-plane>
+    </a-entity>
+    <a-entity position="-6 2.4 4" rotation="0 90 0">
+      <a-box width="4.4" height="2.6" depth="0.1" color="#d97706"></a-box>
+      <a-plane class="clickable" data-station="1" position="0 0 0.06" width="4.15" height="2.34" material="src: #img-r2; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- STAZIONE 2: SUITE 204 & L.A.S.T. (SX testo, DX foto HD) -->
+    <a-entity position="-6 2.4 -2" rotation="0 90 0">
+      <a-box width="4.4" height="2.8" depth="0.1" color="#7c3aed"></a-box>
+      <a-plane id="panel-r2" class="clickable" data-station="2" position="0 0 0.06" width="4.15" height="2.55" material="src: #tex-r2; shader: flat"></a-plane>
+    </a-entity>
+    <a-entity position="6 2.4 -2" rotation="0 -90 0">
+      <a-box width="4.4" height="2.6" depth="0.1" color="#d97706"></a-box>
+      <a-plane class="clickable" data-station="2" position="0 0 0.06" width="4.15" height="2.34" material="src: #img-r3; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- STAZIONE 3: RISTORANTE, F&B & MAGAZZINO FERRAGOSTO (DX testo, SX foto HD) -->
+    <a-entity position="6 2.4 -8" rotation="0 -90 0">
+      <a-box width="4.4" height="2.8" depth="0.1" color="#b45309"></a-box>
+      <a-plane id="panel-r3" class="clickable" data-station="3" position="0 0 0.06" width="4.15" height="2.55" material="src: #tex-r3; shader: flat"></a-plane>
+    </a-entity>
+    <a-entity position="-6 2.4 -8" rotation="0 90 0">
+      <a-box width="4.4" height="2.6" depth="0.1" color="#d97706"></a-box>
+      <a-plane class="clickable" data-station="3" position="0 0 0.06" width="4.15" height="2.34" material="src: #img-r4; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- STAZIONE 4: CHECK-OUT, IVA 10% & ART. 15 (SX testo, DX foto HD) -->
+    <a-entity position="-6 2.4 -14" rotation="0 90 0">
+      <a-box width="4.4" height="2.8" depth="0.1" color="#15803d"></a-box>
+      <a-plane id="panel-r4" class="clickable" data-station="4" position="0 0 0.06" width="4.15" height="2.55" material="src: #tex-r4; shader: flat"></a-plane>
+    </a-entity>
+    <a-entity position="6 2.4 -14" rotation="0 -90 0">
+      <a-box width="4.4" height="2.6" depth="0.1" color="#d97706"></a-box>
+      <a-plane class="clickable" data-station="4" position="0 0 0.06" width="4.15" height="2.34" material="src: #img-r5; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- STAZIONE 5: ROOFTOP VIP PHOTO (DX) + SFIDA VR TRILINGUE PARETE DI FONDO -->
+    <a-entity position="6 2.4 -19.5" rotation="0 -90 0">
+      <a-box width="4.4" height="2.6" depth="0.1" color="#f59e0b"></a-box>
+      <a-plane class="clickable" data-station="5" position="0 0 0.06" width="4.15" height="2.34" material="src: #img-r6; shader: flat"></a-plane>
+    </a-entity>
+
+    <a-entity id="vr-quiz-wall" position="0 3.05 -25.7">
+      <a-box width="6.8" height="4.9" depth="0.14" color="#0f766e"></a-box>
+      <a-plane id="quiz-screen" position="0 0.85 0.08" width="6.2" height="2.7" material="src: #tex-quiz; shader: flat"></a-plane>
+      <a-plane id="vr-opt-0" class="clickable" data-vr-opt="0" position="0 -0.82 0.12" width="5.4" height="0.54" material="src: #tex-opt-0; shader: flat"></a-plane>
+      <a-plane id="vr-opt-1" class="clickable" data-vr-opt="1" position="0 -1.44 0.12" width="5.4" height="0.54" material="src: #tex-opt-1; shader: flat"></a-plane>
+      <a-plane id="vr-opt-2" class="clickable" data-vr-opt="2" position="0 -2.06 0.12" width="5.4" height="0.54" material="src: #tex-opt-2; shader: flat"></a-plane>
+      <a-plane id="vr-btn-next" class="clickable" data-vr-next="1" position="0 -2.68 0.12" width="2.8" height="0.46" material="src: #tex-next; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- PAD DI TELETRASPORTO A TERRA (ANTI-NAUSEA META QUEST) -->
+    <a-entity id="teleport-pads">
+      <a-ring class="clickable" data-tp="0" position="0 0.04 13" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#10b981" material="emissive: #059669; emissiveIntensity: 0.7"></a-ring>
+      <a-ring class="clickable" data-tp="1" position="0 0.04 4" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#10b981" material="emissive: #059669; emissiveIntensity: 0.7"></a-ring>
+      <a-ring class="clickable" data-tp="2" position="0 0.04 -2" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#10b981" material="emissive: #059669; emissiveIntensity: 0.7"></a-ring>
+      <a-ring class="clickable" data-tp="3" position="0 0.04 -8" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#10b981" material="emissive: #059669; emissiveIntensity: 0.7"></a-ring>
+      <a-ring class="clickable" data-tp="4" position="0 0.04 -14" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#10b981" material="emissive: #059669; emissiveIntensity: 0.7"></a-ring>
+      <a-ring class="clickable" data-tp="5" position="0 0.04 -20.5" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#f59e0b" material="emissive: #d97706; emissiveIntensity: 0.85"></a-ring>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    // =========================================================================
+    // TOUR VR ECO-HOTEL TRILINGUE (IT / EN / ES) — META QUEST WEBXR
+    // Voce AI Neurale nativa da https://contascuola-app.vercel.app/api/tts
+    // =========================================================================
+    const TTS_ENDPOINT = 'https://contascuola-app.vercel.app/api/tts';
+    const LANG_META = {
+      it: { bcp: 'it-IT', voice: 'Aoede', brand: '🥽 Tour VR Eco-Hotel (Turismo)' },
+      en: { bcp: 'en-GB', voice: 'Kore',  brand: '🥽 Eco-Hotel VR Tour (Hospitality)' },
+      es: { bcp: 'es-ES', voice: 'Aoede', brand: '🥽 Tour VR Eco-Hotel (Turismo)' }
+    };
+
+    const STATIONS = [
+      {
+        id: 0, pos: '0 0 13', rot: '0 0 0',
+        btn: { it: '0. Booking', en: '0. Booking', es: '0. Reservas' },
+        speech: {
+          it: 'Benvenuto nel Tour VR dell’Eco-Hotel Mediterraneo! Siamo nella sala Prenotazioni e Booking. Una prenotazione diretta sul sito evita le commissioni delle OTA e richiede una caparra confirmatoria del trenta percento per garantire la camera.',
+          en: 'Welcome to the Mediterranean Eco-Hotel VR Tour! We are in the Booking Lounge. Direct bookings save high OTA commissions and require a thirty percent confirmation deposit to guarantee the room.',
+          es: '¡Bienvenido al Tour VR del Eco-Hotel Mediterráneo! Estamos en la sala de Reservas. Las reservas directas ahorran comisiones de las agencias online y requieren un depósito de confirmación del treinta por ciento para garantizar la habitación.'
+        }
+      },
+      {
+        id: 1, pos: '0 0 4', rot: '0 -75 0',
+        btn: { it: '1. Reception', en: '1. Reception', es: '1. Recepción' },
+        speech: {
+          it: 'Sala 1: Reception e Check-in. Accogliamo l’ospite con sorriso, verifichiamo il documento d’identità e ricordiamo la regola TULPS Articolo 109: per soggiorni di una sola notte i dati vanno inviati al Portale Alloggiati Web entro sei ore dall’arrivo, oppure entro ventiquattro ore.',
+          en: 'Room 1: Reception and Check-in. Welcome the guest warmly, verify passport or ID card, and remember the Italian security law: guest details must be submitted to Police Portal within six hours for one-night stays, or twenty-four hours for longer stays.',
+          es: 'Sala 1: Recepción y Check-in. Recibimos al huésped con amabilidad, comprobamos el documento de identidad y registramos los datos policiales en un plazo máximo de seis horas para estancias de una noche o veinticuatro horas para estancias más largas.'
+        }
+      },
+      {
+        id: 2, pos: '0 0 -2', rot: '0 75 0',
+        btn: { it: '2. Suite L.A.S.T.', en: '2. Suite L.A.S.T.', es: '2. Suite L.A.S.T.' },
+        speech: {
+          it: 'Sala 2: Suite 204 e Housekeeping. Se un ospite segnala un problema in camera, applichiamo il metodo L A S T: Listen ascolta senza interrompere, Apologize scusati con empatia, Solve risolvi subito con cambio camera o intervento, Thank ringrazia per il feedback.',
+          en: 'Room 2: Suite 204 and Housekeeping. When a guest reports an issue, use the L A S T method: Listen without interrupting, Apologize with empathy, Solve immediately with a fix or upgrade, and Thank the guest for their feedback.',
+          es: 'Sala 2: Suite 204 y Pisos. Si un huésped tiene un problema, aplicamos el método L A S T: Escuchar con atención, Disculparse con empatía, Solucionar de inmediato y Agradecer su comentario.'
+        }
+      },
+      {
+        id: 3, pos: '0 0 -8', rot: '0 -75 0',
+        btn: { it: '3. F&B Ferragosto', en: '3. F&B Peak Season', es: '3. F&B Temporada Alta' },
+        speech: {
+          it: 'Sala 3: Ristorante, Food and Beverage e Magazzino di alta stagione. Controlliamo sempre i quattordici allergeni obbligatori, calcoliamo il Food Cost e usiamo il Punto di Riordino e la regola FEFO per non restare mai senza uova, latte o carta igienica nella settimana di Ferragosto!',
+          en: 'Room 3: Restaurant, Food and Beverage, and Peak Season Inventory. Always declare the fourteen EU allergens, monitor Food Cost percentage, and use the Reorder Point and FEFO expiry rotation so the resort never runs out of eggs, milk, or toiletries in August!',
+          es: 'Sala 3: Restaurante, Alimentos y Bebidas y Almacén de temporada alta. Controlamos los catorce alérgenos europeos, el Food Cost y aplicamos el Punto de Pedido y rotación FEFO para que nunca falten huevos, leche o papel higiénico en agosto.'
+        }
+      },
+      {
+        id: 4, pos: '0 0 -14', rot: '0 75 0',
+        btn: { it: '4. Check-out', en: '4. Check-out', es: '4. Check-out' },
+        speech: {
+          it: 'Sala 4: Check-out e Maincourante. Verifichiamo tutti gli extra di ristorante e Spa sul conto camera ed emettiamo la fattura: sul soggiorno si applica l’IVA alberghiera del dieci percento, mentre l’imposta di soggiorno è esclusa da IVA ai sensi dell’Articolo 15.',
+          en: 'Room 4: Check-out and Guest Folio. Review all restaurant and Spa extras on the guest bill and issue the invoice: ten percent hospitality VAT applies to room stays, while the local city tourist tax is exempt from VAT.',
+          es: 'Sala 4: Check-out y Facturación. Revisamos todos los consumos de restaurante y Spa en la cuenta y emitimos la factura: se aplica el diez por ciento de IVA hotelero al alojamiento, mientras que la tasa turística municipal está exenta de IVA.'
+        }
+      },
+      {
+        id: 5, pos: '0 0 -20.5', rot: '0 0 0',
+        btn: { it: '5. Rooftop Sfida VR', en: '5. Rooftop VR Quiz', es: '5. Rooftop Reto VR' },
+        speech: {
+          it: 'Sei sul Rooftop VIP! Davanti a te trovi la Sfida VR in cinque domande reali di gestione alberghiera: scegli la risposta giusta puntando il controller e poi completa i quattro esercizi pratici finali!',
+          en: 'Welcome to the VIP Rooftop! Ahead of you is the five-question VR Hospitality Challenge: pick the right answer with your controller and then complete the four final practical exercises!',
+          es: '¡Bienvenido a la Terraza VIP! Delante tienes el Reto VR de cinco preguntas reales de gestión hotelera: elige la respuesta correcta con el mando y luego completa los cuatro ejercicios prácticos finales.'
+        }
+      }
+    ];
+
+    const PANELS = {
+      it: [
+        { bg: '#0f766e', tag: 'SALA 0 · BOOKING & RESERVATIONS', title: 'Prenotazione Diretta & Caparra 30%', sub: 'Gestione canali di vendita e garanzia del soggiorno',
+          rows: [
+            ['CANALE DIRETTO', 'Sito Web / Telefono / Email', 'Zero commissioni OTA (risparmio 15%–20%)'],
+            ['CAPARRA 30%', 'Caparra confirmatoria (Art. 1385 c.c.)', 'Es. soggiorno € 600 → Caparra € 180'],
+            ['DIALOGO IT', '«Buongiorno, confermo la Suite Vista Mare con colazione inclusa.»', 'Cortesia, chiarezza tariffe e politiche cancellazione']
+          ], foot: '👆 Cambia lingua 🇮🇹 IT · 🇬🇧 EN · 🇪🇸 ES sul totem 3D davanti a te!' },
+        { bg: '#0284c7', tag: 'SALA 1 · RECEPTION & CHECK-IN', title: 'Accoglienza & Alloggiati Web (TULPS)', sub: 'Obblighi di Pubblica Sicurezza Art. 109 TULPS',
+          rows: [
+            ['1 NOTTE', 'Invio Questura entro 6 ore dall’arrivo', 'Documento obbligatorio per ospite singolo / capofamiglia'],
+            ['2+ NOTTI', 'Invio Questura entro 24 ore dall’arrivo', 'Più invio statistico giornaliero ISTAT C/59'],
+            ['BENVENUTO', '«Benvenuti! Posso favorire un documento e illustrarvi i servizi?»', 'Consegna chiave, orari colazione, Wi-Fi e mappa resort']
+          ], foot: '✅ Regola d’oro Reception: sorriso, velocità e precisione normativa!' },
+        { bg: '#7c3aed', tag: 'SALA 2 · SUITE 204 & HOUSEKEEPING', title: 'Gestione Reclami — Metodo L.A.S.T.', sub: 'Trasformare un imprevisto in fidelizzazione dell’ospite',
+          rows: [
+            ['L — LISTEN', 'Ascolta con calma senza interrompere', 'Mostra attenzione autentica al disagio dell’ospite'],
+            ['A — APOLOGIZE', 'Scusati con empatia a nome dell’hotel', '«Mi dispiace molto per l’inconveniente in Suite 204»'],
+            ['S + T — SOLVE/THANK', 'Risolvi subito + Ringrazia', 'Cambio camera/upgrade o manutenzione immediata + omaggio']
+          ], foot: '✅ Coordinamento rapido Front Desk ↔ Governante Housekeeping!' },
+        { bg: '#b45309', tag: 'SALA 3 · F&B & MAGAZZINO FERRAGOSTO', title: 'Allergeni UE, Food Cost & Punto Riordino', sub: 'Come evitare rotture di stock e sprechi in alta stagione',
+          rows: [
+            ['ALLERGENI UE', 'Regolamento UE 1169/2011 (14 allergeni)', 'Dichiarazione obbligatoria su menù e buffet colazione'],
+            ['PUNTO RIORDINO', 'ROP = (Consumo/gg × Lead Time) + Sicurezza', 'A Ferragosto i consumi salgono 2,5× (uova, latte, carta igienica!)'],
+            ['FEFO / HACCP', 'First Expired, First Out (freschi)', 'Prima in uso i lotti con scadenza più vicina: zero sprechi!']
+          ], foot: '✅ Modulo reale ispirato alla gestione F&B dei grandi Eco-Resort!' },
+        { bg: '#15803d', tag: 'SALA 4 · CHECK-OUT & FATTURAZIONE', title: 'Maincourante, IVA 10% & Art. 15', sub: 'Chiusura conto ospite e ponte verso ContaScuola',
+          rows: [
+            ['MAINCOURANTE', 'Conto camera + Extra Ristorante & Spa', 'Controllo di tutti gli addebiti prima dell’emissione'],
+            ['IVA 10%', 'Aliquota alberghiera agevolata', 'Si applica su camere, colazione e servizi ristorazione'],
+            ['ART. 15 DPR 633', 'Imposta di soggiorno (Comune)', 'ESCLUSA dalla base imponibile IVA — voce separata in fattura!']
+          ], foot: '👉 Raggiungi il Rooftop davanti a te per la Sfida VR in 3 lingue!' }
+      ],
+      en: [
+        { bg: '#0f766e', tag: 'ROOM 0 · BOOKING & RESERVATIONS', title: 'Direct Booking & 30% Deposit', sub: 'Distribution channels and reservation guarantee',
+          rows: [
+            ['DIRECT CHANNEL', 'Hotel Website / Phone / Email', 'Avoids 15%–20% OTA commissions and boosts ADR'],
+            ['30% DEPOSIT', 'Confirmation Deposit', 'E.g. € 600 stay → € 180 deposit to secure the room'],
+            ['DIALOGUE EN', '"Good morning! I am delighted to confirm your Sea View Suite."', 'Always state rate, breakfast inclusion & cancellation policy']
+          ], foot: '👆 Switch language 🇮🇹 IT · 🇬🇧 EN · 🇪🇸 ES on the 3D totem ahead!' },
+        { bg: '#0284c7', tag: 'ROOM 1 · RECEPTION & CHECK-IN', title: 'Guest Welcome & Police Registration', sub: 'Italian TULPS Art. 109 security compliance',
+          rows: [
+            ['1-NIGHT STAY', 'Submit Police Portal within 6 hours', 'Valid ID/Passport mandatory for solo guest or family head'],
+            ['2+ NIGHTS', 'Submit Police Portal within 24 hours', 'Plus daily ISTAT C/59 tourism statistics report'],
+            ['WELCOME EN', '"Welcome! May I see your passport and explain breakfast times?"', 'Keycard handover, Wi-Fi, Spa hours & resort orientation']
+          ], foot: '✅ Front Desk Golden Rule: warm smile, accuracy & fast check-in!' },
+        { bg: '#7c3aed', tag: 'ROOM 2 · SUITE 204 & HOUSEKEEPING', title: 'Complaint Handling — L.A.S.T. Method', sub: 'Turning a service failure into guest loyalty',
+          rows: [
+            ['L — LISTEN', 'Listen actively without interrupting', 'Let the guest feel heard and respected'],
+            ['A — APOLOGIZE', 'Apologize sincerely with empathy', '"I am truly sorry for the air-conditioning issue in Suite 204"'],
+            ['S + T — SOLVE/THANK', 'Solve immediately + Thank the guest', 'Instant room move/upgrade or maintenance + welcome gesture']
+          ], foot: '✅ Seamless Front Desk ↔ Housekeeping coordination!' },
+        { bg: '#b45309', tag: 'ROOM 3 · F&B & PEAK SEASON STOCK', title: 'EU Allergens, Food Cost & Reorder Point', sub: 'Preventing stockouts & food waste in August peak season',
+          rows: [
+            ['EU ALLERGENS', 'EU Regulation 1169/2011 (14 allergens)', 'Mandatory clear labelling on restaurant menus & buffets'],
+            ['REORDER POINT', 'ROP = (Daily Usage × Lead Time) + Safety', 'In August usage jumps 2.5× (eggs, fresh milk, toiletries!)'],
+            ['FEFO / HACCP', 'First Expired, First Out rotation', 'Use earliest-expiry fresh batches first: zero food waste!']
+          ], foot: '✅ Real-world F&B workflow inspired by Salento Eco-Resorts!' },
+        { bg: '#15803d', tag: 'ROOM 4 · CHECK-OUT & BILLING', title: 'Guest Folio, 10% VAT & City Tax', sub: 'Closing the stay and sending the invoice to accounting',
+          rows: [
+            ['GUEST FOLIO', 'Room nights + Restaurant & Spa extras', 'Double-check every charge with the guest before payment'],
+            ['10% HOTEL VAT', 'Reduced hospitality VAT rate', 'Applies to accommodation, breakfast and dining services'],
+            ['CITY TAX', 'Local Tourist Tax (Exempt Art. 15)', 'VAT-EXEMPT pass-through collected for the Municipality']
+          ], foot: '👉 Teleport to the VIP Rooftop ahead for the Trilingual VR Quiz!' }
+      ],
+      es: [
+        { bg: '#0f766e', tag: 'SALA 0 · RESERVAS Y BOOKING', title: 'Reserva Directa y Depósito del 30%', sub: 'Canales de venta y garantía de habitación',
+          rows: [
+            ['CANAL DIRECTO', 'Web del Hotel / Teléfono / Correo', 'Ahorra comisiones OTA (15%–20%) y mejora la rentabilidad'],
+            ['DEPÓSITO 30%', 'Señal de confirmación', 'Ej. estancia € 600 → Depósito € 180 para garantizar reserva'],
+            ['DIÁLOGO ES', '«¡Buenos días! Confirmamos su Suite con vistas al mar.»', 'Indicar siempre tarifa, desayuno y política de cancelación']
+          ], foot: '👆 ¡Cambia idioma 🇮🇹 IT · 🇬🇧 EN · 🇪🇸 ES en el tótem 3D delante!' },
+        { bg: '#0284c7', tag: 'SALA 1 · RECEPCIÓN Y CHECK-IN', title: 'Bienvenida y Registro Policial (TULPS)', sub: 'Normativa de seguridad hotelera y registro de viajeros',
+          rows: [
+            ['1 NOCHE', 'Envío policial en máximo 6 horas', 'DNI o Pasaporte obligatorio para huésped o cabeza de familia'],
+            ['2+ NOCHES', 'Envío policial en máximo 24 horas', 'Más parte estadístico diario de ocupación turística'],
+            ['BIENVENIDA', '«¡Bienvenidos! ¿Me permite su pasaporte para el registro?»', 'Entrega de llave, horario de desayuno, Wi-Fi y mapa del resort']
+          ], foot: '✅ Regla de oro en Recepción: sonrisa, rapidez y rigor legal!' },
+        { bg: '#7c3aed', tag: 'SALA 2 · SUITE 204 Y PISOS', title: 'Gestión de Quejas — Método L.A.S.T.', sub: 'Convertir una incidencia en fidelización del cliente',
+          rows: [
+            ['L — ESCUCHAR', 'Escucha activa sin interrumpir', 'Demuestra interés genuino por el bienestar del cliente'],
+            ['A — DISCULPARSE', 'Pide disculpas con empatía', '«Lamento mucho las molestias en la Suite 204»'],
+            ['S + T — RESOLVER', 'Soluciona al instante y Agradece', 'Cambio de habitación/upgrade o técnico inmediato + cortesía']
+          ], foot: '✅ Coordinación inmediata Recepción ↔ Gobernanta de Pisos!' },
+        { bg: '#b45309', tag: 'SALA 3 · F&B Y ALMACÉN DE AGOSTO', title: 'Alérgenos UE, Food Cost y Punto Pedido', sub: 'Evitar roturas de stock y desperdicio en temporada alta',
+          rows: [
+            ['ALÉRGENOS UE', 'Reglamento UE 1169/2011 (14 alérgenos)', 'Información obligatoria en carta de restaurante y buffet'],
+            ['PUNTO PEDIDO', 'ROP = (Consumo/día × Plazo) + Seguridad', 'En agosto el consumo sube 2,5× (huevos, leche, papel higiénico)'],
+            ['FEFO / APPCC', 'Primero en caducar, primero en salir', 'Rotación de frescos por caducidad: ¡cero desperdicio!']
+          ], foot: '✅ Flujo real inspirado en Eco-Resorts mediterráneos!' },
+        { bg: '#15803d', tag: 'SALA 4 · CHECK-OUT Y FACTURACIÓN', title: 'Cuenta del Huésped, IVA 10% y Tasa', sub: 'Cierre de factura y envío a contabilidad ContaScuola',
+          rows: [
+            ['MAINCOURANTE', 'Alojamiento + Extras Restaurante y Spa', 'Revisar todos los cargos con el cliente antes de cobrar'],
+            ['IVA 10%', 'Tipo reducido hotelero', 'Se aplica sobre habitaciones, desayuno y restauración'],
+            ['TASA TURÍSTICA', 'Impuesto municipal (Exento Art. 15)', 'EXENTA de IVA — línea separada recaudada para el Ayuntamiento']
+          ], foot: '👉 ¡Avanza a la Terraza VIP para el Reto VR en 3 idiomas!' }
+      ]
+    };
+
+    const VR_QUIZ = [
+      {
+        correct: 1,
+        it: { q: '1/5 · Un ospite prenota 1 sola notte: entro quante ore va inviata la schedina Alloggiati Web?', opts: ['Entro 48 ore dal check-out', 'Entro 6 ore dall’arrivo (TULPS Art. 109)', 'Solo a fine mese con l’ISTAT'], ok: 'Esatto! Per soggiorni di 1 sola notte il termine TULPS è di 6 ore dall’arrivo.' },
+        en: { q: '1/5 · A guest books a 1-night stay: what is the Italian Police registration deadline?', opts: ['Within 48 hours after check-out', 'Within 6 hours of arrival (TULPS Art. 109)', 'At the end of the month only'], ok: 'Correct! One-night stays must be reported within 6 hours of arrival.' },
+        es: { q: '1/5 · Un huésped reserva 1 sola noche: ¿cuál es el plazo policial de registro en Italia?', opts: ['En 48 horas tras el check-out', 'En máximo 6 horas tras la llegada (TULPS)', 'Solo a final de mes'], ok: '¡Correcto! Para estancias de una sola noche el plazo es de 6 horas.' }
+      },
+      {
+        correct: 0,
+        it: { q: '2/5 · Un cliente si lamenta dell’aria condizionata in Suite 204. Qual è il 1° passo del metodo L.A.S.T.?', opts: ['Listen: ascoltare con calma senza interrompere', 'Spiegare subito che non è colpa dell’hotel', 'Inviare il conto extra del tecnico'], ok: 'Esatto! Prima si ascolta con empatia (Listen), poi ci si scusa (Apologize) e si risolve (Solve).' },
+        en: { q: '2/5 · A guest complains about AC in Suite 204. What is step 1 of the L.A.S.T. method?', opts: ['Listen calmly without interrupting', 'Explain it is not the hotel’s fault', 'Charge a maintenance fee'], ok: 'Correct! Always Listen first, then Apologize, Solve, and Thank.' },
+        es: { q: '2/5 · Un cliente se queja del aire acondicionado en la Suite 204. ¿Cuál es el 1er paso de L.A.S.T.?', opts: ['Escuchar con calma sin interrumpir', 'Decir que no es culpa del hotel', 'Cobrar un suplemento técnico'], ok: '¡Exacto! Primero escuchar con empatía, luego disculparse, resolver y agradecer.' }
+      },
+      {
+        correct: 2,
+        it: { q: '3/5 · In settimana di Ferragosto come si calcola il Punto di Riordino (ROP) di uova e latte?', opts: ['Solo la giacenza diviso 2', 'Solo il prezzo unitario per 10', '(Consumo giornaliero × Giorni consegna) + Scorta sicurezza'], ok: 'Esatto! ROP = (Consumo/gg × Lead Time) + Scorta di sicurezza: evita rotture di stock!' },
+        en: { q: '3/5 · During August peak season, how do we calculate the Reorder Point (ROP) for eggs & milk?', opts: ['Current stock divided by 2', 'Unit price multiplied by 10', '(Daily Usage × Lead Time) + Safety Stock'], ok: 'Correct! ROP = (Daily Usage × Lead Time) + Safety Stock prevents peak stockouts!' },
+        es: { q: '3/5 · En pleno agosto, ¿cómo se calcula el Punto de Pedido (ROP) de huevos y leche?', opts: ['Stock actual dividido entre 2', 'Precio unitario por 10', '(Consumo diario × Plazo entrega) + Stock seguridad'], ok: '¡Correcto! Esta fórmula evita roturas de stock en temporada alta.' }
+      },
+      {
+        correct: 1,
+        it: { q: '4/5 · Come si tratta l’Imposta di Soggiorno in fattura alberghiera al Check-out?', opts: ['Soggetta a IVA ordinaria 22%', 'Esclusa da IVA ai sensi dell’Art. 15 DPR 633/72', 'Soggetta a IVA 10% insieme alla camera'], ok: 'Esatto! L’imposta di soggiorno è incassata per conto del Comune ed è esclusa Art. 15.' },
+        en: { q: '4/5 · How is the local City Tourist Tax treated on the hotel check-out invoice?', opts: ['Subject to 22% standard VAT', 'VAT-exempt pass-through (Art. 15 DPR 633/72)', 'Taxed at 10% VAT together with the room'], ok: 'Correct! City tourist tax is VAT-exempt and shown on a separate invoice line.' },
+        es: { q: '4/5 · ¿Cómo se aplica el IVA a la tasa turística municipal en la factura de check-out?', opts: ['Con IVA del 22%', 'Exenta de IVA (Art. 15 DPR 633/72)', 'Con IVA del 10% junto a la habitación'], ok: '¡Exacto! La tasa turística está exenta de IVA y se cobra por cuenta del Ayuntamiento.' }
+      },
+      {
+        correct: 0,
+        it: { q: '5/5 · Quale regola di magazzino HACCP si usa per i prodotti freschi (latte, mozzarella, uova)?', opts: ['FEFO — First Expired, First Out (prima chi scade prima)', 'LIFO — Last In, First Out', 'Nessuna rotazione necessaria'], ok: 'Esatto! La rotazione FEFO garantisce qualità alimentare e zero sprechi!' },
+        en: { q: '5/5 · Which HACCP inventory rule applies to fresh items like milk, eggs, and dairy?', opts: ['FEFO — First Expired, First Out', 'LIFO — Last In, First Out', 'No rotation needed'], ok: 'Correct! FEFO ensures food safety and minimizes food waste!' },
+        es: { q: '5/5 · ¿Qué regla APPCC se usa en cocina para productos frescos como leche y huevos?', opts: ['FEFO — Primero en caducar, primero en salir', 'LIFO — Último en entrar, primero en salir', 'No hace falta rotación'], ok: '¡Correcto! FEFO garantiza frescura, seguridad alimentaria y cero desperdicio.' }
+      }
+    ];
+
+    const PRACTICE_EX = [
+      {
+        id: 't1', answer: 240, suffix: '€',
+        tab: { it: '1. Caparra 30%', en: '1. 30% Deposit', es: '1. Depósito 30%' },
+        tag: { it: 'Sala 0 · Booking Diretto', en: 'Room 0 · Direct Booking', es: 'Sala 0 · Reserva Directa' },
+        q: {
+          it: 'Un ospite prenota 4 notti in Junior Suite a € 200/notte (totale € 800). A quanto ammonta la caparra confirmatoria del 30%?',
+          en: 'A guest books 4 nights in a Junior Suite at € 200/night (total € 800). How much is the 30% confirmation deposit?',
+          es: 'Un huésped reserva 4 noches en Junior Suite a € 200/noche (total € 800). ¿Cuánto es el depósito del 30%?'
+        },
+        hint: { it: 'Calcola il 30% di € 800: 800 × 0,30 = 240 €.', en: 'Calculate 30% of € 800: 800 × 0.30 = € 240.', es: 'Calcula el 30% de € 800: 800 × 0,30 = € 240.' }
+      },
+      {
+        id: 't2', answer: 6, suffix: 'ore / h',
+        tab: { it: '2. Regola TULPS', en: '2. Police Deadline', es: '2. Plazo TULPS' },
+        tag: { it: 'Sala 1 · Reception & Alloggiati Web', en: 'Room 1 · Reception & Security', es: 'Sala 1 · Recepción y Policía' },
+        q: {
+          it: 'Un ospite business arriva alle 18:00 per un soggiorno di 1 sola notte. Entro quante ore massime va inviata la schedina Alloggiati Web?',
+          en: 'A business guest checks in at 18:00 for a 1-night stay. Within how many maximum hours must Police registration be sent?',
+          es: 'Un cliente de negocios llega a las 18:00 para 1 sola noche. ¿Cuál es el plazo máximo en horas para el registro policial?'
+        },
+        hint: { it: 'Per soggiorni fino a 24 ore (1 notte), l’Art. 109 TULPS impone l’invio entro 6 ore.', en: 'For 1-night stays, Italian law TULPS Art. 109 requires submission within 6 hours.', es: 'Para estancias de una sola noche, el plazo legal es de 6 horas.' }
+      },
+      {
+        id: 't3', answer: 32, suffix: 'pacchi / packs',
+        tab: { it: '3. ROP Ferragosto', en: '3. August ROP', es: '3. ROP Agosto' },
+        tag: { it: 'Sala 3 · Magazzino Alta Stagione (ROP)', en: 'Room 3 · Peak Season Reorder Point', es: 'Sala 3 · Almacén Temporada Alta' },
+        q: {
+          it: 'A Ferragosto l’Housekeeping consuma 8 pacchi/giorno di carta igienica, il fornitore consegna in 3 giorni e la scorta di sicurezza è 8 pacchi. Qual è il Punto di Riordino (ROP)?',
+          en: 'In August, Housekeeping uses 8 packs/day of toilet paper, supplier lead time is 3 days, and safety stock is 8 packs. What is the Reorder Point (ROP)?',
+          es: 'En agosto Pisos consume 8 paquetes/día de papel higiénico, el proveedor tarda 3 días y el stock de seguridad es 8. ¿Cuál es el Punto de Pedido (ROP)?'
+        },
+        hint: { it: 'Formula: ROP = (8 × 3) + 8 = 24 + 8 = 32 pacchi.', en: 'Formula: ROP = (8 × 3) + 8 = 24 + 8 = 32 packs.', es: 'Fórmula: ROP = (8 × 3) + 8 = 24 + 8 = 32 paquetes.' }
+      },
+      {
+        id: 't4', answer: 452, suffix: '€',
+        tab: { it: '4. Fattura Check-out', en: '4. Check-out Bill', es: '4. Factura Check-out' },
+        tag: { it: 'Sala 4 · Check-out (IVA 10% + Art. 15)', en: 'Room 4 · Check-out (10% VAT + City Tax)', es: 'Sala 4 · Check-out (IVA 10% + Tasa)' },
+        q: {
+          it: 'Conto ospite al Check-out: imponibile soggiorno € 400 + IVA alberghiera 10% + Imposta di soggiorno € 12 (esclusa Art. 15). Qual è il TOTALE fattura da incassare?',
+          en: 'Guest Check-out folio: € 400 taxable room stay + 10% hospitality VAT + € 12 VAT-exempt city tax. What is the TOTAL invoice amount?',
+          es: 'Cuenta de Check-out: € 400 alojamiento + 10% IVA hotelero + € 12 tasa turística exenta. ¿Cuál es el TOTAL de la factura?'
+        },
+        hint: { it: 'IVA 10% su € 400 = € 40 (i € 12 sono esclusi da IVA!). Totale = 400 + 40 + 12 = 452 €.', en: '10% VAT on € 400 = € 40 (€ 12 city tax is VAT-exempt!). Total = 400 + 40 + 12 = € 452.', es: '10% IVA de € 400 = € 40 (la tasa € 12 está exenta). Total = 400 + 40 + 12 = € 452.' }
+      }
+    ];
+
+    let lang = 'it';
+    let autoVoice = true;
+    let currentStation = 0;
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let quizFb = '';
+    let quizFbColor = '#e0f2fe';
+    let activeExIdx = 0;
+    const solvedEx = new Set();
+    let currentAudio = null;
+    let activeUtterance = null;
+
+    function refreshTex(id) {
+      const el = document.getElementById(id);
+      if (el && el.getObject3D('mesh') && el.getObject3D('mesh').material && el.getObject3D('mesh').material.map) {
+        el.getObject3D('mesh').material.map.needsUpdate = true;
+      }
+    }
+
+    function drawInfoPanel(canvasId, planeId, data) {
+      const c = document.getElementById(canvasId);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = data.bg;
+      ctx.fillRect(0, 0, c.width, 140);
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 22px system-ui, sans-serif';
+      ctx.fillText(data.tag, 36, 42);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 34px system-ui, sans-serif';
+      ctx.fillText(data.title, 36, 92);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.font = '20px system-ui, sans-serif';
+      ctx.fillText(data.sub, 36, 124);
+
+      let y = 190;
+      data.rows.forEach((r) => {
+        ctx.fillStyle = '#f0fdfa';
+        ctx.fillRect(36, y - 34, c.width - 72, 108);
+        ctx.strokeStyle = data.bg;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(36, y - 34, c.width - 72, 108);
+
+        ctx.fillStyle = data.bg;
+        ctx.fillRect(50, y - 20, 210, 40);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 19px system-ui, sans-serif';
+        ctx.fillText(r[0], 62, y + 6);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 24px system-ui, sans-serif';
+        ctx.fillText(r[1], 278, y + 4);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '20px system-ui, sans-serif';
+        ctx.fillText(r[2], 52, y + 54);
+        y += 126;
+      });
+
+      ctx.fillStyle = '#042f2e';
+      ctx.fillRect(0, c.height - 68, c.width, 68);
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 21px system-ui, sans-serif';
+      ctx.fillText(data.foot, 36, c.height - 26);
+      refreshTex(planeId);
+    }
+
+    function drawBtn(canvasId, planeId, bg, text, activeBorder) {
+      const c = document.getElementById(canvasId);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = activeBorder ? '#fde047' : '#ffffff';
+      ctx.lineWidth = activeBorder ? 12 : 6;
+      ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = `bold ${c.width > 400 ? 28 : 38}px system-ui, sans-serif`;
+      ctx.fillText(text, c.width / 2, c.height / 2 + 10);
+      ctx.textAlign = 'left';
+      refreshTex(planeId);
+    }
+
+    function renderAllPanels() {
+      const list = PANELS[lang];
+      list.forEach((p, idx) => drawInfoPanel('tex-r' + idx, 'panel-r' + idx, p));
+      drawBtn('tex-lang-it', 'vr-lang-it', lang === 'it' ? '#d97706' : '#0f766e', '🇮🇹 IT', lang === 'it');
+      drawBtn('tex-lang-en', 'vr-lang-en', lang === 'en' ? '#d97706' : '#0f766e', '🇬🇧 EN', lang === 'en');
+      drawBtn('tex-lang-es', 'vr-lang-es', lang === 'es' ? '#d97706' : '#0f766e', '🇪🇸 ES', lang === 'es');
+      renderQuizWall();
+    }
+
+    function renderQuizWall() {
+      const c = document.getElementById('tex-quiz');
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#042f2e';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      const headerTitle = lang === 'en' ? '🏆 ROOFTOP VR CHALLENGE (IT · EN · ES)' : (lang === 'es' ? '🏆 RETO VR EN LA TERRAZA (IT · EN · ES)' : '🏆 SFIDA VR SUL ROOFTOP VIP (IT · EN · ES)');
+      const scoreLbl = lang === 'en' ? `Score: ${quizScore} / ${VR_QUIZ.length}` : (lang === 'es' ? `Puntos: ${quizScore} / ${VR_QUIZ.length}` : `Punteggio: ${quizScore} / ${VR_QUIZ.length}`);
+
+      ctx.fillStyle = '#0f766e';
+      ctx.fillRect(0, 0, c.width, 108);
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 28px system-ui, sans-serif';
+      ctx.fillText(headerTitle, 36, 46);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px system-ui, sans-serif';
+      ctx.fillText(scoreLbl, 36, 86);
+
+      if (quizIdx >= VR_QUIZ.length) {
+        ctx.fillStyle = '#dcfce7';
+        ctx.fillRect(42, 150, c.width - 84, 380);
+        ctx.fillStyle = '#14532d';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 46px system-ui, sans-serif';
+        ctx.fillText(`🎉 ${quizScore} / ${VR_QUIZ.length}!`, c.width / 2, 260);
+        ctx.font = '28px system-ui, sans-serif';
+        const doneMsg = lang === 'en' ? 'Awesome! Now open "Hotel Exercises" to test your skills!' : (lang === 'es' ? '¡Genial! Ahora abre "Ejercicios Hotel" para practicar!' : 'Bravissimo! Ora apri "📝 Esercizi Hotel" per i 4 calcoli finali!');
+        ctx.fillText(doneMsg, c.width / 2, 340);
+        ctx.textAlign = 'left';
+        drawBtn('tex-opt-0', 'vr-opt-0', '#134e4a', '—', false);
+        drawBtn('tex-opt-1', 'vr-opt-1', '#134e4a', '—', false);
+        drawBtn('tex-opt-2', 'vr-opt-2', '#134e4a', '—', false);
+        drawBtn('tex-next', 'vr-btn-next', '#d97706', lang === 'en' ? '🔁 RESTART QUIZ' : (lang === 'es' ? '🔁 REPETIR RETO' : '🔁 RIPETI SFIDA'), true);
+      } else {
+        const q = VR_QUIZ[quizIdx][lang];
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 32px system-ui, sans-serif';
+        wrapText(ctx, q.q, 44, 180, c.width - 88, 44);
+
+        const defaultFb = lang === 'en' ? 'Point your controller (or click) one of the 3 answers below!' : (lang === 'es' ? '¡Apunta con el mando (o haz clic) en una de las 3 opciones!' : 'Punta il controller (o clicca) su una delle 3 risposte qui sotto!');
+        ctx.fillStyle = quizFbColor;
+        ctx.fillRect(44, 395, c.width - 88, 175);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 26px system-ui, sans-serif';
+        wrapText(ctx, quizFb || defaultFb, 68, 452, c.width - 136, 38);
+
+        q.opts.forEach((optText, i) => {
+          const isCorr = quizAnswered && i === VR_QUIZ[quizIdx].correct;
+          drawBtn('tex-opt-' + i, 'vr-opt-' + i, isCorr ? '#15803d' : '#0284c7', `${['A', 'B', 'C'][i]}) ${optText}`, isCorr);
+        });
+        drawBtn('tex-next', 'vr-btn-next', '#d97706', lang === 'en' ? 'NEXT QUESTION →' : (lang === 'es' ? 'SIGUIENTE →' : 'PROSSIMA →'), false);
+      }
+      refreshTex('quiz-screen');
+    }
+
+    function wrapText(ctx, text, x, y, maxW, lineH) {
+      const words = String(text).split(' ');
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + ' ';
+        if (ctx.measureText(test).width > maxW && i > 0) {
+          ctx.fillText(line, x, y); line = words[i] + ' '; y += lineH;
+        } else { line = test; }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    let aCtx = null;
+    function vrBeep(freq, dur = 0.12, type = 'sine') {
+      try {
+        aCtx = aCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = aCtx.createOscillator(); const g = aCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.14, aCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, aCtx.currentTime + dur);
+        o.connect(g); g.connect(aCtx.destination); o.start(); o.stop(aCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function stopVrSpeech() {
+      if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (_) {} currentAudio = null; }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+      activeUtterance = null;
+    }
+
+    async function speakTextVr(text) {
+      stopVrSpeech();
+      const meta = LANG_META[lang];
+      try {
+        const res = await fetch(TTS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, voice: meta.voice, lang: meta.bcp })
+        });
+        if (!res.ok) throw new Error('tts err');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        currentAudio = audio;
+        audio.onended = () => URL.revokeObjectURL(url);
+        await audio.play();
+      } catch (_) {
+        if ('speechSynthesis' in window) {
+          setTimeout(() => {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = meta.bcp; u.rate = 0.96;
+            activeUtterance = u;
+            window.speechSynthesis.speak(u);
+          }, 90);
+        }
+      }
+    }
+
+    function speakCurrentStation() {
+      const st = STATIONS[currentStation] || STATIONS[0];
+      speakTextVr(st.speech[lang]);
+    }
+
+    function toggleAutoVoice() {
+      autoVoice = !autoVoice;
+      document.getElementById('btn-autovoice').classList.toggle('active', autoVoice);
+      updateHudLangLabels();
+      if (!autoVoice) stopVrSpeech();
+    }
+
+    function updateHudLangLabels() {
+      document.getElementById('hud-brand').textContent = LANG_META[lang].brand;
+      document.getElementById('btn-autovoice').textContent = autoVoice
+        ? (lang === 'en' ? '🔊 Auto-Voice: ON' : (lang === 'es' ? '🔊 Auto-Voz: ON' : '🔊 Auto-Voce: ON'))
+        : (lang === 'en' ? '🔇 Auto-Voice: OFF' : (lang === 'es' ? '🔇 Auto-Voz: OFF' : '🔇 Auto-Voce: OFF'));
+      STATIONS.forEach((st, i) => {
+        const b = document.getElementById('st-btn-' + i);
+        if (b) b.textContent = st.btn[lang];
+      });
+      document.getElementById('btn-open-practice').textContent =
+        (lang === 'en' ? '📝 Hotel Exercises' : (lang === 'es' ? '📝 Ejercicios Hotel' : '📝 Esercizi Hotel')) + ` (${solvedEx.size}/4)`;
+      document.getElementById('ex-score-lbl').textContent =
+        (lang === 'en' ? 'Completed: ' : (lang === 'es' ? 'Completados: ' : 'Completati: ')) + `${solvedEx.size} / 4`;
+    }
+
+    function setLang(newLang) {
+      lang = ['it', 'en', 'es'].includes(newLang) ? newLang : 'it';
+      ['it', 'en', 'es'].forEach(k => document.getElementById('btn-lang-' + k).classList.toggle('active', k === lang));
+      quizFb = ''; quizFbColor = '#e0f2fe';
+      updateHudLangLabels();
+      renderAllPanels();
+      if (!document.getElementById('practice-modal').classList.contains('hidden')) renderPractice();
+      if (autoVoice) speakCurrentStation();
+    }
+
+    function teleportTo(idx) {
+      const st = STATIONS[idx];
+      if (!st) return;
+      currentStation = idx;
+      const rig = document.getElementById('player-rig');
+      rig.setAttribute('position', st.pos);
+      if (!document.body.classList.contains('in-vr')) rig.setAttribute('rotation', st.rot);
+      STATIONS.forEach((_, i) => {
+        const b = document.getElementById('st-btn-' + i);
+        if (b) b.classList.toggle('active', i === idx);
+      });
+      vrBeep(440 + idx * 45, 0.08);
+      if (autoVoice) speakCurrentStation();
+    }
+
+    function answerVrOpt(optIdx) {
+      if (quizIdx >= VR_QUIZ.length || quizAnswered) return;
+      const item = VR_QUIZ[quizIdx];
+      quizAnswered = true;
+      if (optIdx === item.correct) {
+        quizScore += 1;
+        quizFb = '✅ ' + item[lang].ok;
+        quizFbColor = '#dcfce7';
+        vrBeep(660, 0.12); setTimeout(() => vrBeep(880, 0.16), 90);
+      } else {
+        quizFb = '❌ ' + item[lang].ok;
+        quizFbColor = '#fee2e2';
+        vrBeep(180, 0.22, 'sawtooth');
+      }
+      renderQuizWall();
+    }
+
+    function nextVrQuiz() {
+      if (quizIdx >= VR_QUIZ.length) {
+        quizIdx = 0; quizScore = 0; quizAnswered = false; quizFb = ''; quizFbColor = '#e0f2fe';
+        renderQuizWall(); return;
+      }
+      if (!quizAnswered) return;
+      quizIdx += 1; quizAnswered = false; quizFb = ''; quizFbColor = '#e0f2fe';
+      vrBeep(520, 0.08);
+      renderQuizWall();
+    }
+
+    // ESERCIZI PRATICI FINALI
+    function openPracticeModal() {
+      stopVrSpeech();
+      document.getElementById('practice-modal').classList.remove('hidden');
+      renderPractice();
+    }
+    function closePracticeModal() { document.getElementById('practice-modal').classList.add('hidden'); }
+    function selectPractice(i) { activeExIdx = i; renderPractice(); }
+
+    function renderPractice() {
+      const ex = PRACTICE_EX[activeExIdx];
+      document.getElementById('pr-title').textContent = lang === 'en' ? '📝 Practical Hospitality Exercises (4 Tasks)' : (lang === 'es' ? '📝 Ejercicios Prácticos de Turismo (4 Casos)' : '📝 Esercizi Pratici Turismo — Ciclo Ospite & Alta Stagione');
+      document.getElementById('pr-sub').textContent = lang === 'en' ? 'Test 30% deposit, Police deadline, August Reorder Point, and Check-out Invoice (10% VAT + City Tax).' : (lang === 'es' ? 'Practica depósito 30%, plazo policial, Punto de Pedido de agosto y Factura Check-out.' : 'Calcola caparra 30%, scadenza TULPS, Punto di Riordino Ferragosto e Fattura Hotel (IVA 10% + Art. 15).');
+      document.getElementById('ex-tabs').innerHTML = PRACTICE_EX.map((it, i) => `
+        <button type="button" class="ex-tab ${i === activeExIdx ? 'active' : ''} ${solvedEx.has(it.id) ? 'done' : ''}" onclick="selectPractice(${i})">
+          ${solvedEx.has(it.id) ? '✅ ' : ''}${it.tab[lang]}
+        </button>`).join('');
+      document.getElementById('ex-tag').textContent = ex.tag[lang];
+      document.getElementById('ex-question').textContent = ex.q[lang];
+      document.getElementById('ex-suffix').textContent = ex.suffix;
+      document.getElementById('ex-input').value = '';
+      const fb = document.getElementById('ex-feedback');
+      fb.className = 'ex-feedback ex-info';
+      fb.textContent = lang === 'en' ? 'Type the numeric result and click Verify.' : (lang === 'es' ? 'Escribe el resultado numérico y pulsa Verificar.' : 'Inserisci il risultato numerico e clicca "Verifica".');
+      updateHudLangLabels();
+    }
+
+    function showPracticeHint() {
+      const fb = document.getElementById('ex-feedback');
+      fb.className = 'ex-feedback ex-info';
+      fb.textContent = '💡 ' + PRACTICE_EX[activeExIdx].hint[lang];
+    }
+
+    function checkPractice() {
+      const ex = PRACTICE_EX[activeExIdx];
+      const val = Number(document.getElementById('ex-input').value);
+      const fb = document.getElementById('ex-feedback');
+      if (Math.abs(val - ex.answer) < 0.01) {
+        solvedEx.add(ex.id);
+        vrBeep(660, 0.1); setTimeout(() => vrBeep(880, 0.16), 90);
+        fb.className = 'ex-feedback ex-ok';
+        fb.textContent = (lang === 'en' ? '✅ Exact! ' : (lang === 'es' ? '✅ ¡Exacto! ' : '✅ Esatto! ')) + ex.hint[lang];
+        updateHudLangLabels();
+        document.getElementById('ex-tabs').innerHTML = PRACTICE_EX.map((it, i) => `
+          <button type="button" class="ex-tab ${i === activeExIdx ? 'active' : ''} ${solvedEx.has(it.id) ? 'done' : ''}" onclick="selectPractice(${i})">
+            ${solvedEx.has(it.id) ? '✅ ' : ''}${it.tab[lang]}
+          </button>`).join('');
+      } else {
+        vrBeep(190, 0.2, 'sawtooth');
+        fb.className = 'ex-feedback ex-err';
+        fb.textContent = lang === 'en' ? '❌ Not quite — check the formula with the Hint button and try again!' : (lang === 'es' ? '❌ Revisa el cálculo con el botón de Ayuda e inténtalo de nuevo.' : '❌ Non ci siamo ancora: controlla il calcolo con "💡 Formula / Aiuto" e riprova!');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHudLangLabels();
+      renderAllPanels();
+
+      const scene = document.getElementById('vr-scene');
+      scene.addEventListener('enter-vr', () => document.body.classList.add('in-vr'));
+      scene.addEventListener('exit-vr', () => document.body.classList.remove('in-vr'));
+
+      document.querySelectorAll('[data-tp]').forEach(el => el.addEventListener('click', () => teleportTo(Number(el.dataset.tp))));
+      document.querySelectorAll('[data-station]').forEach(el => el.addEventListener('click', () => {
+        currentStation = Number(el.dataset.station);
+        speakCurrentStation();
+      }));
+      document.querySelectorAll('[data-vr-opt]').forEach(el => el.addEventListener('click', () => answerVrOpt(Number(el.dataset.vrOpt))));
+      document.querySelectorAll('[data-vr-next]').forEach(el => el.addEventListener('click', nextVrQuiz));
+      document.querySelectorAll('[data-vr-lang]').forEach(el => el.addEventListener('click', () => setLang(el.dataset.vrLang)));
+    });
+  </script>
+</body>
+</html>
