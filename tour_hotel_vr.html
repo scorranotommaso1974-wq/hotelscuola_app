@@ -728,32 +728,81 @@
       activeUtterance = null;
     }
 
+    const ttsBlobCache = new Map();
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); } catch (_) {}
+    }
+
+    function pickBestNaturalVoice(bcp) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const prefix = bcp.slice(0, 2).toLowerCase();
+      const matching = voices.filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
+      if (!matching.length) return null;
+      const score = (v) => {
+        const n = (v.name || '').toLowerCase();
+        let s = 0;
+        if (n.includes('natural') || n.includes('neural')) s += 100;
+        if (n.includes('online')) s += 80;
+        if (n.includes('google')) s += 70;
+        if (n.includes('elsa') || n.includes('isabella') || n.includes('diego') || n.includes('sonia') || n.includes('libby') || n.includes('elvira') || n.includes('alvaro') || n.includes('siri') || n.includes('premium') || n.includes('enhanced')) s += 55;
+        if ((v.lang || '').toLowerCase() === bcp.toLowerCase()) s += 20;
+        if (n.includes('cosimo') || n.includes('david') || n.includes('zira') || n.includes('helena')) s -= 30;
+        return s;
+      };
+      return matching.slice().sort((a, b) => score(b) - score(a))[0];
+    }
+
+    function playBrowserNatural(text, bcp) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        setTimeout(() => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = bcp;
+          u.rate = 0.98;
+          u.pitch = 1.0;
+          const best = pickBestNaturalVoice(bcp);
+          if (best) u.voice = best;
+          activeUtterance = u;
+          window.speechSynthesis.speak(u);
+        }, 90);
+      } catch (_) {}
+    }
+
     async function speakTextVr(text) {
       stopVrSpeech();
       const meta = LANG_META[lang];
-      try {
-        const res = await fetch(TTS_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, voice: meta.voice, lang: meta.bcp })
-        });
-        if (!res.ok) throw new Error('tts err');
-        const blob = await res.blob();
+      const key = `${meta.bcp}|${meta.voice}|${text}`;
+      const playBlob = async (blob) => {
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
         currentAudio = audio;
         audio.onended = () => URL.revokeObjectURL(url);
         await audio.play();
-      } catch (_) {
-        if ('speechSynthesis' in window) {
-          setTimeout(() => {
-            const u = new SpeechSynthesisUtterance(text);
-            u.lang = meta.bcp; u.rate = 0.96;
-            activeUtterance = u;
-            window.speechSynthesis.speak(u);
-          }, 90);
+      };
+      if (ttsBlobCache.has(key)) {
+        try { await playBlob(ttsBlobCache.get(key)); return; } catch (_) {}
+      }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await fetch(TTS_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, voice: meta.voice, lang: meta.bcp })
+          });
+          if (res.ok) {
+            const blob = await res.blob();
+            ttsBlobCache.set(key, blob);
+            await playBlob(blob);
+            return;
+          }
+          if (attempt === 0) await new Promise(r => setTimeout(r, 1100));
+        } catch (_) {
+          break;
         }
       }
+      playBrowserNatural(text, meta.bcp);
     }
 
     function speakCurrentStation() {

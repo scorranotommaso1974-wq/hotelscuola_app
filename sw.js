@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hotelscuola-pms-v10';
+const CACHE_NAME = 'hotelscuola-pms-v11';
 const SHELL_ASSETS = [
   './',
   './index.html',
