@@ -3,34 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laboratorio Educazione Civica 3^ TUR — HotelScuola PMS</title>
+  <title>Missione Risk Manager — Tour Ispezione Eco-Resort (Ed. Civica 3^ TUR)</title>
   <style>
     :root {
-      --brand: #0f766e;
-      --brand-dark: #115e59;
-      --accent: #d97706;
-      --bg: #f1f5f9;
+      --bg: #0b1220;
+      --surface: #111c30;
+      --surface-2: #182742;
       --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --ok: #15803d;
-      --ok-bg: #dcfce7;
-      --err: #b91c1c;
-      --err-bg: #fef2f2;
+      --brand: #0f766e;
+      --brand-bright: #14b8a6;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --text: #f8fafc;
+      --text-dark: #0f172a;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.22);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #13233f 0%, #0b1220 65%);
       color: var(--text);
-      line-height: 1.5;
+      min-height: 100vh;
+      line-height: 1.48;
     }
+
+    /* TOPBAR */
     .topbar {
-      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
-      color: #fff;
-      padding: 14px 20px;
+      background: rgba(11, 18, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -38,246 +43,362 @@
       gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 50;
-      box-shadow: 0 2px 10px rgba(0,0,0,.18);
+      z-index: 60;
     }
-    .topbar h1 { margin: 0; font-size: 1.08rem; }
-    .topbar small { display: block; opacity: .82; font-size: 0.78rem; }
+    .brand-title { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      display: grid; place-items: center; font-size: 1.25rem;
+      box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35);
+    }
+    .topbar h1 { margin: 0; font-size: 1.02rem; letter-spacing: 0.01em; }
+    .topbar small { display: block; color: var(--muted); font-size: 0.75rem; }
+
     .btn {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
-      font-weight: 700; font-size: 0.86rem; cursor: pointer; text-decoration: none;
-      transition: transform .1s, opacity .15s;
+      padding: 8px 13px; border-radius: 9px; border: 1px solid transparent;
+      font-weight: 700; font-size: 0.84rem; cursor: pointer; text-decoration: none;
+      transition: transform .12s, background .15s, opacity .15s;
     }
-    .btn:active { transform: scale(.98); }
-    .btn-primary { background: var(--brand); color: #fff; }
-    .btn-primary:hover { background: var(--brand-dark); }
-    .btn-primary:disabled { opacity: .48; cursor: not-allowed; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-ghost { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.25); }
-    .btn-outline { background: #fff; color: var(--text); border-color: #cbd5e1; }
-    .wrap { max-width: 960px; margin: 22px auto 60px; padding: 0 16px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; margin-bottom: 18px;
-      box-shadow: 0 1px 3px rgba(15,23,42,.05);
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-accent { background: linear-gradient(135deg, #d97706, #f59e0b); color: #0f172a; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: #f8fafc; border-color: rgba(255,255,255,0.18); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.15); }
+    .btn-light { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+
+    .wrap { max-width: 1080px; margin: 16px auto 54px; padding: 0 14px; }
+
+    /* BADGE ISPETTORE (IDENTIFICAZIONE COMPATTA GDPR) */
+    .inspector-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    .card h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--brand-dark); }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    .pill {
-      display: inline-block; padding: 3px 10px; border-radius: 999px;
-      font-size: 0.76rem; font-weight: 700; background: #e0f2fe; color: #0369a1;
+    .id-fields { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; flex: 1; }
+    .id-field label { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 700; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .id-field input {
+      background: #0b1220; color: #fff; border: 1px solid rgba(148,163,184,0.35);
+      border-radius: 8px; padding: 7px 10px; font-family: monospace; font-size: 0.88rem; width: 145px;
     }
-    .nucleo-box {
-      border: 1px solid var(--border); border-radius: 11px; padding: 13px;
-      background: #f8fafc;
+    .id-field input:focus { outline: none; border-color: var(--brand-bright); }
+    .hud-meter {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(15, 118, 110, 0.16);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+      border-radius: 10px; padding: 8px 13px;
     }
-    .nucleo-box strong { display: block; margin-bottom: 4px; color: var(--brand-dark); font-size: 0.92rem; }
-    .nucleo-box p { margin: 0; font-size: 0.83rem; color: var(--muted); }
-    label.fld { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    input[type="text"], input[type="password"], select, textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px;
-      font-size: 0.9rem; font-family: inherit;
+    .hud-bar { width: 120px; height: 9px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+    .hud-bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #22c55e); transition: width .3s; }
+
+    /* STAGE PANORAMICO DEL RESORT */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+      margin-bottom: 14px;
     }
-    textarea { min-height: 84px; resize: vertical; }
-    .progress-bar-wrap {
-      position: sticky; top: 64px; z-index: 40;
-      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
-      padding: 10px 14px; margin-bottom: 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      box-shadow: 0 4px 12px rgba(15,23,42,.08);
+    .stage-header {
+      padding: 12px 16px;
+      background: linear-gradient(90deg, rgba(15,118,110,0.28), rgba(17,28,48,0.9));
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .pbar { flex: 1; min-width: 180px; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
-    .pbar > div { height: 100%; background: linear-gradient(90deg, #0f766e, #10b981); width: 0%; transition: width .25s; }
-    .q-block {
-      border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
-      margin-bottom: 12px; background: #fff;
+    .stage-header h2 { margin: 0; font-size: 1.05rem; }
+    .stage-header .sub { font-size: 0.8rem; color: #cbd5e1; }
+
+    .scene-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 490px;
+      background: #020617;
+      overflow: hidden;
+      user-select: none;
     }
-    .q-block.answered { border-color: #99f6e4; background: #f0fdfa; }
-    .q-block.wrong { border-color: #fca5a5; background: #fef2f2; }
-    .q-block.right { border-color: #86efac; background: #f0fdf4; }
-    .q-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 10px; }
-    .opt-lbl {
-      display: flex; align-items: flex-start; gap: 9px;
-      padding: 8px 10px; border-radius: 8px; border: 1px solid #e2e8f0;
-      margin-bottom: 6px; cursor: pointer; background: #fff; font-size: 0.88rem;
+    .scene-img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.6s ease, filter 0.4s ease;
     }
-    .opt-lbl:hover { border-color: var(--brand); background: #f8fafc; }
-    .opt-lbl input { margin-top: 3px; accent-color: var(--brand); }
-    .sec-head {
-      background: #f1f5f9; border-left: 4px solid var(--brand);
-      padding: 8px 12px; border-radius: 6px; font-weight: 800; font-size: 0.92rem;
-      margin: 18px 0 12px; color: var(--brand-dark);
+    .scene-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(2,6,23,0.22) 0%, rgba(2,6,23,0.06) 45%, rgba(2,6,23,0.68) 100%);
+      pointer-events: none;
     }
-    .err-banner {
-      background: var(--err-bg); border: 1px solid #fca5a5; color: var(--err);
-      padding: 11px 14px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; margin-bottom: 12px;
+    .scene-caption {
+      position: absolute; left: 14px; bottom: 12px; right: 14px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      pointer-events: none;
     }
-    .receipt {
-      background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
-      border: 2px solid #16a34a; border-radius: 14px; padding: 22px;
+    .scene-tip {
+      background: rgba(11, 18, 32, 0.84);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      max-width: 650px;
     }
-    .receipt-kpis {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+
+    /* HOTSPOTS CLICCABILI SULLA FOTO */
+    @keyframes pulseRing {
+      0%   { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.78); }
+      70%  { box-shadow: 0 0 0 18px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+    @keyframes pulseOk {
+      0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      70%  { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      background: rgba(217, 119, 6, 0.94);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      animation: pulseRing 2s infinite;
+      transition: transform 0.16s, background 0.2s;
+      z-index: 10;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    }
+    .hotspot:hover { transform: translate(-50%, -50%) scale(1.08); z-index: 20; }
+    .hotspot.active {
+      transform: translate(-50%, -50%) scale(1.12);
+      border-color: #fef08a;
+      background: #0284c7;
+      z-index: 25;
+    }
+    .hotspot.done {
+      background: rgba(21, 128, 61, 0.94);
+      animation: pulseOk 2.8s infinite;
+    }
+    .hotspot.wrong {
+      background: rgba(185, 28, 28, 0.95);
+      animation: none;
+    }
+    .hotspot .hs-lbl { display: inline; }
+    @media (max-width: 640px) {
+      .hotspot { padding: 6px 9px; font-size: 0.72rem; }
+      .hotspot .hs-lbl { display: none; }
+      .hotspot.active .hs-lbl { display: inline; }
+    }
+
+    /* PANNELLO ISPEZIONE ATTIVO SOTTO LA FOTO */
+    .inspection-panel {
+      background: #ffffff;
+      color: var(--text-dark);
+      padding: 18px 20px;
+      border-top: 3px solid var(--brand);
+    }
+    .case-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 800;
+      background: #fef3c7; color: #92400e; margin-bottom: 6px;
+    }
+    .case-tag.done { background: #dcfce7; color: #166534; }
+    .case-question { font-size: 1.02rem; font-weight: 800; margin: 4px 0 12px; color: #0f172a; }
+    .opts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 9px; }
+    .opt-card {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 13px; border-radius: 11px;
+      border: 2px solid #e2e8f0; background: #f8fafc;
+      cursor: pointer; text-align: left; font-size: 0.88rem; color: #0f172a;
+      transition: border-color .15s, background .15s, transform .1s;
+    }
+    .opt-card:hover { border-color: var(--brand); background: #f0fdfa; }
+    .opt-card.selected { border-color: #0f766e; background: #ccfbf1; font-weight: 700; }
+    .opt-card.graded-ok { border-color: #16a34a; background: #dcfce7; }
+    .opt-card.graded-err { border-color: #dc2626; background: #fee2e2; }
+    .opt-letter {
+      flex-shrink: 0; width: 24px; height: 24px; border-radius: 7px;
+      background: #0f172a; color: #fff; font-weight: 800; font-size: 0.78rem;
+      display: grid; place-items: center;
+    }
+    .opt-card.selected .opt-letter { background: #0f766e; }
+
+    /* NAVIGATORE 5 STAZIONI */
+    .station-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .st-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .15s, background .15s, transform .12s;
+    }
+    .st-pill:hover { border-color: var(--brand-bright); transform: translateY(-1px); }
+    .st-pill.active {
+      background: linear-gradient(135deg, rgba(15,118,110,0.45), rgba(24,39,66,0.95));
+      border-color: var(--brand-bright);
+      color: #fff;
+    }
+    .st-pill.complete { border-color: rgba(34, 197, 94, 0.7); }
+    .st-pill strong { display: block; font-size: 0.84rem; }
+    .st-pill span { font-size: 0.74rem; color: var(--muted); }
+    .st-pill.active span { color: #99f6e4; }
+
+    /* SALA CONTROLLO FINALE (STAZIONE 5) */
+    .final-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 11px; margin: 12px 0; }
+    .final-field label { display: block; font-size: 0.78rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .final-field select, .final-field textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 9px;
+      font-family: inherit; font-size: 0.88rem; color: #0f172a;
+    }
+    .final-field textarea { min-height: 82px; resize: vertical; }
+
+    /* RICEVUTA / ATTESTATO UFFICIALE */
+    .certificate {
+      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+      color: #0f172a;
+      border: 3px solid #16a34a;
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 16px;
+    }
+    .cert-kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 10px; margin: 14px 0;
     }
-    .rkpi { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; text-align: center; }
-    .rkpi small { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-    .rkpi strong { font-size: 1.25rem; color: var(--brand-dark); }
+    .ckpi { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; text-align: center; }
+    .ckpi small { display: block; font-size: 0.7rem; font-weight: 700; color: #475569; text-transform: uppercase; }
+    .ckpi strong { font-size: 1.25rem; color: #0f766e; }
+
+    .err-box {
+      background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c;
+      padding: 10px 13px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; margin-top: 10px;
+    }
     .hidden { display: none !important; }
+
     @media print {
-      .topbar, .no-print { display: none !important; }
-      body { background: #fff; }
-      .card, .receipt { box-shadow: none; break-inside: avoid; }
+      body { background: #fff; color: #0f172a; }
+      .topbar, .inspector-bar, .stage-card, .station-nav, .no-print { display: none !important; }
+      .certificate { display: block !important; border: 2px solid #0f766e; box-shadow: none; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <h1>⚖️ Laboratorio Educazione Civica — 3^ TUR</h1>
-      <small>I.T.E. "A. De Viti De Marco" (Casarano) · UdA: Prevenzione dei rischi nel Turismo · Salvataggio garantito su Cloud Scuola</small>
+    <div class="brand-title">
+      <div class="brand-badge">🚨</div>
+      <div>
+        <h1>Missione Risk Manager — Tour Ispezione Eco-Resort</h1>
+        <small>I.T.E. "A. De Viti De Marco" · 3^ TUR · Educazione Civica: Sicurezza, Clima &amp; Cyber-GDPR</small>
+      </div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" class="btn btn-ghost" id="btn-tts">🔊 Leggi Consegna</button>
-      <a href="/" class="btn btn-ghost">← Torna a HotelScuola PMS</a>
+      <button type="button" class="btn btn-ghost" id="btn-voice">🔊 Briefing Voce</button>
+      <a href="https://gemini.google.com/share/18c6344cf98e61b5d2242953563da629?skid=8ce0dbd0-2537-4598-bbbb-d29a0086d8b0" target="_blank" rel="noopener" class="btn btn-accent">✨ Manuale Interattivo ↗</a>
+      <a href="/" class="btn btn-ghost">← Torna al PMS</a>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- STEP 0: IDENTIFICAZIONE STUDENTE (PRIVACY-BY-DESIGN) -->
-    <section class="card">
-      <h2>1. I tuoi codici anonimi (Privacy-by-Design GDPR)</h2>
-      <p style="margin:0 0 12px;font-size:0.86rem;color:var(--muted);">
-        La tua verifica viene salvata direttamente nella <strong>Console Docente</strong> con protocollo ufficiale, data e ora del server — così <strong>nessuna consegna può andare persa</strong>! Usa gli stessi codici di HotelScuola PMS / ContaScuola.
-      </p>
-      <div class="grid-3">
-        <div>
-          <label class="fld" for="civ-classe">Codice Classe *</label>
-          <input id="civ-classe" type="text" placeholder="Es. DEVITI-3TUR" autocomplete="off" />
+    <!-- BADGE ISPETTORE (PRIVACY-BY-DESIGN) -->
+    <section class="inspector-bar">
+      <div class="id-fields">
+        <div class="id-field">
+          <label for="civ-classe">Codice Classe *</label>
+          <input id="civ-classe" type="text" placeholder="es. DEVITI-3T" autocomplete="off" />
         </div>
-        <div>
-          <label class="fld" for="civ-studente">Codice Studente *</label>
-          <input id="civ-studente" type="text" placeholder="Es. 3T-07" autocomplete="off" />
+        <div class="id-field">
+          <label for="civ-studente">Badge Ispettore (Cod. Studente) *</label>
+          <input id="civ-studente" type="text" placeholder="es. 3T-07" autocomplete="off" />
         </div>
-        <div>
-          <label class="fld" for="civ-pin">🔐 PIN 4 cifre (se assegnato dal docente)</label>
-          <input id="civ-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Lascia vuoto se non attivato" autocomplete="off" />
+        <div class="id-field">
+          <label for="civ-pin">🔐 PIN 4 cifre (se attivo)</label>
+          <input id="civ-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Opzionale" autocomplete="off" />
         </div>
+      </div>
+      <div class="hud-meter">
+        <div>
+          <div style="font-size:0.72rem;color:#99f6e4;font-weight:700;text-transform:uppercase;">Ispezioni Completate</div>
+          <div style="font-weight:800;font-size:0.95rem;" id="hud-count">0 / 15 punti rischio</div>
+        </div>
+        <div class="hud-bar"><div id="hud-fill"></div></div>
       </div>
     </section>
 
-    <!-- STEP 1: LEZIONE INTERATTIVA & SINTESI 3 NUCLEI -->
-    <section class="card no-print">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+    <!-- MAPPA 5 STAZIONI DEL TOUR -->
+    <nav class="station-nav" id="station-nav"></nav>
+
+    <!-- STAGE INTERATTIVO (FOTO HD RESORT + HOTSPOT CLICCABILI + PANNELLO CASO) -->
+    <section class="stage-card" id="stage-card">
+      <div class="stage-header">
         <div>
-          <h2 style="margin:0;">2. Ripassa con la Lezione Interattiva</h2>
-          <small style="color:var(--muted);">Esplora la lezione multimediale e poi completa obbligatoriamente i 15 quesiti + il Mini-Protocollo qui sotto.</small>
+          <h2 id="st-title">Stazione 1 · Direzione &amp; Governance</h2>
+          <div class="sub" id="st-sub">Clicca sui 4 punti di allerta lampeggianti nell'ambiente per completare l'ispezione.</div>
         </div>
-        <a class="btn btn-accent" href="https://gemini.google.com/share/18c6344cf98e61b5d2242953563da629?skid=8ce0dbd0-2537-4598-bbbb-d29a0086d8b0" target="_blank" rel="noopener">
-          ✨ Apri Lezione Interattiva (Gemini) ↗
-        </a>
-      </div>
-      <div class="grid-3">
-        <div class="nucleo-box">
-          <strong>🏛️ Nucleo 1 · Costituzione &amp; Sicurezza (D.Lgs. 81/2008)</strong>
-          <p>Art. 32 Costituzione, obbligo DVR del Datore di Lavoro, studente PCTO equiparato al lavoratore, formula R = P × D, ruolo RLS, antincendio (CO₂/polvere) e carichi housekeeping.</p>
-        </div>
-        <div class="nucleo-box">
-          <strong>🌍 Nucleo 2 · Overtourism &amp; Rischio Climatico</strong>
-          <p>Sostenibilità della destinazione, destagionalizzazione (cultura/enogastronomia), tutela del turista in caso di allerta meteo rossa della Protezione Civile.</p>
-        </div>
-        <div class="nucleo-box">
-          <strong>🔐 Nucleo 3 · Cittadinanza Digitale &amp; GDPR</strong>
-          <p>Regolamento UE 2016/679 (GDPR), difesa dal phishing in reception, autenticazione 2FA sugli extranet OTA, divieto di gestire documenti d'identità su WhatsApp privato.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost" id="btn-prev-st">← Stazione Prec.</button>
+          <button type="button" class="btn btn-primary" id="btn-next-st">Prossima Stazione →</button>
         </div>
       </div>
+
+      <div class="scene-viewport" id="scene-viewport">
+        <img id="scene-img" class="scene-img" src="/assets/tour/room1_booking.jpg" alt="Ambiente Eco-Resort" />
+        <div class="scene-overlay"></div>
+        <div id="hotspots-layer"></div>
+        <div class="scene-caption">
+          <div class="scene-tip" id="scene-tip">
+            💡 Tocca un marker <strong>⚠️</strong> lampeggiante nella scena per aprire la scheda di ispezione operativa.
+          </div>
+        </div>
+      </div>
+
+      <!-- PANNELLO CONTESTUALE SOTTO LA SCENA -->
+      <div class="inspection-panel" id="inspection-panel"></div>
     </section>
 
-    <!-- BARRA AVANZAMENTO OBBLIGATORIA -->
-    <div id="progress-sticky" class="progress-bar-wrap no-print">
-      <div style="font-weight:800;font-size:0.88rem;" id="progress-text">Completati: 0 / 15 quesiti + Compito Autentico</div>
-      <div class="pbar"><div id="progress-fill"></div></div>
-      <span class="pill" id="progress-badge">Obbligatorio 100%</span>
-    </div>
-
-    <!-- STEP 2: VERIFICA OBBLIGATORIA (15 QUESITI UFFICIALI + COMPITO AUTENTICO) -->
-    <form id="form-civica">
-      <section class="card">
-        <h2>3. Verifica DTA 3^ TUR — Prevenzione dei Rischi nel Turismo (15 quesiti obbligatori)</h2>
-        <p style="margin:0 0 12px;font-size:0.84rem;color:var(--muted);">Rispondi a tutte le 15 domande (1 punto per ogni risposta esatta). Il pulsante di consegna si attiva solo a compilazione completa.</p>
-        <div id="quiz-container"></div>
-      </section>
-
-      <section class="card">
-        <h2>4. Compito Autentico Breve — Mini-Protocollo Rischi del tuo Resort *</h2>
-        <p style="margin:0 0 12px;font-size:0.84rem;color:var(--muted);">Immagina di essere il Responsabile Front Office del tuo Eco-Resort su HotelScuola PMS: imposta le 3 regole operative e scrivi una breve riflessione conclusiva.</p>
-        <div class="grid-3" style="margin-bottom:12px;">
-          <div>
-            <label class="fld" for="ca-dvr">Scelta Sicurezza DVR / PCTO *</label>
-            <select id="ca-dvr" required>
-              <option value="">— Seleziona misura —</option>
-              <option value="Formazione D.Lgs 81/08 + DPI + briefing vie di fuga prima del turno">Formazione D.Lgs. 81/08 + DPI + briefing vie di fuga prima del turno</option>
-              <option value="Controllo carrelli housekeeping + estintori CO2 in lavanderia">Controllo carrelli housekeeping + estintori CO₂ in lavanderia</option>
-              <option value="Coinvolgimento RLS e verifica DVR annuale con il Datore di Lavoro">Coinvolgimento RLS e verifica DVR annuale con il Datore di Lavoro</option>
-            </select>
-          </div>
-          <div>
-            <label class="fld" for="ca-clima">Scelta Sostenibilità &amp; Meteo *</label>
-            <select id="ca-clima" required>
-              <option value="">— Seleziona misura —</option>
-              <option value="Destagionalizzazione con pacchetti enogastronomici e culturali autunno/primavera">Destagionalizzazione con pacchetti enogastronomici e culturali</option>
-              <option value="Protocollo Allerta Rossa: sospensione escursioni in barca + alternativa sicura/rimborso">Protocollo Allerta Rossa: stop escursioni in barca + alternativa/rimborso</option>
-              <option value="Riduzione plastica e gestione picchi presenze contro l'overtourism">Riduzione plastica e gestione picchi contro l'overtourism</option>
-            </select>
-          </div>
-          <div>
-            <label class="fld" for="ca-gdpr">Scelta Cybersecurity &amp; GDPR *</label>
-            <select id="ca-gdpr" required>
-              <option value="">— Seleziona misura —</option>
-              <option value="2FA attiva su extranet OTA + rete Wi-Fi gestionale separata dagli ospiti">2FA su extranet OTA + Wi-Fi gestionale separato dagli ospiti</option>
-              <option value="Zero documenti su WhatsApp privato: solo portale Alloggiati Web protetto">Zero documenti su WhatsApp privato: solo portale Alloggiati protetto</option>
-              <option value="Procedura anti-phishing: verifica sempre il mittente prima di cliccare link OTA">Procedura anti-phishing: verifica sempre mittente e link OTA</option>
-            </select>
-          </div>
-        </div>
+    <!-- CERTIFICATO / VERBALE UFFICIALE DI CONSEGNA -->
+    <section id="certificate-section" class="certificate hidden">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
         <div>
-          <label class="fld" for="ca-riflessione">Riflessione operativa personale (min. 15 caratteri) *</label>
-          <textarea id="ca-riflessione" required placeholder="Spiega brevemente quale dei 3 rischi (sicurezza sul lavoro, clima/overtourism, cyber/GDPR) ritieni più critico in un albergo del Salento e come lo preverresti in reception..."></textarea>
-        </div>
-      </section>
-
-      <div id="civ-err" class="err-banner hidden"></div>
-
-      <div class="card no-print" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-        <div style="font-size:0.84rem;color:var(--muted);">
-          Al clic la verifica viene corretta, protocollata con data/ora del server e inviata subito alla <strong>Console Docente</strong>.
-        </div>
-        <button type="submit" id="btn-submit-civica" class="btn btn-primary" disabled>
-          ✅ Consegna Verifica al Docente (0/15)
-        </button>
-      </div>
-    </form>
-
-    <!-- STEP 3: RICEVUTA UFFICIALE DI CONSEGNA -->
-    <section id="receipt-section" class="receipt hidden">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
-        <div>
-          <span class="pill" style="background:#dcfce7;color:#15803d;">✅ CONSEGNA REGISTRATA SUL CLOUD SCUOLA</span>
-          <h2 style="margin:6px 0 4px;color:#14532d;">Ricevuta Ufficiale — Verifica Educazione Civica 3^ TUR</h2>
-          <div id="rec-meta" style="font-size:0.86rem;color:#334155;"></div>
+          <span style="display:inline-block;padding:4px 11px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:800;font-size:0.76rem;">✅ VERBALE REGISTRATO SUL CLOUD SCUOLA</span>
+          <h2 style="margin:6px 0 4px;color:#14532d;" id="cert-badge-title">🏅 Attestato Risk Manager — Salento Eco-Resort</h2>
+          <div id="cert-meta" style="font-size:0.86rem;color:#334155;"></div>
         </div>
         <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Stampa / Salva PDF</button>
-          <a class="btn btn-outline" href="https://docs.google.com/forms/d/e/1FAIpQLSdUG1GOWbXQZAc8E601cHdrULGq51AK4o_AOlUPBSw5BQWWFg/viewform?usp=header" target="_blank" rel="noopener">
-            📋 Apri anche Modulo Google ↗
-          </a>
+          <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Stampa / Salva Attestato PDF</button>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSdUG1GOWbXQZAc8E601cHdrULGq51AK4o_AOlUPBSw5BQWWFg/viewform?usp=header" target="_blank" rel="noopener" class="btn btn-light">📋 Modulo Google (opzionale) ↗</a>
         </div>
       </div>
-
-      <div class="receipt-kpis" id="rec-kpis"></div>
-      <div id="rec-note" style="font-size:0.86rem;color:#1e293b;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px;"></div>
+      <div class="cert-kpis" id="cert-kpis"></div>
+      <div id="cert-protocol-box" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font-size:0.86rem;"></div>
     </section>
   </main>
 
@@ -285,152 +406,218 @@
     (function () {
       'use strict';
 
-      const QUESTIONS = [
-        // Nucleo 1 (0..7)
+      // 5 Stazioni del Tour Ispezione Eco-Resort (le 15 domande ufficiali sono mappate 1:1 con gli indici 0..14 del server!)
+      const STATIONS = [
         {
-          n: 1,
-          q: "1. Quale articolo della Costituzione italiana tutela la salute come fondamentale diritto dell'individuo e interesse della collettività?",
-          opts: ["Art. 9", "Art. 32", "Art. 41", "Art. 11"]
-        },
-        {
-          n: 1,
-          q: "2. Qual è il testo normativo di riferimento in Italia per la salute e la sicurezza nei luoghi di lavoro (inclusi alberghi, agenzie e tour operator)?",
-          opts: ["D.Lgs. 81/2008", "Codice del Consumo (D.Lgs. 206/2005)", "Regolamento UE 2016/679", "Legge quadro sul turismo 135/2001"]
-        },
-        {
-          n: 1,
-          q: "3. Chi ha l'obbligo indelegabile di valutare tutti i rischi aziendali e redigere il Documento di Valutazione dei Rischi (DVR) in una struttura ricettiva?",
-          opts: ["Lo studente in percorso PCTO", "Il Datore di Lavoro", "Il rappresentante sindacale esterno", "Il cliente ospite della struttura"]
-        },
-        {
-          n: 1,
-          q: "4. Durante lo svolgimento di un percorso PCTO presso un hotel o un'agenzia viaggi, come viene considerato lo studente dalla normativa sulla sicurezza?",
-          opts: [
-            "Come un semplice visitatore esterno senza obblighi",
-            "Equiparato a tutti gli effetti a un lavoratore, con diritto a formazione e DPI",
-            "Responsabile in prima persona della manutenzione degli impianti",
-            "Tutelato solo se svolge attività d'ufficio al computer"
+          id: 0,
+          short: '1. 🏛️ Direzione',
+          title: 'Stazione 1 · Direzione, Costituzione & PCTO',
+          sub: 'Sei appena arrivato al Salento Eco-Resort come Risk Manager: verifica i 4 pilastri normativi e la tutela degli stagisti.',
+          img: '/assets/tour/room1_booking.jpg',
+          briefing: 'Benvenuto nella Stazione 1, Direzione e Governance del Salento Eco-Resort. Esplora i 4 punti di ispezione lampeggianti nella sala: verificherai l’articolo 32 della Costituzione, il testo unico sulla sicurezza, il Documento di Valutazione dei Rischi e le tutele per gli studenti in PCTO.',
+          hotspots: [
+            {
+              qIdx: 0, x: 22, y: 36, label: 'Carta Costituzionale',
+              scenario: '🏛️ Ispezione #1 · Quadro Normativo in Direzione',
+              q: "Quale articolo della Costituzione italiana tutela la salute come fondamentale diritto dell'individuo e interesse della collettività?",
+              opts: ["Art. 9", "Art. 32", "Art. 41", "Art. 11"]
+            },
+            {
+              qIdx: 1, x: 50, y: 28, label: 'Testo Unico Sicurezza',
+              scenario: '📘 Ispezione #2 · Codice Sicurezza Alberghiera',
+              q: "Qual è il testo normativo di riferimento in Italia per la salute e la sicurezza nei luoghi di lavoro (inclusi alberghi, agenzie e tour operator)?",
+              opts: ["D.Lgs. 81/2008", "Codice del Consumo (D.Lgs. 206/2005)", "Regolamento UE 2016/679", "Legge quadro sul turismo 135/2001"]
+            },
+            {
+              qIdx: 2, x: 75, y: 54, label: 'Fascicolo DVR',
+              scenario: '📋 Ispezione #3 · Controllo Documento Valutazione Rischi',
+              q: "Chi ha l'obbligo indelegabile di valutare tutti i rischi aziendali e redigere il Documento di Valutazione dei Rischi (DVR) in una struttura ricettiva?",
+              opts: ["Lo studente in percorso PCTO", "Il Datore di Lavoro", "Il rappresentante sindacale esterno", "Il cliente ospite della struttura"]
+            },
+            {
+              qIdx: 3, x: 34, y: 66, label: 'Tesserino Stagista PCTO',
+              scenario: '🎓 Ispezione #4 · Accoglienza Studente 3^ TUR in PCTO',
+              q: "Durante lo svolgimento di un percorso PCTO presso un hotel o un'agenzia viaggi, come viene considerato lo studente dalla normativa sulla sicurezza?",
+              opts: [
+                "Come un semplice visitatore esterno senza obblighi",
+                "Equiparato a tutti gli effetti a un lavoratore, con diritto a formazione e DPI",
+                "Responsabile in prima persona della manutenzione degli impianti",
+                "Tutelato solo se svolge attività d'ufficio al computer"
+              ]
+            }
           ]
         },
         {
-          n: 1,
-          q: "5. Nella formula di valutazione del rischio R = P × D, cosa indicano le due variabili?",
-          opts: [
-            "Prezzo per Domanda turistica stagionale",
-            "Probabilità che si verifichi un evento per Magnitudo del Danno",
-            "Personale per Dipendenti in turno",
-            "Prevenzione per Dispositivi di protezione"
+          id: 1,
+          short: '2. 🛏️ Piani & Sicurezza',
+          title: 'Stazione 2 · Piani, Housekeeping & Emergenze',
+          sub: 'Sali ai piani delle Suite e controlla i 4 punti critici: calcolo del rischio, rappresentanza sicurezza, antincendio ed ergonomia.',
+          img: '/assets/tour/room3_suite.jpg',
+          briefing: 'Stazione 2: Piani, Housekeeping e Squadra Emergenze. Clicca sui 4 punti lampeggianti nella suite per valutare la formula del rischio R uguale P per D, il ruolo del rappresentante dei lavoratori per la sicurezza, la procedura antincendio in lavanderia e i rischi del personale ai piani.',
+          hotspots: [
+            {
+              qIdx: 4, x: 23, y: 34, label: 'Matrice R = P × D',
+              scenario: '📐 Ispezione #5 · Scheda Tecnica Valutazione Rischi',
+              q: "Nella formula di valutazione del rischio R = P × D, cosa indicano le due variabili?",
+              opts: [
+                "Prezzo per Domanda turistica stagionale",
+                "Probabilità che si verifichi un evento per Magnitudo del Danno",
+                "Personale per Dipendenti in turno",
+                "Prevenzione per Dispositivi di protezione"
+              ]
+            },
+            {
+              qIdx: 5, x: 52, y: 26, label: 'Bacheca Sicurezza',
+              scenario: '🦺 Ispezione #6 · Organigramma Sicurezza di Reparto',
+              q: "Quale figura aziendale viene eletta o designata dai lavoratori per rappresentarli sugli aspetti della salute e sicurezza sul lavoro?",
+              opts: ["RLS (Rappresentante dei Lavoratori per la Sicurezza)", "Direttore Commerciale", "Front Office Manager", "Data Protection Officer"]
+            },
+            {
+              qIdx: 6, x: 78, y: 44, label: 'Quadro Elettrico Lavanderia',
+              scenario: '🔥 Ispezione #7 · ALLARME! Corto Circuito in Lavanderia',
+              q: "In caso di principio d'incendio causato da un corto circuito nel locale lavanderia di un resort, quale comportamento è corretto?",
+              opts: [
+                "Gettare immediatamente acqua sul quadro elettrico in tensione",
+                "Spalancare tutte le porte e finestre per far uscire il fumo",
+                "Attivare l'allarme, allertare la squadra emergenze e usare solo estintori a CO₂ o polvere",
+                "Utilizzare gli ascensori per evacuare velocemente i piani alti"
+              ]
+            },
+            {
+              qIdx: 7, x: 40, y: 68, label: 'Carrello Housekeeping',
+              scenario: '🧳 Ispezione #8 · Movimentazione Biancheria & Bagagli',
+              q: "Quale rischio fisico è tipico del personale addetto ai piani (housekeeping) e al facchinaggio bagagli in albergo?",
+              opts: [
+                "Sovraccarico biomeccanico da movimentazione manuale dei carichi",
+                "Esposizione a radiazioni ionizzanti",
+                "Rischio subacqueo",
+                "Affaticamento esclusivamente visivo da videoterminale"
+              ]
+            }
           ]
         },
         {
-          n: 1,
-          q: "6. Quale figura aziendale viene eletta o designata dai lavoratori per rappresentarli sugli aspetti della salute e sicurezza sul lavoro?",
-          opts: ["RLS (Rappresentante dei Lavoratori per la Sicurezza)", "Direttore Commerciale", "Front Office Manager", "Data Protection Officer"]
-        },
-        {
-          n: 1,
-          q: "7. In caso di principio d'incendio causato da un corto circuito nel locale lavanderia di un resort, quale comportamento è corretto?",
-          opts: [
-            "Gettare immediatamente acqua sul quadro elettrico in tensione",
-            "Spalancare tutte le porte e finestre per far uscire il fumo",
-            "Attivare l'allarme, allertare la squadra emergenze e usare solo estintori a CO₂ o polvere",
-            "Utilizzare gli ascensori per evacuare velocemente i piani alti"
+          id: 2,
+          short: '3. 🌊 Clima & ESG',
+          title: 'Stazione 3 · Territorio, Clima & Sostenibilità',
+          sub: 'Affacciati sull’area Ristorante, Spa ed Escursioni: analizza 3 sfide chiave tra overtourism, stagionalità e allerte meteo.',
+          img: '/assets/tour/room4_restaurant_spa.jpg',
+          briefing: 'Stazione 3: Territorio, Clima e Sostenibilità. Ispeziona i 3 punti segnalati per affrontare il fenomeno dell’overtourism, le strategie di destagionalizzazione e la gestione di un’allerta meteo rossa della Protezione Civile.',
+          hotspots: [
+            {
+              qIdx: 8, x: 25, y: 40, label: 'Flussi Turistici Salento',
+              scenario: '🌍 Ispezione #9 · Impatto Ambientale & Overtourism',
+              q: "Che cosa si intende per 'overtourism' e perché rappresenta un rischio economico e ambientale per una destinazione?",
+              opts: [
+                "La totale assenza di turisti nei mesi estivi",
+                "Il sovraffollamento turistico che degrada risorse naturali, vivibilità e qualità dell'esperienza",
+                "Un pacchetto turistico assicurato contro gli infortuni",
+                "La prenotazione effettuata direttamente sul sito dell'hotel"
+              ]
+            },
+            {
+              qIdx: 9, x: 55, y: 58, label: 'Menu Km 0 & Stagioni',
+              scenario: '🍷 Ispezione #10 · Strategia Economica Anti-Stagionalità',
+              q: "Quale strategia aziendale riduce il rischio economico legato alla forte stagionalità balneare e agli eventi meteo estremi?",
+              opts: [
+                "Aumentare i prezzi solo nella settimana di Ferragosto",
+                "Destagionalizzare l'offerta puntando su turismo culturale, enogastronomico e sostenibile",
+                "Eliminare le polizze assicurative aziendali per ridurre i costi fissi",
+                "Concentrare gli investimenti su un unico canale di vendita"
+              ]
+            },
+            {
+              qIdx: 10, x: 78, y: 34, label: 'Bollettino Meteo Mare',
+              scenario: '⛈️ Ispezione #11 · Allerta Rossa Protezione Civile!',
+              q: "Se la Protezione Civile dirama un'allerta meteo rossa per mareggiate il giorno di un'escursione in barca prevista in un pacchetto turistico, come deve agire il Tour Operator?",
+              opts: [
+                "Effettuare comunque l'uscita per non perdere l'incasso",
+                "Sospendere l'escursione per tutela della sicurezza e proporre un'alternativa sicura o il rimborso",
+                "Far firmare ai clienti una liberatoria che esonera l'agenzia da ogni responsabilità",
+                "Addebitare una penale extra ai turisti che non vogliono salire a bordo"
+              ]
+            }
           ]
         },
         {
-          n: 1,
-          q: "8. Quale rischio fisico è tipico del personale addetto ai piani (housekeeping) e al facchinaggio bagagli in albergo?",
-          opts: [
-            "Sovraccarico biomeccanico da movimentazione manuale dei carichi",
-            "Esposizione a radiazioni ionizzanti",
-            "Rischio subacqueo",
-            "Affaticamento esclusivamente visivo da videoterminale"
-          ]
-        },
-        // Nucleo 2 (8..10)
-        {
-          n: 2,
-          q: "9. Che cosa si intende per 'overtourism' e perché rappresenta un rischio economico e ambientale per una destinazione?",
-          opts: [
-            "La totale assenza di turisti nei mesi estivi",
-            "Il sovraffollamento turistico che degrada risorse naturali, vivibilità e qualità dell'esperienza",
-            "Un pacchetto turistico assicurato contro gli infortuni",
-            "La prenotazione effettuata direttamente sul sito dell'hotel"
-          ]
-        },
-        {
-          n: 2,
-          q: "10. Quale strategia aziendale riduce il rischio economico legato alla forte stagionalità balneare e agli eventi meteo estremi?",
-          opts: [
-            "Aumentare i prezzi solo nella settimana di Ferragosto",
-            "Destagionalizzare l'offerta puntando su turismo culturale, enogastronomico e sostenibile",
-            "Eliminare le polizze assicurative aziendali per ridurre i costi fissi",
-            "Concentrare gli investimenti su un unico canale di vendita"
-          ]
-        },
-        {
-          n: 2,
-          q: "11. Se la Protezione Civile dirama un'allerta meteo rossa per mareggiate il giorno di un'escursione in barca prevista in un pacchetto turistico, come deve agire il Tour Operator?",
-          opts: [
-            "Effettuare comunque l'uscita per non perdere l'incasso",
-            "Sospendere l'escursione per tutela della sicurezza e proporre un'alternativa sicura o il rimborso",
-            "Far firmare ai clienti una liberatoria che esonera l'agenzia da ogni responsabilità",
-            "Addebitare una penale extra ai turisti che non vogliono salire a bordo"
-          ]
-        },
-        // Nucleo 3 (11..14)
-        {
-          n: 3,
-          q: "12. Quale normativa europea disciplina la protezione dei dati personali raccolti da alberghi e agenzie di viaggio (es. passaporti, carte di credito)?",
-          opts: [
-            "Regolamento UE 2016/679 (GDPR)",
-            "Trattato di Maastricht",
-            "Codice della Navigazione",
-            "Direttiva Bolkestein"
-          ]
-        },
-        {
-          n: 3,
-          q: "13. Cos'è un attacco 'phishing' rivolto alla reception di una struttura ricettiva?",
-          opts: [
-            "Un guasto meccanico alla serratura elettronica delle camere",
-            "Una falsa email o messaggio (es. finto cliente o finto portale OTA) per rubare credenziali di accesso",
-            "Una recensione negativa pubblicata su un portale di viaggi",
-            "Un programma legale per confrontare le tariffe dei concorrenti"
+          id: 3,
+          short: '4. 💻 Reception & Cyber',
+          title: 'Stazione 4 · Front Office, Cybersecurity & GDPR',
+          sub: 'Verifica le 4 vulnerabilità digitali al banco Reception: dati sensibili degli ospiti, truffe OTA, Wi-Fi e smartphone privati.',
+          img: '/assets/tour/room2_reception.jpg',
+          briefing: 'Stazione 4: Front Office, Cybersecurity e GDPR. Tocca i 4 punti lampeggianti sul desk reception per difendere il resort da phishing, proteggere gli account OTA con autenticazione a due fattori e rispettare il Regolamento europeo GDPR.',
+          hotspots: [
+            {
+              qIdx: 11, x: 22, y: 48, label: 'Archivio Passaporti',
+              scenario: '🔒 Ispezione #12 · Tutela Dati Ospiti al Check-in',
+              q: "Quale normativa europea disciplina la protezione dei dati personali raccolti da alberghi e agenzie di viaggio (es. passaporti, carte di credito)?",
+              opts: [
+                "Regolamento UE 2016/679 (GDPR)",
+                "Trattato di Maastricht",
+                "Codice della Navigazione",
+                "Direttiva Bolkestein"
+              ]
+            },
+            {
+              qIdx: 12, x: 48, y: 38, label: 'Email Sospetta OTA',
+              scenario: '🎣 Ispezione #13 · Posta in Arrivo al Ricevimento!',
+              q: "Cos'è un attacco 'phishing' rivolto alla reception di una struttura ricettiva?",
+              opts: [
+                "Un guasto meccanico alla serratura elettronica delle camere",
+                "Una falsa email o messaggio (es. finto cliente o finto portale OTA) per rubare credenziali di accesso",
+                "Una recensione negativa pubblicata su un portale di viaggi",
+                "Un programma legale per confrontare le tariffe dei concorrenti"
+              ]
+            },
+            {
+              qIdx: 13, x: 70, y: 42, label: 'Extranet & Router Wi-Fi',
+              scenario: '🛡️ Ispezione #14 · Sicurezza Extranet & Rete Wi-Fi',
+              q: "Quale misura di sicurezza digitale è indispensabile per proteggere l'account extranet di un hotel sui portali di prenotazione (OTA)?",
+              opts: [
+                "Scrivere la password su un post-it attaccato al monitor del ricevimento",
+                "Utilizzare la stessa password semplice per tutti i dipendenti",
+                "Attivare l'autenticazione a due fattori (2FA) e separare la rete Wi-Fi aziendale da quella degli ospiti",
+                "Collegarsi al gestionale alberghiero tramite reti Wi-Fi pubbliche non protette"
+              ]
+            },
+            {
+              qIdx: 14, x: 82, y: 66, label: 'Smartphone Stagista',
+              scenario: '📱 Ispezione #15 · Foto Passaporto su WhatsApp!',
+              q: "Al momento del check-in, un ospite invia la foto del proprio documento d'identità sul numero WhatsApp personale dello stagista. Perché questa pratica è scorretta?",
+              opts: [
+                "Perché i documenti non servono mai per la registrazione in albergo",
+                "Perché viola i principi di sicurezza e riservatezza del GDPR conservando dati sensibili su un dispositivo privato non protetto",
+                "Perché WhatsApp riduce la validità legale del passaporto",
+                "Non è scorretta, è la procedura standard prevista dalla legge"
+              ]
+            }
           ]
         },
         {
-          n: 3,
-          q: "14. Quale misura di sicurezza digitale è indispensabile per proteggere l'account extranet di un hotel sui portali di prenotazione (OTA)?",
-          opts: [
-            "Scrivere la password su un post-it attaccato al monitor del ricevimento",
-            "Utilizzare la stessa password semplice per tutti i dipendenti",
-            "Attivare l'autenticazione a due fattori (2FA) e separare la rete Wi-Fi aziendale da quella degli ospiti",
-            "Collegarsi al gestionale alberghiero tramite reti Wi-Fi pubbliche non protette"
-          ]
-        },
-        {
-          n: 3,
-          q: "15. Al momento del check-in, un ospite invia la foto del proprio documento d'identità sul numero WhatsApp personale dello stagista. Perché questa pratica è scorretta?",
-          opts: [
-            "Perché i documenti non servono mai per la registrazione in albergo",
-            "Perché viola i principi di sicurezza e riservatezza del GDPR conservando dati sensibili su un dispositivo privato non protetto",
-            "Perché WhatsApp riduce la validità legale del passaporto",
-            "Non è scorretta, è la procedura standard prevista dalla legge"
-          ]
+          id: 4,
+          short: '5. 🏆 Sala Controllo',
+          title: 'Stazione 5 · Rooftop VIP — Firma Verbale & Certificazione',
+          sub: 'Hai ispezionato il resort: imposta ora il tuo Mini-Protocollo Risk Manager e invia il verbale ufficiale al Docente.',
+          img: '/assets/tour/room6_rooftop_vip.jpg',
+          briefing: 'Ultima stazione: Sala Controllo sul Rooftop del Resort. Se hai completato tutti e 15 i punti di ispezione, imposta le tre regole operative del tuo Mini-Protocollo, scrivi una breve riflessione e firma il verbale ufficiale per il docente.',
+          hotspots: []
         }
       ];
 
-      const NUCLEI_TITLES = {
-        1: '🏛️ Nucleo 1 — Costituzione e Sicurezza sul Lavoro / PCTO (D.Lgs. 81/2008)',
-        2: '🌍 Nucleo 2 — Sviluppo Economico, Rischio Climatico e Sostenibilità',
-        3: '🔐 Nucleo 3 — Cittadinanza Digitale, Cybersecurity e GDPR'
+      const state = {
+        stationIdx: 0,
+        activeQIdx: 0,
+        answers: new Array(15).fill(null),
+        submitted: false,
+        esiti: null,
+        ca: { dvr: '', clima: '', gdpr: '', riflessione: '' }
       };
 
       const $ = (id) => document.getElementById(id);
       const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const LETTERS = ['A', 'B', 'C', 'D'];
 
-      // Precarica sessione da HotelScuola PMS se presente
+      // Precarica sessione da HotelScuola PMS
       try {
         const raw = localStorage.getItem('hotelscuola_session_v1');
         if (raw) {
@@ -442,108 +629,256 @@
         if (savedPin) $('civ-pin').value = savedPin;
       } catch (_) {}
 
-      // Render dei 15 quesiti
-      const box = $('quiz-container');
-      let lastN = 0;
-      const letters = ['A', 'B', 'C', 'D'];
-      QUESTIONS.forEach((item, idx) => {
-        if (item.n !== lastN) {
-          lastN = item.n;
-          const h = document.createElement('div');
-          h.className = 'sec-head';
-          h.textContent = NUCLEI_TITLES[item.n];
-          box.appendChild(h);
-        }
-        const div = document.createElement('div');
-        div.className = 'q-block';
-        div.id = `q-block-${idx}`;
-        div.innerHTML = `
-          <div class="q-title">${esc(item.q)}</div>
-          ${item.opts.map((opt, oIdx) => `
-            <label class="opt-lbl">
-              <input type="radio" name="q_${idx}" value="${oIdx}" />
-              <span><strong>${letters[oIdx]})</strong> ${esc(opt)}</span>
-            </label>
-          `).join('')}
-        `;
-        box.appendChild(div);
-      });
-
-      function updateProgress() {
-        let answered = 0;
-        QUESTIONS.forEach((_, idx) => {
-          const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
-          const blk = $(`q-block-${idx}`);
-          if (checked) {
-            answered++;
-            if (blk && !blk.classList.contains('right') && !blk.classList.contains('wrong')) blk.classList.add('answered');
-          }
-        });
-        const caOk = Boolean($('ca-dvr').value && $('ca-clima').value && $('ca-gdpr').value && $('ca-riflessione').value.trim().length >= 15);
-        const totalSteps = QUESTIONS.length + 1;
-        const doneSteps = answered + (caOk ? 1 : 0);
-        const pct = Math.round((doneSteps / totalSteps) * 100);
-        $('progress-fill').style.width = pct + '%';
-        $('progress-text').textContent = `Completati: ${answered} / 15 quesiti · Compito Autentico: ${caOk ? '✅ Pronto' : '⏳ Da completare'}`;
-        $('progress-badge').textContent = pct === 100 ? '✅ Pronto per la consegna' : `${pct}% completato`;
-        $('progress-badge').style.background = pct === 100 ? '#dcfce7' : '#e0f2fe';
-        $('progress-badge').style.color = pct === 100 ? '#15803d' : '#0369a1';
-
-        const btn = $('btn-submit-civica');
-        btn.disabled = !(answered === QUESTIONS.length && caOk);
-        btn.textContent = btn.disabled
-          ? `✅ Consegna Verifica al Docente (${answered}/15)`
-          : '🚀 Invia Verifica Ufficiale al Docente';
+      function playChime(ok = true) {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.value = ok ? 660 : 440;
+          g.gain.value = 0.06;
+          o.connect(g); g.connect(ctx.destination);
+          o.start();
+          o.frequency.exponentialRampToValueAtTime(ok ? 880 : 520, ctx.currentTime + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16);
+          o.stop(ctx.currentTime + 0.17);
+        } catch (_) {}
       }
 
-      $('form-civica').addEventListener('change', updateProgress);
-      $('ca-riflessione').addEventListener('input', updateProgress);
-      updateProgress();
+      function countDoneInStation(st) {
+        return st.hotspots.filter((h) => state.answers[h.qIdx] !== null).length;
+      }
 
-      // Lettura vocale UDL della consegna
-      $('btn-tts').onclick = () => {
+      function totalAnswered() {
+        return state.answers.filter((a) => a !== null).length;
+      }
+
+      function speakBriefing() {
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
-        const text = 'Laboratorio di Educazione Civica, classe terza Turismo: prevenzione dei rischi nel turismo. Inserisci il tuo codice classe e codice studente, ripassa con la lezione interattiva e rispondi a tutti i quindici quesiti obbligatori più il mini protocollo del tuo resort. Al clic la consegna viene protocollata direttamente nella Console Docente.';
-        const u = new SpeechSynthesisUtterance(text);
+        const st = STATIONS[state.stationIdx];
+        const u = new SpeechSynthesisUtterance(st.briefing);
         u.lang = 'it-IT';
         const voices = window.speechSynthesis.getVoices() || [];
         const best = voices.find((v) => /it/i.test(v.lang) && /natural|neural|online|google|elsa|isabella/i.test(v.name)) || voices.find((v) => /it/i.test(v.lang));
         if (best) u.voice = best;
         window.speechSynthesis.speak(u);
-      };
+      }
 
-      // Invio garantito al server /api/pms -> Supabase audit_log
-      $('form-civica').onsubmit = async (e) => {
-        e.preventDefault();
-        const errEl = $('civ-err');
-        errEl.classList.add('hidden');
+      function updateHud() {
+        const done = totalAnswered();
+        const pct = Math.round((done / 15) * 100);
+        $('hud-count').textContent = `${done} / 15 punti rischio`;
+        $('hud-fill').style.width = pct + '%';
 
+        const nav = $('station-nav');
+        nav.innerHTML = STATIONS.map((st, i) => {
+          const isAct = i === state.stationIdx;
+          const isFinal = st.hotspots.length === 0;
+          const stDone = countDoneInStation(st);
+          const stTot = st.hotspots.length;
+          const complete = isFinal ? state.submitted : (stDone === stTot);
+          const subTxt = isFinal
+            ? (state.submitted ? '✅ Verbale inviato' : (done === 15 ? '🔓 Pronta per la firma!' : `🔒 Mancano ${15 - done} punti`))
+            : `${stDone}/${stTot} ${complete ? '✅ Verificata' : 'ispezioni'}`;
+          return `
+            <button type="button" class="st-pill ${isAct ? 'active' : ''} ${complete ? 'complete' : ''}" data-go-station="${i}">
+              <strong>${esc(st.short)}</strong>
+              <span>${subTxt}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderStage() {
+        const st = STATIONS[state.stationIdx];
+        $('st-title').textContent = st.title;
+        $('st-sub').textContent = st.sub;
+        $('scene-img').src = st.img;
+        $('btn-prev-st').disabled = state.stationIdx === 0;
+        $('btn-next-st').disabled = state.stationIdx === STATIONS.length - 1;
+        $('btn-next-st').textContent = state.stationIdx === 3 ? 'Vai alla Sala Controllo 🏆 →' : 'Prossima Stazione →';
+
+        // Hotspots sulla foto HD
+        const layer = $('hotspots-layer');
+        if (st.hotspots.length) {
+          // Se activeQIdx non appartiene a questa stanza, seleziona il primo non completato o il primo della stanza
+          if (!st.hotspots.some((h) => h.qIdx === state.activeQIdx)) {
+            const nextUndone = st.hotspots.find((h) => state.answers[h.qIdx] === null) || st.hotspots[0];
+            state.activeQIdx = nextUndone.qIdx;
+          }
+          layer.innerHTML = st.hotspots.map((h) => {
+            const ans = state.answers[h.qIdx];
+            const isAct = h.qIdx === state.activeQIdx;
+            let cls = 'hotspot';
+            let icon = '⚠️';
+            if (state.submitted && state.esiti) {
+              cls += state.esiti[h.qIdx] ? ' done' : ' wrong';
+              icon = state.esiti[h.qIdx] ? '✅' : '❌';
+            } else if (ans !== null) {
+              cls += ' done';
+              icon = '✅';
+            }
+            if (isAct) cls += ' active';
+            return `
+              <button type="button" class="${cls}" style="left:${h.x}%;top:${h.y}%;" data-pick-hs="${h.qIdx}">
+                <span>${icon} #${h.qIdx + 1}</span>
+                <span class="hs-lbl">${esc(h.label)}</span>
+              </button>
+            `;
+          }).join('');
+          $('scene-tip').innerHTML = `💡 Clicca i marker <strong>⚠️</strong> nell'ambiente per ispezionare ogni punto rischio (${countDoneInStation(st)}/${st.hotspots.length} completati in questa stanza).`;
+          renderInspectionCard(st);
+        } else {
+          layer.innerHTML = '';
+          $('scene-tip').innerHTML = totalAnswered() === 15
+            ? '🏆 <strong>Tutti i 15 punti del resort sono stati ispezionati!</strong> Compila il Mini-Protocollo qui sotto e firma il verbale ufficiale.'
+            : `⏳ Hai completato <strong>${totalAnswered()} / 15</strong> punti di ispezione. Completa i punti mancanti nelle stanze precedenti per sbloccare la firma!`;
+          renderFinalStation();
+        }
+        updateHud();
+      }
+
+      function renderInspectionCard(st) {
+        const panel = $('inspection-panel');
+        const h = st.hotspots.find((x) => x.qIdx === state.activeQIdx) || st.hotspots[0];
+        const chosen = state.answers[h.qIdx];
+        const isDone = chosen !== null;
+        const idxInRoom = st.hotspots.indexOf(h);
+        const nextUndoneInRoom = st.hotspots.find((x) => state.answers[x.qIdx] === null && x.qIdx !== h.qIdx);
+
+        panel.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span class="case-tag ${isDone ? 'done' : ''}">${isDone ? '✅ Ispezionato' : '⚠️ Da verificare'} · ${esc(h.scenario)}</span>
+            <span style="font-size:0.78rem;color:#475569;font-weight:700;">Punto ${idxInRoom + 1} di ${st.hotspots.length} in questa stanza</span>
+          </div>
+          <div class="case-question">${esc(h.q)}</div>
+          <div class="opts-grid">
+            ${h.opts.map((opt, oIdx) => {
+              let cls = 'opt-card';
+              if (chosen === oIdx) cls += ' selected';
+              if (state.submitted && state.esiti && chosen === oIdx) {
+                cls += state.esiti[h.qIdx] ? ' graded-ok' : ' graded-err';
+              }
+              return `
+                <button type="button" class="${cls}" ${state.submitted ? 'disabled' : ''} data-choose-opt="${oIdx}" data-qidx="${h.qIdx}">
+                  <span class="opt-letter">${LETTERS[oIdx]}</span>
+                  <span>${esc(opt)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:8px;">
+            <span style="font-size:0.8rem;color:#475569;">
+              ${isDone ? '✅ Decisione registrata (puoi modificarla prima della firma finale).' : 'Seleziona la procedura corretta da Risk Manager.'}
+            </span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${nextUndoneInRoom
+                ? `<button type="button" class="btn btn-primary" data-pick-hs="${nextUndoneInRoom.qIdx}">Prossimo punto nella stanza (#${nextUndoneInRoom.qIdx + 1}) →</button>`
+                : (countDoneInStation(st) === st.hotspots.length
+                  ? `<button type="button" class="btn btn-accent" data-go-station="${state.stationIdx + 1}">Stanza completata! Vai alla Stazione ${state.stationIdx + 2} →</button>`
+                  : '')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderFinalStation() {
+        const panel = $('inspection-panel');
+        const done = totalAnswered();
+        const missingRooms = STATIONS.slice(0, 4).filter((st) => countDoneInStation(st) < st.hotspots.length);
+
+        const missingHtml = missingRooms.length
+          ? `<div style="background:#fffbeb;border:1px solid #f59e0b;border-radius:11px;padding:12px 14px;margin-bottom:14px;">
+              <strong style="color:#92400e;">⚠️ Mancano ancora ${15 - done} punti di ispezione prima di poter firmare il verbale:</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                ${missingRooms.map((st) => `<button type="button" class="btn btn-light" data-go-station="${st.id}">Vai a ${esc(st.short)} (${countDoneInStation(st)}/${st.hotspots.length}) →</button>`).join('')}
+              </div>
+            </div>`
+          : `<div style="background:#dcfce7;border:1px solid #16a34a;border-radius:11px;padding:10px 14px;margin-bottom:14px;color:#166534;font-weight:700;font-size:0.88rem;">
+              ✅ Ottimo lavoro! Hai completato tutti e 15 i punti di ispezione del Salento Eco-Resort. Imposta ora il tuo Mini-Protocollo finale e firma il verbale!
+            </div>`;
+
+        const canSubmit = done === 15 && state.ca.dvr && state.ca.clima && state.ca.gdpr && state.ca.riflessione.trim().length >= 15 && !state.submitted;
+
+        panel.innerHTML = `
+          ${missingHtml}
+          <h3 style="margin:0 0 4px;font-size:1.04rem;color:#0f172a;">📋 Mini-Protocollo Risk Manager del tuo Eco-Resort (Compito Autentico)</h3>
+          <div style="font-size:0.83rem;color:#475569;margin-bottom:10px;">Scegli le 3 misure prioritarie da inserire nel regolamento del resort e lascia una breve nota operativa da consegnare al docente.</div>
+          <div class="final-grid">
+            <div class="final-field">
+              <label for="ca-dvr">1. Priorità Sicurezza DVR / PCTO *</label>
+              <select id="ca-dvr" ${state.submitted ? 'disabled' : ''}>
+                <option value="">— Seleziona misura —</option>
+                <option value="Formazione D.Lgs 81/08 + DPI + briefing vie di fuga prima del turno" ${state.ca.dvr === 'Formazione D.Lgs 81/08 + DPI + briefing vie di fuga prima del turno' ? 'selected' : ''}>Formazione D.Lgs. 81/08 + DPI + briefing vie di fuga</option>
+                <option value="Controllo carrelli housekeeping + estintori CO2 in lavanderia" ${state.ca.dvr === 'Controllo carrelli housekeeping + estintori CO2 in lavanderia' ? 'selected' : ''}>Controllo carrelli housekeeping + estintori CO₂ in lavanderia</option>
+                <option value="Coinvolgimento RLS e verifica DVR annuale con il Datore di Lavoro" ${state.ca.dvr === 'Coinvolgimento RLS e verifica DVR annuale con il Datore di Lavoro' ? 'selected' : ''}>Coinvolgimento RLS e verifica DVR con il Datore di Lavoro</option>
+              </select>
+            </div>
+            <div class="final-field">
+              <label for="ca-clima">2. Priorità Clima &amp; Overtourism *</label>
+              <select id="ca-clima" ${state.submitted ? 'disabled' : ''}>
+                <option value="">— Seleziona misura —</option>
+                <option value="Destagionalizzazione con pacchetti enogastronomici e culturali autunno/primavera" ${state.ca.clima === 'Destagionalizzazione con pacchetti enogastronomici e culturali autunno/primavera' ? 'selected' : ''}>Destagionalizzazione con pacchetti enogastronomici e culturali</option>
+                <option value="Protocollo Allerta Rossa: sospensione escursioni in barca + alternativa sicura/rimborso" ${state.ca.clima === 'Protocollo Allerta Rossa: sospensione escursioni in barca + alternativa sicura/rimborso' ? 'selected' : ''}>Protocollo Allerta Rossa: stop escursioni in barca + alternativa/rimborso</option>
+                <option value="Riduzione plastica e gestione picchi presenze contro l'overtourism" ${state.ca.clima === "Riduzione plastica e gestione picchi presenze contro l'overtourism" ? 'selected' : ''}>Riduzione plastica e gestione picchi contro l'overtourism</option>
+              </select>
+            </div>
+            <div class="final-field">
+              <label for="ca-gdpr">3. Priorità Cybersecurity &amp; GDPR *</label>
+              <select id="ca-gdpr" ${state.submitted ? 'disabled' : ''}>
+                <option value="">— Seleziona misura —</option>
+                <option value="2FA attiva su extranet OTA + rete Wi-Fi gestionale separata dagli ospiti" ${state.ca.gdpr === '2FA attiva su extranet OTA + rete Wi-Fi gestionale separata dagli ospiti' ? 'selected' : ''}>2FA su extranet OTA + Wi-Fi gestionale separato</option>
+                <option value="Zero documenti su WhatsApp privato: solo portale Alloggiati Web protetto" ${state.ca.gdpr === 'Zero documenti su WhatsApp privato: solo portale Alloggiati Web protetto' ? 'selected' : ''}>Zero documenti su WhatsApp privato: solo Alloggiati Web</option>
+                <option value="Procedura anti-phishing: verifica sempre il mittente prima di cliccare link OTA" ${state.ca.gdpr === 'Procedura anti-phishing: verifica sempre il mittente prima di cliccare link OTA' ? 'selected' : ''}>Procedura anti-phishing su email e portali OTA</option>
+              </select>
+            </div>
+          </div>
+          <div class="final-field">
+            <label for="ca-riflessione">Nota finale del Risk Manager (min. 15 caratteri) *</label>
+            <textarea id="ca-riflessione" ${state.submitted ? 'disabled' : ''} placeholder="Quale rischio tra sicurezza sul lavoro, clima/overtourism e cyber-GDPR ritieni più urgente gestire in un resort del Salento e perché?">${esc(state.ca.riflessione)}</textarea>
+          </div>
+          <div id="final-err" class="err-box hidden"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:10px;">
+            <span style="font-size:0.8rem;color:#475569;">Al clic il verbale viene protocollato con data/ora del server e inviato direttamente alla Console Docente.</span>
+            <button type="button" id="btn-sign-submit" class="btn btn-primary" ${canSubmit ? '' : 'disabled'}>
+              ${state.submitted ? '✅ Verbale Protocollato!' : (done < 15 ? `🔒 Completa i 15 punti (${done}/15)` : '🏅 Firma Verbale d\'Ispezione & Invia al Docente')}
+            </button>
+          </div>
+        `;
+
+        const bindFinalInputs = () => {
+          state.ca.dvr = $('ca-dvr')?.value || '';
+          state.ca.clima = $('ca-clima')?.value || '';
+          state.ca.gdpr = $('ca-gdpr')?.value || '';
+          state.ca.riflessione = $('ca-riflessione')?.value || '';
+          const ok = totalAnswered() === 15 && state.ca.dvr && state.ca.clima && state.ca.gdpr && state.ca.riflessione.trim().length >= 15 && !state.submitted;
+          const b = $('btn-sign-submit');
+          if (b) b.disabled = !ok;
+        };
+        if ($('ca-dvr')) $('ca-dvr').onchange = bindFinalInputs;
+        if ($('ca-clima')) $('ca-clima').onchange = bindFinalInputs;
+        if ($('ca-gdpr')) $('ca-gdpr').onchange = bindFinalInputs;
+        if ($('ca-riflessione')) $('ca-riflessione').oninput = bindFinalInputs;
+        if ($('btn-sign-submit')) $('btn-sign-submit').onclick = submitMission;
+      }
+
+      async function submitMission() {
+        const errBox = $('final-err');
+        if (errBox) errBox.classList.add('hidden');
         const codiceClasse = $('civ-classe').value.trim().toUpperCase();
         const codiceStudente = $('civ-studente').value.trim().toUpperCase();
         const studentPin = $('civ-pin').value.replace(/\D/g, '').trim();
         if (!codiceClasse || !codiceStudente) {
-          errEl.textContent = '⚠️ Inserisci sia il Codice Classe sia il tuo Codice Studente nel punto 1 in alto!';
-          errEl.classList.remove('hidden');
+          if (errBox) {
+            errBox.textContent = '⚠️ Inserisci prima il Codice Classe e il tuo Badge Ispettore (Codice Studente) nella barra in alto!';
+            errBox.classList.remove('hidden');
+          }
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
-
-        const risposte = [];
-        for (let i = 0; i < QUESTIONS.length; i++) {
-          const c = document.querySelector(`input[name="q_${i}"]:checked`);
-          if (!c) {
-            errEl.textContent = `⚠️ Manca la risposta al quesito n. ${i + 1}.`;
-            errEl.classList.remove('hidden');
-            return;
-          }
-          risposte.push(Number(c.value));
-        }
-
-        const btn = $('btn-submit-civica');
-        btn.disabled = true;
-        btn.textContent = '⏳ Registrazione consegna sul Cloud Scuola...';
-
+        const btn = $('btn-sign-submit');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Invio Verbale al Cloud Scuola...'; }
         try {
           const res = await fetch('/api/pms', {
             method: 'POST',
@@ -553,60 +888,88 @@
               codice_classe: codiceClasse,
               codice_studente: codiceStudente,
               student_pin: studentPin,
-              risposte,
+              risposte: state.answers,
               compito_autentico: {
-                misura_dvr: $('ca-dvr').value,
-                misura_clima: $('ca-clima').value,
-                misura_gdpr: $('ca-gdpr').value,
-                riflessione: $('ca-riflessione').value.trim()
+                misura_dvr: state.ca.dvr,
+                misura_clima: state.ca.clima,
+                misura_gdpr: state.ca.gdpr,
+                riflessione: state.ca.riflessione.trim()
               }
             })
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.error) {
-            throw new Error(data.error || `Errore server (${res.status})`);
-          }
+          if (!res.ok || data.error) throw new Error(data.error || `Errore server (${res.status})`);
 
-          // Evidenzia esiti su ciascuna domanda
-          (data.esiti || []).forEach((ok, idx) => {
-            const blk = $(`q-block-${idx}`);
-            if (blk) {
-              blk.classList.remove('answered');
-              blk.classList.add(ok ? 'right' : 'wrong');
-            }
-          });
+          state.submitted = true;
+          state.esiti = data.esiti || [];
+          playChime(true);
+          renderStage();
 
-          // Blocca gli input per evitare doppie modifiche accidentali
-          $('form-civica').querySelectorAll('input, select, textarea').forEach((el) => { el.disabled = true; });
-          btn.textContent = '✅ Consegna Protocollata!';
-
-          // Mostra ricevuta ufficiale
-          const rec = $('receipt-section');
-          rec.classList.remove('hidden');
+          const level = data.punteggio >= 13 ? '🥇 Inspector Gold' : (data.punteggio >= 10 ? '🥈 Inspector Silver' : '🥉 Inspector Bronze');
           const dt = new Date(data.created_at).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' });
-          $('rec-meta').innerHTML = `Studente: <strong>${esc(codiceStudente)}</strong> · Classe: <strong>${esc(codiceClasse)}</strong> · Protocollo: <strong>${esc(data.protocollo)}</strong> · Registrata il: <strong>${esc(dt)}</strong>`;
-          $('rec-kpis').innerHTML = `
-            <div class="rkpi"><small>Punteggio Quiz</small><strong>${data.punteggio} / ${data.totale}</strong></div>
-            <div class="rkpi"><small>Valutazione Indicativa</small><strong>${String(data.voto).replace('.', ',')} / 10</strong></div>
-            <div class="rkpi"><small>Nucleo 1 · Sicurezza</small><strong>${data.nuclei.n1} / ${data.nuclei.n1_tot}</strong></div>
-            <div class="rkpi"><small>Nucleo 2 · Clima/ESG</small><strong>${data.nuclei.n2} / ${data.nuclei.n2_tot}</strong></div>
-            <div class="rkpi"><small>Nucleo 3 · Cyber/GDPR</small><strong>${data.nuclei.n3} / ${data.nuclei.n3_tot}</strong></div>
+          $('cert-badge-title').textContent = `${level} — Verbale Ispezione Salento Eco-Resort`;
+          $('cert-meta').innerHTML = `Badge Ispettore: <strong>${esc(codiceStudente)}</strong> · Classe: <strong>${esc(codiceClasse)}</strong> · Protocollo: <strong>${esc(data.protocollo)}</strong> · Registrato il: <strong>${esc(dt)}</strong>`;
+          $('cert-kpis').innerHTML = `
+            <div class="ckpi"><small>Ispezioni Esatte</small><strong>${data.punteggio} / ${data.totale}</strong></div>
+            <div class="ckpi"><small>Valutazione Indicativa</small><strong>${String(data.voto).replace('.', ',')} / 10</strong></div>
+            <div class="ckpi"><small>Nucleo 1 · Sicurezza</small><strong>${data.nuclei.n1} / ${data.nuclei.n1_tot}</strong></div>
+            <div class="ckpi"><small>Nucleo 2 · Clima/ESG</small><strong>${data.nuclei.n2} / ${data.nuclei.n2_tot}</strong></div>
+            <div class="ckpi"><small>Nucleo 3 · Cyber/GDPR</small><strong>${data.nuclei.n3} / ${data.nuclei.n3_tot}</strong></div>
           `;
-          $('rec-note').innerHTML = `
-            <strong>Mini-Protocollo Rischi consegnato:</strong><br>
-            • <strong>DVR / PCTO:</strong> ${esc($('ca-dvr').value)}<br>
-            • <strong>Clima / Overtourism:</strong> ${esc($('ca-clima').value)}<br>
-            • <strong>Cyber / GDPR:</strong> ${esc($('ca-gdpr').value)}<br>
-            • <strong>Riflessione:</strong> ${esc($('ca-riflessione').value.trim())}
+          $('cert-protocol-box').innerHTML = `
+            <strong>Mini-Protocollo Risk Manager firmato:</strong><br>
+            • <strong>DVR / PCTO:</strong> ${esc(state.ca.dvr)}<br>
+            • <strong>Clima / Overtourism:</strong> ${esc(state.ca.clima)}<br>
+            • <strong>Cyber / GDPR:</strong> ${esc(state.ca.gdpr)}<br>
+            • <strong>Nota operativa:</strong> <em>${esc(state.ca.riflessione.trim())}</em>
           `;
-          rec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          $('certificate-section').classList.remove('hidden');
+          $('certificate-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
         } catch (err) {
-          errEl.textContent = '❌ ' + (err.message || 'Errore di connessione durante la consegna.');
-          errEl.classList.remove('hidden');
-          btn.disabled = false;
-          btn.textContent = '🚀 Riprova Consegna Verifica al Docente';
+          if (errBox) {
+            errBox.textContent = '❌ ' + (err.message || 'Errore di connessione.');
+            errBox.classList.remove('hidden');
+          }
+          if (btn) { btn.disabled = false; btn.textContent = '🏅 Riprova Invio Verbale al Docente'; }
         }
+      }
+
+      // Event Delegation globale
+      document.body.addEventListener('click', (e) => {
+        const stBtn = e.target.closest('[data-go-station]');
+        if (stBtn) {
+          const next = Number(stBtn.dataset.goStation);
+          if (next >= 0 && next < STATIONS.length) {
+            state.stationIdx = next;
+            renderStage();
+          }
+          return;
+        }
+        const hsBtn = e.target.closest('[data-pick-hs]');
+        if (hsBtn) {
+          state.activeQIdx = Number(hsBtn.dataset.pickHs);
+          renderStage();
+          return;
+        }
+        const optBtn = e.target.closest('[data-choose-opt]');
+        if (optBtn && !state.submitted) {
+          const qIdx = Number(optBtn.dataset.qidx);
+          const oIdx = Number(optBtn.dataset.chooseOpt);
+          state.answers[qIdx] = oIdx;
+          playChime(true);
+          renderStage();
+        }
+      });
+
+      $('btn-prev-st').onclick = () => {
+        if (state.stationIdx > 0) { state.stationIdx -= 1; renderStage(); }
       };
+      $('btn-next-st').onclick = () => {
+        if (state.stationIdx < STATIONS.length - 1) { state.stationIdx += 1; renderStage(); }
+      };
+      $('btn-voice').onclick = speakBriefing;
+
+      renderStage();
     })();
   </script>
 </body>
