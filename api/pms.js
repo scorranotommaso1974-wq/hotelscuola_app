@@ -1385,7 +1385,7 @@ module.exports = async function handler(req, res) {
         sbFetch(cfg, 'pms_prenotazioni', 'GET', `${q}&order=created_at.desc&limit=500`),
         sbFetch(cfg, 'pms_fatture', 'GET', `${q}&order=created_at.desc&limit=500`),
         sbFetch(cfg, 'pms_alloggiati', 'GET', `${q}&order=created_at.desc&limit=500`),
-        sbFetch(cfg, 'pms_istat', 'GET', `${q}&order=created_at.desc&limit=300`),
+        sbFetch(cfg, 'pms_istat', 'GET', `${q}&order=data_registrazione.desc&limit=300`).catch(() => []),
         sbFetch(cfg, 'pms_richieste_acquisto', 'GET', `${q}&order=created_at.desc&limit=300`),
         sbFetch(cfg, 'pms_wallet', 'GET', `${q}&order=codice_studente.asc`),
         sbFetch(cfg, 'audit_log', 'GET', `app=eq.hotelscuola&${q}&order=created_at.desc&limit=500`).catch(() => { auditReady = false; return []; }),
@@ -1423,7 +1423,7 @@ module.exports = async function handler(req, res) {
           ...rPrens.map((x) => x.created_at),
           ...rFatt.map((x) => x.created_at),
           ...rAll.map((x) => x.created_at),
-          ...rIst.map((x) => x.created_at),
+          ...rIst.map((x) => x.data_registrazione || x.created_at),
           ...rRda.map((x) => x.created_at)
         ].filter(Boolean).sort();
 
@@ -1488,11 +1488,11 @@ module.exports = async function handler(req, res) {
         mergedAudit.push({
           id: 'hist_pre_' + p.id,
           source: 'storico',
-          codice_studente: p.studente_cliente || p.operatore || rOwner(p.resort_id),
+          codice_studente: p.wallet_studente || p.operatore || rOwner(p.resort_id),
           azienda_nome: rName(p.resort_id),
           azione: p.canale === 'Booking Classe' ? 'BOOKING_CLASSE' : 'CHECK_IN',
           categoria: 'CREA',
-          descrizione: `Cam. ${p.camera_numero || '-'} — ${p.cliente_nome || 'Ospite'} (${p.notti || 1} notti · € ${formatEurIt(p.totale_conto || p.totale_soggiorno || 0)}) [${p.stato || ''}]`,
+          descrizione: `Cam. ${p.numero_camera || '-'} — ${p.cliente || 'Ospite'} (${p.notti || 1} notti · € ${formatEurIt(p.totale_conto || p.totale_soggiorno || 0)}) [${p.stato || ''}]`,
           restorable: false,
           created_at: p.created_at
         });
@@ -1506,13 +1506,14 @@ module.exports = async function handler(req, res) {
           azienda_nome: rName(f.resort_id),
           azione: 'CHECK_OUT_FATTURA',
           categoria: 'CREA',
-          descrizione: `${f.tipo_documento || 'Fattura'} ${f.numero_documento || ''} a ${f.cliente_nome || 'Ospite'} — Tot. € ${formatEurIt(f.totale_documento || 0)}`,
+          descrizione: `${f.tipo_documento || 'Fattura'} ${f.numero_documento || ''} a ${f.cliente || 'Ospite'} — Tot. € ${formatEurIt(f.totale_documento || 0)}`,
           restorable: false,
           created_at: f.created_at
         });
       });
 
       (alloggiati || []).forEach((a) => {
+        const nom = [a.cognome, a.nome].filter(Boolean).join(' ').trim();
         mergedAudit.push({
           id: 'hist_ps_' + a.id,
           source: 'storico',
@@ -1520,7 +1521,7 @@ module.exports = async function handler(req, res) {
           azienda_nome: rName(a.resort_id),
           azione: 'TULPS_PS',
           categoria: a.stato_invio === 'Inviata a Questura' ? 'CREA' : 'MODIFICA',
-          descrizione: `Schedina PS ${a.cognome_nome || ''} (${a.stato_invio || ''})`,
+          descrizione: `Schedina PS ${nom || a.codice_schedina || ''} (${a.stato_invio || ''})`,
           restorable: false,
           created_at: a.created_at
         });
@@ -1536,7 +1537,7 @@ module.exports = async function handler(req, res) {
           categoria: 'CREA',
           descrizione: `Movimento ISTAT ${i.tipo_movimento || ''} — ${i.paese_residenza || ''} (${i.numero_ospiti || 1} ospiti · ${i.stato_invio || ''})`,
           restorable: false,
-          created_at: i.created_at
+          created_at: i.data_registrazione || i.created_at
         });
       });
 
@@ -1548,7 +1549,7 @@ module.exports = async function handler(req, res) {
           azienda_nome: rName(x.resort_id),
           azione: 'RDA_ECONOMATO',
           categoria: 'CREA',
-          descrizione: `RDA ${x.reparto || 'Economato'} — ${x.fornitore || ''} (€ ${formatEurIt(x.totale_documento || x.totale_lordo || 0)}) [${x.stato || ''}]`,
+          descrizione: `RDA ${x.reparto || 'Economato'} — ${x.fornitore || ''} (€ ${formatEurIt(x.totale || 0)}) [${x.stato || ''}]`,
           restorable: false,
           created_at: x.created_at
         });
