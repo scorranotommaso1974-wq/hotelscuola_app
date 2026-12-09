@@ -2844,7 +2844,7 @@
       return `
         <tr style="${isDel ? 'background:#fef2f2;' : ''}">
           <td style="white-space:nowrap;font-size:0.78rem;color:var(--muted);">${esc(formatDateTime(r.created_at))}</td>
-          <td><strong>${esc(r.codice_studente)}</strong></td>
+          <td>${fmtStudHtml(r.codice_studente)}</td>
           <td style="font-size:0.82rem;color:var(--muted);">${esc(r.azienda_nome || '—')}</td>
           <td><span class="badge" style="${catBadge[r.categoria] || ''}">${isDel ? '⚠️ ' : ''}${esc(r.azione)}</span></td>
           <td style="font-size:0.82rem;">${esc(r.descrizione)}</td>
@@ -2855,6 +2855,152 @@
     }).join('');
   }
 
+  // ---- LEGENDA LOCALE NOMI DOCENTE (100% GDPR: SOLO localStorage DEL BROWSER) ----
+  const DOC_LEGENDA_KEY = 'docente_legenda_nomi_v1';
+
+  function getDocClassCode() {
+    return (($('doc-classe-input') && $('doc-classe-input').value) || state.codiceClasse || 'DEVITI-3A').trim().toUpperCase();
+  }
+
+  function getAllLocalLegende() {
+    try { return JSON.parse(localStorage.getItem(DOC_LEGENDA_KEY) || '{}') || {}; }
+    catch (_) { return {}; }
+  }
+
+  function getLocalLegendaMap(cls) {
+    const key = String(cls || getDocClassCode()).trim().toUpperCase();
+    const all = getAllLocalLegende();
+    return (all && all[key]) ? all[key] : {};
+  }
+
+  function getLocalStudName(code, cls) {
+    const map = getLocalLegendaMap(cls);
+    const k = String(code || '').trim().toUpperCase();
+    return map[k] || '';
+  }
+
+  function fmtStudHtml(code, cls) {
+    const name = getLocalStudName(code, cls);
+    return name
+      ? `<strong>${esc(code)}</strong> <span style="color:#0f766e;font-weight:600;">· ${esc(name)}</span>`
+      : `<strong>${esc(code)}</strong>`;
+  }
+
+  function fmtStudPlain(code, cls) {
+    const name = getLocalStudName(code, cls);
+    return name ? `${code} · ${name}` : String(code || '');
+  }
+
+  function updateDocLegendaButton() {
+    const btn = $('btn-doc-legenda-local');
+    if (!btn) return;
+    const count = Object.keys(getLocalLegendaMap()).length;
+    btn.textContent = count ? `📋 Nomi PC (${count})` : '📋 Abbina Nomi (Solo PC)';
+    btn.style.borderColor = count ? '#16a34a' : '';
+    btn.style.color = count ? '#15803d' : '';
+  }
+
+  function parseLegendaLines(text, defaultPrefix) {
+    const map = {};
+    const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    let seq = 1;
+    const pref = String(defaultPrefix || '3A').trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || '3A';
+    for (const rawLine of lines) {
+      if (/^(codice_classe|codice_studente|cognome|n\.?\s*;)/i.test(rawLine)) continue;
+      const cleanLine = rawLine.replace(/^"+|"+$/g, '');
+      const parts = cleanLine.split(/[;,\t=]+/).map((p) => p.trim().replace(/^"+|"+$/g, '')).filter(Boolean);
+      if (parts.length >= 4 && /^[A-Z0-9_-]{3,}$/i.test(parts[0]) && /^[A-Z0-9_-]{2,}$/i.test(parts[1])) {
+        const code = parts[1].toUpperCase();
+        const name = parts.slice(3).join(' ').trim();
+        if (name && !/^\(non attivo\)$/i.test(name)) map[code] = name;
+      } else if (parts.length >= 2 && /^[A-Z0-9]{1,8}[-_][0-9]{1,3}$/i.test(parts[0])) {
+        const code = parts[0].toUpperCase();
+        const name = parts.slice(1).join(' ').trim();
+        if (name) map[code] = name;
+      } else if (parts.length >= 2 && /^[0-9]{1,2}$/.test(parts[0])) {
+        const code = `${pref}-${String(Number(parts[0])).padStart(2, '0')}`;
+        const name = parts.slice(1).join(' ').trim();
+        if (name) map[code] = name;
+      } else {
+        const nameOnly = cleanLine.replace(/^\d+[\.\)\-\s]+/, '').trim();
+        if (nameOnly) {
+          const code = `${pref}-${String(seq).padStart(2, '0')}`;
+          map[code] = nameOnly;
+          seq += 1;
+        }
+      }
+    }
+    return map;
+  }
+
+  function openDocLegendaModal() {
+    const cls = getDocClassCode();
+    const prefDefault = cls.split('-').pop() || '3A';
+    const map = getLocalLegendaMap(cls);
+    const existingText = Object.entries(map)
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([k, v]) => `${k};${v}`)
+      .join('\n');
+
+    openModal(`
+      <div class="modal-header">
+        <h3>📋 Abbina Codici ↔ Cognomi (${esc(cls)})</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <div style="font-size:0.82rem;color:#15803d;font-weight:700;margin-bottom:8px;">
+        🔒 100% Locale su questo PC (GDPR): i nominativi restano solo nel tuo browser e NON vengono mai inviati a Supabase né al server.
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+        Incolla una riga per studente (<code>3T-01;Rossi Mario</code>, copia-incolla da Excel o direttamente l'elenco alfabetico del Registro Elettronico senza codici!).
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:8px;flex-wrap:wrap;">
+        <div>
+          <label style="display:block;font-size:0.74rem;color:var(--muted);">Prefisso auto (se senza codici)</label>
+          <input id="m-leg-prefix" type="text" value="${esc(prefDefault)}" style="padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;width:110px;font-family:monospace;" />
+        </div>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          📂 Carica CSV Legenda
+          <input id="m-leg-file" type="file" accept=".csv,.txt" style="display:none;" />
+        </label>
+      </div>
+      <textarea id="m-leg-text" rows="10" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px;font-family:monospace;font-size:0.84rem;" placeholder="Esempio 1:&#10;3T-01;Rossi Mario&#10;3T-02;Bianchi Luca&#10;&#10;Esempio 2 (elenco Registro Elettronico):&#10;Rossi Mario&#10;Bianchi Luca">${esc(existingText)}</textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;">
+        <button type="button" id="m-leg-clear" class="btn btn-outline btn-sm" style="color:#b91c1c;border-color:#fca5a5;">🗑️ Cancella nomi da questo PC</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="m-leg-cancel" class="btn btn-outline btn-sm">Annulla</button>
+          <button type="button" id="m-leg-save" class="btn btn-primary btn-sm">💾 Salva solo su questo PC</button>
+        </div>
+      </div>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-leg-cancel').onclick = closeModal;
+    $('m-leg-file').onchange = (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { $('m-leg-text').value = String(rd.result || ''); };
+      rd.readAsText(f, 'UTF-8');
+    };
+    $('m-leg-save').onclick = () => {
+      const parsed = parseLegendaLines($('m-leg-text').value, $('m-leg-prefix').value);
+      const all = getAllLocalLegende();
+      all[cls] = parsed;
+      try { localStorage.setItem(DOC_LEGENDA_KEY, JSON.stringify(all)); } catch (_) {}
+      closeModal();
+      renderDocenteConsole();
+      toast(`✅ Salvati ${Object.keys(parsed).length} nominativi SOLO su questo PC (GDPR 100% locale).`, 'ok');
+    };
+    $('m-leg-clear').onclick = () => {
+      if (!confirm(`Cancellare tutti i nominativi salvati localmente su questo PC per la classe ${cls}?`)) return;
+      const all = getAllLocalLegende();
+      delete all[cls];
+      try { localStorage.setItem(DOC_LEGENDA_KEY, JSON.stringify(all)); } catch (_) {}
+      closeModal();
+      renderDocenteConsole();
+      toast('🗑️ Nominativi rimossi da questo PC.', 'ok');
+    };
+  }
+
   function renderDocPinsTable() {
     const tbody = $('doc-pins-body');
     if (!tbody) return;
@@ -2862,7 +3008,7 @@
     tbody.innerHTML = pins.length
       ? pins.map((p) => `
         <tr>
-          <td><strong>${esc(p.codice_studente)}</strong></td>
+          <td>${fmtStudHtml(p.codice_studente)}</td>
           <td><span class="badge badge-ok" style="font-family:monospace;font-size:0.86rem;">🔐 ${esc(p.pin_code)}</span></td>
           <td style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-outline btn-sm" data-pin-regen="${esc(p.codice_studente)}">🎲 Rigenera</button>
@@ -2879,6 +3025,8 @@
     const totFatt = rep.reduce((s, r) => s + r.fatturato, 0);
     const totPs = rep.reduce((s, r) => s + r.alloggiati_inviati, 0);
 
+    updateDocLegendaButton();
+
     const migBanner = $('doc-migration-banner');
     if (migBanner) migBanner.classList.toggle('hidden', state.docenteData.migration_ready !== false);
 
@@ -2893,7 +3041,7 @@
       ? rep.map((r) => `
         <tr>
           <td><strong>${esc(r.logo_emoji)} ${esc(r.nome)}</strong><div style="font-size:0.74rem;color:var(--muted);">/${esc(r.slug)} · ${esc(r.tipologia)} ${esc(r.categoria)}</div></td>
-          <td>${esc((r.membri || []).join(', '))}<div style="font-size:0.72rem;color:var(--muted);">Invito: ${esc(r.codice_invito)}</div></td>
+          <td>${(r.membri || []).map((m) => fmtStudHtml(m)).join('<br>')}<div style="font-size:0.72rem;color:var(--muted);">Invito: ${esc(r.codice_invito)}</div></td>
           <td><strong>${r.occupazione_pct}%</strong> (${r.camere_occupate}/${r.camere_totali})</td>
           <td>${eur(r.adr)}</td>
           <td>${eur(r.revpar)}</td>
@@ -2914,7 +3062,7 @@
       const cur = sel.value;
       const codes = Array.from(new Set((state.docenteData.audit_log || []).map((x) => x.codice_studente).filter(Boolean))).sort();
       sel.innerHTML = '<option value="">Tutti gli studenti</option>' +
-        codes.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        codes.map((c) => `<option value="${esc(c)}">${esc(fmtStudPlain(c))}</option>`).join('');
       if (codes.includes(cur)) sel.value = cur;
     }
     renderDocCivicaTable();
@@ -2924,7 +3072,7 @@
     $('doc-wallets-body').innerHTML = wals.length
       ? wals.map((w) => `
         <tr>
-          <td><strong>${esc(w.codice_studente)}</strong></td>
+          <td>${fmtStudHtml(w.codice_studente)}</td>
           <td><strong>${eur(w.saldo)}</strong></td>
           <td>${eur(w.speso_totale)}</td>
           <td>${w.prenotazioni_fatte}</td>
@@ -2954,7 +3102,7 @@
       return `
         <tr>
           <td style="white-space:nowrap;font-size:0.78rem;color:var(--muted);">${esc(formatDateTime(c.created_at))}</td>
-          <td><strong>${esc(c.codice_studente)}</strong></td>
+          <td>${fmtStudHtml(c.codice_studente)}</td>
           <td style="font-family:monospace;font-size:0.78rem;">${esc(s.protocollo || '-')}</td>
           <td><strong>${s.punteggio ?? '-'} / ${s.totale || 15}</strong></td>
           <td><span class="badge ${okBadge}">${voto} / 10</span></td>
@@ -2974,7 +3122,7 @@
     const risp = Array.isArray(s.risposte) ? s.risposte : [];
     openModal(`
       <div class="modal-header">
-        <h3>⚖️ Consegna Ed. Civica — ${esc(c.codice_studente)}</h3>
+        <h3>⚖️ Consegna Ed. Civica — ${esc(fmtStudPlain(c.codice_studente))}</h3>
         <button class="btn btn-outline btn-sm" id="m-close">✕</button>
       </div>
       <div style="font-size:0.86rem;margin-bottom:10px;color:var(--muted);">
@@ -2999,13 +3147,13 @@
     const rows = state.docenteData.civica_consegne || [];
     if (!rows.length) return toast('Nessuna consegna Ed. Civica da esportare.', 'warn');
     const cls = $('doc-classe-input').value || state.codiceClasse;
-    const headers = ['Data_Ora', 'Classe', 'Studente', 'Protocollo', 'Punteggio_15', 'Voto_10', 'N1_Sicurezza_8', 'N2_Clima_3', 'N3_GDPR_4', 'Misura_DVR', 'Misura_Clima', 'Misura_GDPR', 'Riflessione'];
+    const headers = ['Data_Ora', 'Classe', 'Studente', 'Nominativo_Locale', 'Protocollo', 'Punteggio_15', 'Voto_10', 'N1_Sicurezza_8', 'N2_Clima_3', 'N3_GDPR_4', 'Misura_DVR', 'Misura_Clima', 'Misura_GDPR', 'Riflessione'];
     const lines = rows.map((c) => {
       const s = c.snapshot || {};
       const n = s.nuclei || {};
       const ca = s.compito_autentico || {};
       return [
-        formatDateTime(c.created_at), cls, c.codice_studente, s.protocollo || '',
+        formatDateTime(c.created_at), cls, c.codice_studente, getLocalStudName(c.codice_studente, cls), s.protocollo || '',
         s.punteggio ?? '', s.voto ?? '', n.n1 ?? '', n.n2 ?? '', n.n3 ?? '',
         ca.misura_dvr || '', ca.misura_clima || '', ca.misura_gdpr || '', ca.riflessione || ''
       ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';');
@@ -3021,26 +3169,27 @@
   function exportDocenteCsv() {
     const rep = state.docenteData.report || [];
     if (!rep.length) return toast('Nessun dato da esportare.', 'warn');
+    const cls = $('doc-classe-input').value || state.codiceClasse;
     const headers = ['Resort', 'Slug', 'Tipologia', 'Team', 'Camere', 'Occupate', 'Occ%', 'ADR', 'RevPAR', 'Fatturato', 'TULPS_Inviate', 'ISTAT_Trasmessi', 'Economato_RDA', 'Ultima_Attivita'];
     const rows = rep.map((r) => [
-      r.nome, r.slug, r.tipologia, (r.membri || []).join(' '), r.camere_totali, r.camere_occupate,
+      r.nome, r.slug, r.tipologia, (r.membri || []).map((m) => fmtStudPlain(m, cls)).join(' | '), r.camere_totali, r.camere_occupate,
       r.occupazione_pct, r.adr, r.revpar, r.fatturato, r.alloggiati_inviati, r.istat_trasmessi, r.rda_inviate, formatDateTime(r.ultima_attivita)
     ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
     const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `Report_HotelScuola_${$('doc-classe-input').value}_${todayISO()}.csv`;
+    a.download = `Report_HotelScuola_${cls}_${todayISO()}.csv`;
     a.click();
   }
 
   function exportDocAuditCsv() {
     const rows = getFilteredDocAudit();
     if (!rows.length) return toast('Nessun evento nel log da esportare.', 'warn');
-    const headers = ['Data_Ora_Server', 'Classe', 'Studente', 'Resort', 'Categoria', 'Azione', 'Dettaglio'];
+    const headers = ['Data_Ora_Server', 'Classe', 'Studente', 'Nominativo_Locale', 'Resort', 'Categoria', 'Azione', 'Dettaglio'];
     const cls = $('doc-classe-input').value || state.codiceClasse;
     const lines = rows.map((r) => [
-      formatDateTime(r.created_at), cls, r.codice_studente, r.azienda_nome || '', r.categoria, r.azione, r.descrizione
+      formatDateTime(r.created_at), cls, r.codice_studente, getLocalStudName(r.codice_studente, cls), r.azienda_nome || '', r.categoria, r.azione, r.descrizione
     ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
     const csv = '\uFEFF' + [headers.join(';'), ...lines].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -3055,7 +3204,7 @@
     if (!pins.length) return toast('Genera prima i PIN della classe.', 'warn');
     const cls = $('doc-classe-input').value || state.codiceClasse;
     const lines = ['Codice_Classe;Codice_Studente;PIN_Segreto_4_Cifre;Cognome_Nome_SOLO_REGISTRO_PRIVATO'];
-    pins.forEach((p) => lines.push(`${cls};${p.codice_studente};${p.pin_code};`));
+    pins.forEach((p) => lines.push(`${cls};${p.codice_studente};${p.pin_code};${getLocalStudName(p.codice_studente, cls)}`));
     const csv = '\uFEFF' + lines.join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
@@ -3573,6 +3722,7 @@
 
     // Docente Console
     $('btn-doc-reload').onclick = () => loadDocenteConsole();
+    if ($('btn-doc-legenda-local')) $('btn-doc-legenda-local').onclick = () => openDocLegendaModal();
     $('btn-doc-export-csv').onclick = () => exportDocenteCsv();
     if ($('btn-doc-export-audit')) $('btn-doc-export-audit').onclick = () => exportDocAuditCsv();
     if ($('btn-doc-export-civica')) $('btn-doc-export-civica').onclick = () => exportDocCivicaCsv();
