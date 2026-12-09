@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio Educazione Civica 3^ TUR — HotelScuola PMS</title>
+  <style>
+    :root {
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --accent: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,.18);
+    }
+    .topbar h1 { margin: 0; font-size: 1.08rem; }
+    .topbar small { display: block; opacity: .82; font-size: 0.78rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+      font-weight: 700; font-size: 0.86rem; cursor: pointer; text-decoration: none;
+      transition: transform .1s, opacity .15s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-primary:disabled { opacity: .48; cursor: not-allowed; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.25); }
+    .btn-outline { background: #fff; color: var(--text); border-color: #cbd5e1; }
+    .wrap { max-width: 960px; margin: 22px auto 60px; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(15,23,42,.05);
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--brand-dark); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .pill {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700; background: #e0f2fe; color: #0369a1;
+    }
+    .nucleo-box {
+      border: 1px solid var(--border); border-radius: 11px; padding: 13px;
+      background: #f8fafc;
+    }
+    .nucleo-box strong { display: block; margin-bottom: 4px; color: var(--brand-dark); font-size: 0.92rem; }
+    .nucleo-box p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+    label.fld { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px;
+      font-size: 0.9rem; font-family: inherit;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .progress-bar-wrap {
+      position: sticky; top: 64px; z-index: 40;
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      box-shadow: 0 4px 12px rgba(15,23,42,.08);
+    }
+    .pbar { flex: 1; min-width: 180px; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .pbar > div { height: 100%; background: linear-gradient(90deg, #0f766e, #10b981); width: 0%; transition: width .25s; }
+    .q-block {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+      margin-bottom: 12px; background: #fff;
+    }
+    .q-block.answered { border-color: #99f6e4; background: #f0fdfa; }
+    .q-block.wrong { border-color: #fca5a5; background: #fef2f2; }
+    .q-block.right { border-color: #86efac; background: #f0fdf4; }
+    .q-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 10px; }
+    .opt-lbl {
+      display: flex; align-items: flex-start; gap: 9px;
+      padding: 8px 10px; border-radius: 8px; border: 1px solid #e2e8f0;
+      margin-bottom: 6px; cursor: pointer; background: #fff; font-size: 0.88rem;
+    }
+    .opt-lbl:hover { border-color: var(--brand); background: #f8fafc; }
+    .opt-lbl input { margin-top: 3px; accent-color: var(--brand); }
+    .sec-head {
+      background: #f1f5f9; border-left: 4px solid var(--brand);
+      padding: 8px 12px; border-radius: 6px; font-weight: 800; font-size: 0.92rem;
+      margin: 18px 0 12px; color: var(--brand-dark);
+    }
+    .err-banner {
+      background: var(--err-bg); border: 1px solid #fca5a5; color: var(--err);
+      padding: 11px 14px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; margin-bottom: 12px;
+    }
+    .receipt {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
+      border: 2px solid #16a34a; border-radius: 14px; padding: 22px;
+    }
+    .receipt-kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin: 14px 0;
+    }
+    .rkpi { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; text-align: center; }
+    .rkpi small { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .rkpi strong { font-size: 1.25rem; color: var(--brand-dark); }
+    .hidden { display: none !important; }
+    @media print {
+      .topbar, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card, .receipt { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>⚖️ Laboratorio Educazione Civica — 3^ TUR</h1>
+      <small>I.T.E. "A. De Viti De Marco" (Casarano) · UdA: Prevenzione dei rischi nel Turismo · Salvataggio garantito su Cloud Scuola</small>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-ghost" id="btn-tts">🔊 Leggi Consegna</button>
+      <a href="/" class="btn btn-ghost">← Torna a HotelScuola PMS</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- STEP 0: IDENTIFICAZIONE STUDENTE (PRIVACY-BY-DESIGN) -->
+    <section class="card">
+      <h2>1. I tuoi codici anonimi (Privacy-by-Design GDPR)</h2>
+      <p style="margin:0 0 12px;font-size:0.86rem;color:var(--muted);">
+        La tua verifica viene salvata direttamente nella <strong>Console Docente</strong> con protocollo ufficiale, data e ora del server — così <strong>nessuna consegna può andare persa</strong>! Usa gli stessi codici di HotelScuola PMS / ContaScuola.
+      </p>
+      <div class="grid-3">
+        <div>
+          <label class="fld" for="civ-classe">Codice Classe *</label>
+          <input id="civ-classe" type="text" placeholder="Es. DEVITI-3TUR" autocomplete="off" />
+        </div>
+        <div>
+          <label class="fld" for="civ-studente">Codice Studente *</label>
+          <input id="civ-studente" type="text" placeholder="Es. 3T-07" autocomplete="off" />
+        </div>
+        <div>
+          <label class="fld" for="civ-pin">🔐 PIN 4 cifre (se assegnato dal docente)</label>
+          <input id="civ-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Lascia vuoto se non attivato" autocomplete="off" />
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: LEZIONE INTERATTIVA & SINTESI 3 NUCLEI -->
+    <section class="card no-print">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">2. Ripassa con la Lezione Interattiva</h2>
+          <small style="color:var(--muted);">Esplora la lezione multimediale e poi completa obbligatoriamente i 15 quesiti + il Mini-Protocollo qui sotto.</small>
+        </div>
+        <a class="btn btn-accent" href="https://gemini.google.com/share/18c6344cf98e61b5d2242953563da629?skid=8ce0dbd0-2537-4598-bbbb-d29a0086d8b0" target="_blank" rel="noopener">
+          ✨ Apri Lezione Interattiva (Gemini) ↗
+        </a>
+      </div>
+      <div class="grid-3">
+        <div class="nucleo-box">
+          <strong>🏛️ Nucleo 1 · Costituzione &amp; Sicurezza (D.Lgs. 81/2008)</strong>
+          <p>Art. 32 Costituzione, obbligo DVR del Datore di Lavoro, studente PCTO equiparato al lavoratore, formula R = P × D, ruolo RLS, antincendio (CO₂/polvere) e carichi housekeeping.</p>
+        </div>
+        <div class="nucleo-box">
+          <strong>🌍 Nucleo 2 · Overtourism &amp; Rischio Climatico</strong>
+          <p>Sostenibilità della destinazione, destagionalizzazione (cultura/enogastronomia), tutela del turista in caso di allerta meteo rossa della Protezione Civile.</p>
+        </div>
+        <div class="nucleo-box">
+          <strong>🔐 Nucleo 3 · Cittadinanza Digitale &amp; GDPR</strong>
+          <p>Regolamento UE 2016/679 (GDPR), difesa dal phishing in reception, autenticazione 2FA sugli extranet OTA, divieto di gestire documenti d'identità su WhatsApp privato.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA AVANZAMENTO OBBLIGATORIA -->
+    <div id="progress-sticky" class="progress-bar-wrap no-print">
+      <div style="font-weight:800;font-size:0.88rem;" id="progress-text">Completati: 0 / 15 quesiti + Compito Autentico</div>
+      <div class="pbar"><div id="progress-fill"></div></div>
+      <span class="pill" id="progress-badge">Obbligatorio 100%</span>
+    </div>
+
+    <!-- STEP 2: VERIFICA OBBLIGATORIA (15 QUESITI UFFICIALI + COMPITO AUTENTICO) -->
+    <form id="form-civica">
+      <section class="card">
+        <h2>3. Verifica DTA 3^ TUR — Prevenzione dei Rischi nel Turismo (15 quesiti obbligatori)</h2>
+        <p style="margin:0 0 12px;font-size:0.84rem;color:var(--muted);">Rispondi a tutte le 15 domande (1 punto per ogni risposta esatta). Il pulsante di consegna si attiva solo a compilazione completa.</p>
+        <div id="quiz-container"></div>
+      </section>
+
+      <section class="card">
+        <h2>4. Compito Autentico Breve — Mini-Protocollo Rischi del tuo Resort *</h2>
+        <p style="margin:0 0 12px;font-size:0.84rem;color:var(--muted);">Immagina di essere il Responsabile Front Office del tuo Eco-Resort su HotelScuola PMS: imposta le 3 regole operative e scrivi una breve riflessione conclusiva.</p>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label class="fld" for="ca-dvr">Scelta Sicurezza DVR / PCTO *</label>
+            <select id="ca-dvr" required>
+              <option value="">— Seleziona misura —</option>
+              <option value="Formazione D.Lgs 81/08 + DPI + briefing vie di fuga prima del turno">Formazione D.Lgs. 81/08 + DPI + briefing vie di fuga prima del turno</option>
+              <option value="Controllo carrelli housekeeping + estintori CO2 in lavanderia">Controllo carrelli housekeeping + estintori CO₂ in lavanderia</option>
+              <option value="Coinvolgimento RLS e verifica DVR annuale con il Datore di Lavoro">Coinvolgimento RLS e verifica DVR annuale con il Datore di Lavoro</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="ca-clima">Scelta Sostenibilità &amp; Meteo *</label>
+            <select id="ca-clima" required>
+              <option value="">— Seleziona misura —</option>
+              <option value="Destagionalizzazione con pacchetti enogastronomici e culturali autunno/primavera">Destagionalizzazione con pacchetti enogastronomici e culturali</option>
+              <option value="Protocollo Allerta Rossa: sospensione escursioni in barca + alternativa sicura/rimborso">Protocollo Allerta Rossa: stop escursioni in barca + alternativa/rimborso</option>
+              <option value="Riduzione plastica e gestione picchi presenze contro l'overtourism">Riduzione plastica e gestione picchi contro l'overtourism</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="ca-gdpr">Scelta Cybersecurity &amp; GDPR *</label>
+            <select id="ca-gdpr" required>
+              <option value="">— Seleziona misura —</option>
+              <option value="2FA attiva su extranet OTA + rete Wi-Fi gestionale separata dagli ospiti">2FA su extranet OTA + Wi-Fi gestionale separato dagli ospiti</option>
+              <option value="Zero documenti su WhatsApp privato: solo portale Alloggiati Web protetto">Zero documenti su WhatsApp privato: solo portale Alloggiati protetto</option>
+              <option value="Procedura anti-phishing: verifica sempre il mittente prima di cliccare link OTA">Procedura anti-phishing: verifica sempre mittente e link OTA</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="fld" for="ca-riflessione">Riflessione operativa personale (min. 15 caratteri) *</label>
+          <textarea id="ca-riflessione" required placeholder="Spiega brevemente quale dei 3 rischi (sicurezza sul lavoro, clima/overtourism, cyber/GDPR) ritieni più critico in un albergo del Salento e come lo preverresti in reception..."></textarea>
+        </div>
+      </section>
+
+      <div id="civ-err" class="err-banner hidden"></div>
+
+      <div class="card no-print" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div style="font-size:0.84rem;color:var(--muted);">
+          Al clic la verifica viene corretta, protocollata con data/ora del server e inviata subito alla <strong>Console Docente</strong>.
+        </div>
+        <button type="submit" id="btn-submit-civica" class="btn btn-primary" disabled>
+          ✅ Consegna Verifica al Docente (0/15)
+        </button>
+      </div>
+    </form>
+
+    <!-- STEP 3: RICEVUTA UFFICIALE DI CONSEGNA -->
+    <section id="receipt-section" class="receipt hidden">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+        <div>
+          <span class="pill" style="background:#dcfce7;color:#15803d;">✅ CONSEGNA REGISTRATA SUL CLOUD SCUOLA</span>
+          <h2 style="margin:6px 0 4px;color:#14532d;">Ricevuta Ufficiale — Verifica Educazione Civica 3^ TUR</h2>
+          <div id="rec-meta" style="font-size:0.86rem;color:#334155;"></div>
+        </div>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Stampa / Salva PDF</button>
+          <a class="btn btn-outline" href="https://docs.google.com/forms/d/e/1FAIpQLSdUG1GOWbXQZAc8E601cHdrULGq51AK4o_AOlUPBSw5BQWWFg/viewform?usp=header" target="_blank" rel="noopener">
+            📋 Apri anche Modulo Google ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="receipt-kpis" id="rec-kpis"></div>
+      <div id="rec-note" style="font-size:0.86rem;color:#1e293b;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const QUESTIONS = [
+        // Nucleo 1 (0..7)
+        {
+          n: 1,
+          q: "1. Quale articolo della Costituzione italiana tutela la salute come fondamentale diritto dell'individuo e interesse della collettività?",
+          opts: ["Art. 9", "Art. 32", "Art. 41", "Art. 11"]
+        },
+        {
+          n: 1,
+          q: "2. Qual è il testo normativo di riferimento in Italia per la salute e la sicurezza nei luoghi di lavoro (inclusi alberghi, agenzie e tour operator)?",
+          opts: ["D.Lgs. 81/2008", "Codice del Consumo (D.Lgs. 206/2005)", "Regolamento UE 2016/679", "Legge quadro sul turismo 135/2001"]
+        },
+        {
+          n: 1,
+          q: "3. Chi ha l'obbligo indelegabile di valutare tutti i rischi aziendali e redigere il Documento di Valutazione dei Rischi (DVR) in una struttura ricettiva?",
+          opts: ["Lo studente in percorso PCTO", "Il Datore di Lavoro", "Il rappresentante sindacale esterno", "Il cliente ospite della struttura"]
+        },
+        {
+          n: 1,
+          q: "4. Durante lo svolgimento di un percorso PCTO presso un hotel o un'agenzia viaggi, come viene considerato lo studente dalla normativa sulla sicurezza?",
+          opts: [
+            "Come un semplice visitatore esterno senza obblighi",
+            "Equiparato a tutti gli effetti a un lavoratore, con diritto a formazione e DPI",
+            "Responsabile in prima persona della manutenzione degli impianti",
+            "Tutelato solo se svolge attività d'ufficio al computer"
+          ]
+        },
+        {
+          n: 1,
+          q: "5. Nella formula di valutazione del rischio R = P × D, cosa indicano le due variabili?",
+          opts: [
+            "Prezzo per Domanda turistica stagionale",
+            "Probabilità che si verifichi un evento per Magnitudo del Danno",
+            "Personale per Dipendenti in turno",
+            "Prevenzione per Dispositivi di protezione"
+          ]
+        },
+        {
+          n: 1,
+          q: "6. Quale figura aziendale viene eletta o designata dai lavoratori per rappresentarli sugli aspetti della salute e sicurezza sul lavoro?",
+          opts: ["RLS (Rappresentante dei Lavoratori per la Sicurezza)", "Direttore Commerciale", "Front Office Manager", "Data Protection Officer"]
+        },
+        {
+          n: 1,
+          q: "7. In caso di principio d'incendio causato da un corto circuito nel locale lavanderia di un resort, quale comportamento è corretto?",
+          opts: [
+            "Gettare immediatamente acqua sul quadro elettrico in tensione",
+            "Spalancare tutte le porte e finestre per far uscire il fumo",
+            "Attivare l'allarme, allertare la squadra emergenze e usare solo estintori a CO₂ o polvere",
+            "Utilizzare gli ascensori per evacuare velocemente i piani alti"
+          ]
+        },
+        {
+          n: 1,
+          q: "8. Quale rischio fisico è tipico del personale addetto ai piani (housekeeping) e al facchinaggio bagagli in albergo?",
+          opts: [
+            "Sovraccarico biomeccanico da movimentazione manuale dei carichi",
+            "Esposizione a radiazioni ionizzanti",
+            "Rischio subacqueo",
+            "Affaticamento esclusivamente visivo da videoterminale"
+          ]
+        },
+        // Nucleo 2 (8..10)
+        {
+          n: 2,
+          q: "9. Che cosa si intende per 'overtourism' e perché rappresenta un rischio economico e ambientale per una destinazione?",
+          opts: [
+            "La totale assenza di turisti nei mesi estivi",
+            "Il sovraffollamento turistico che degrada risorse naturali, vivibilità e qualità dell'esperienza",
+            "Un pacchetto turistico assicurato contro gli infortuni",
+            "La prenotazione effettuata direttamente sul sito dell'hotel"
+          ]
+        },
+        {
+          n: 2,
+          q: "10. Quale strategia aziendale riduce il rischio economico legato alla forte stagionalità balneare e agli eventi meteo estremi?",
+          opts: [
+            "Aumentare i prezzi solo nella settimana di Ferragosto",
+            "Destagionalizzare l'offerta puntando su turismo culturale, enogastronomico e sostenibile",
+            "Eliminare le polizze assicurative aziendali per ridurre i costi fissi",
+            "Concentrare gli investimenti su un unico canale di vendita"
+          ]
+        },
+        {
+          n: 2,
+          q: "11. Se la Protezione Civile dirama un'allerta meteo rossa per mareggiate il giorno di un'escursione in barca prevista in un pacchetto turistico, come deve agire il Tour Operator?",
+          opts: [
+            "Effettuare comunque l'uscita per non perdere l'incasso",
+            "Sospendere l'escursione per tutela della sicurezza e proporre un'alternativa sicura o il rimborso",
+            "Far firmare ai clienti una liberatoria che esonera l'agenzia da ogni responsabilità",
+            "Addebitare una penale extra ai turisti che non vogliono salire a bordo"
+          ]
+        },
+        // Nucleo 3 (11..14)
+        {
+          n: 3,
+          q: "12. Quale normativa europea disciplina la protezione dei dati personali raccolti da alberghi e agenzie di viaggio (es. passaporti, carte di credito)?",
+          opts: [
+            "Regolamento UE 2016/679 (GDPR)",
+            "Trattato di Maastricht",
+            "Codice della Navigazione",
+            "Direttiva Bolkestein"
+          ]
+        },
+        {
+          n: 3,
+          q: "13. Cos'è un attacco 'phishing' rivolto alla reception di una struttura ricettiva?",
+          opts: [
+            "Un guasto meccanico alla serratura elettronica delle camere",
+            "Una falsa email o messaggio (es. finto cliente o finto portale OTA) per rubare credenziali di accesso",
+            "Una recensione negativa pubblicata su un portale di viaggi",
+            "Un programma legale per confrontare le tariffe dei concorrenti"
+          ]
+        },
+        {
+          n: 3,
+          q: "14. Quale misura di sicurezza digitale è indispensabile per proteggere l'account extranet di un hotel sui portali di prenotazione (OTA)?",
+          opts: [
+            "Scrivere la password su un post-it attaccato al monitor del ricevimento",
+            "Utilizzare la stessa password semplice per tutti i dipendenti",
+            "Attivare l'autenticazione a due fattori (2FA) e separare la rete Wi-Fi aziendale da quella degli ospiti",
+            "Collegarsi al gestionale alberghiero tramite reti Wi-Fi pubbliche non protette"
+          ]
+        },
+        {
+          n: 3,
+          q: "15. Al momento del check-in, un ospite invia la foto del proprio documento d'identità sul numero WhatsApp personale dello stagista. Perché questa pratica è scorretta?",
+          opts: [
+            "Perché i documenti non servono mai per la registrazione in albergo",
+            "Perché viola i principi di sicurezza e riservatezza del GDPR conservando dati sensibili su un dispositivo privato non protetto",
+            "Perché WhatsApp riduce la validità legale del passaporto",
+            "Non è scorretta, è la procedura standard prevista dalla legge"
+          ]
+        }
+      ];
+
+      const NUCLEI_TITLES = {
+        1: '🏛️ Nucleo 1 — Costituzione e Sicurezza sul Lavoro / PCTO (D.Lgs. 81/2008)',
+        2: '🌍 Nucleo 2 — Sviluppo Economico, Rischio Climatico e Sostenibilità',
+        3: '🔐 Nucleo 3 — Cittadinanza Digitale, Cybersecurity e GDPR'
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      // Precarica sessione da HotelScuola PMS se presente
+      try {
+        const raw = localStorage.getItem('hotelscuola_session_v1');
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s.codiceClasse) $('civ-classe').value = s.codiceClasse;
+          if (s.codiceStudente) $('civ-studente').value = s.codiceStudente;
+        }
+        const savedPin = sessionStorage.getItem('hotelscuola_session_v1_pin');
+        if (savedPin) $('civ-pin').value = savedPin;
+      } catch (_) {}
+
+      // Render dei 15 quesiti
+      const box = $('quiz-container');
+      let lastN = 0;
+      const letters = ['A', 'B', 'C', 'D'];
+      QUESTIONS.forEach((item, idx) => {
+        if (item.n !== lastN) {
+          lastN = item.n;
+          const h = document.createElement('div');
+          h.className = 'sec-head';
+          h.textContent = NUCLEI_TITLES[item.n];
+          box.appendChild(h);
+        }
+        const div = document.createElement('div');
+        div.className = 'q-block';
+        div.id = `q-block-${idx}`;
+        div.innerHTML = `
+          <div class="q-title">${esc(item.q)}</div>
+          ${item.opts.map((opt, oIdx) => `
+            <label class="opt-lbl">
+              <input type="radio" name="q_${idx}" value="${oIdx}" />
+              <span><strong>${letters[oIdx]})</strong> ${esc(opt)}</span>
+            </label>
+          `).join('')}
+        `;
+        box.appendChild(div);
+      });
+
+      function updateProgress() {
+        let answered = 0;
+        QUESTIONS.forEach((_, idx) => {
+          const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
+          const blk = $(`q-block-${idx}`);
+          if (checked) {
+            answered++;
+            if (blk && !blk.classList.contains('right') && !blk.classList.contains('wrong')) blk.classList.add('answered');
+          }
+        });
+        const caOk = Boolean($('ca-dvr').value && $('ca-clima').value && $('ca-gdpr').value && $('ca-riflessione').value.trim().length >= 15);
+        const totalSteps = QUESTIONS.length + 1;
+        const doneSteps = answered + (caOk ? 1 : 0);
+        const pct = Math.round((doneSteps / totalSteps) * 100);
+        $('progress-fill').style.width = pct + '%';
+        $('progress-text').textContent = `Completati: ${answered} / 15 quesiti · Compito Autentico: ${caOk ? '✅ Pronto' : '⏳ Da completare'}`;
+        $('progress-badge').textContent = pct === 100 ? '✅ Pronto per la consegna' : `${pct}% completato`;
+        $('progress-badge').style.background = pct === 100 ? '#dcfce7' : '#e0f2fe';
+        $('progress-badge').style.color = pct === 100 ? '#15803d' : '#0369a1';
+
+        const btn = $('btn-submit-civica');
+        btn.disabled = !(answered === QUESTIONS.length && caOk);
+        btn.textContent = btn.disabled
+          ? `✅ Consegna Verifica al Docente (${answered}/15)`
+          : '🚀 Invia Verifica Ufficiale al Docente';
+      }
+
+      $('form-civica').addEventListener('change', updateProgress);
+      $('ca-riflessione').addEventListener('input', updateProgress);
+      updateProgress();
+
+      // Lettura vocale UDL della consegna
+      $('btn-tts').onclick = () => {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const text = 'Laboratorio di Educazione Civica, classe terza Turismo: prevenzione dei rischi nel turismo. Inserisci il tuo codice classe e codice studente, ripassa con la lezione interattiva e rispondi a tutti i quindici quesiti obbligatori più il mini protocollo del tuo resort. Al clic la consegna viene protocollata direttamente nella Console Docente.';
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'it-IT';
+        const voices = window.speechSynthesis.getVoices() || [];
+        const best = voices.find((v) => /it/i.test(v.lang) && /natural|neural|online|google|elsa|isabella/i.test(v.name)) || voices.find((v) => /it/i.test(v.lang));
+        if (best) u.voice = best;
+        window.speechSynthesis.speak(u);
+      };
+
+      // Invio garantito al server /api/pms -> Supabase audit_log
+      $('form-civica').onsubmit = async (e) => {
+        e.preventDefault();
+        const errEl = $('civ-err');
+        errEl.classList.add('hidden');
+
+        const codiceClasse = $('civ-classe').value.trim().toUpperCase();
+        const codiceStudente = $('civ-studente').value.trim().toUpperCase();
+        const studentPin = $('civ-pin').value.replace(/\D/g, '').trim();
+        if (!codiceClasse || !codiceStudente) {
+          errEl.textContent = '⚠️ Inserisci sia il Codice Classe sia il tuo Codice Studente nel punto 1 in alto!';
+          errEl.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        const risposte = [];
+        for (let i = 0; i < QUESTIONS.length; i++) {
+          const c = document.querySelector(`input[name="q_${i}"]:checked`);
+          if (!c) {
+            errEl.textContent = `⚠️ Manca la risposta al quesito n. ${i + 1}.`;
+            errEl.classList.remove('hidden');
+            return;
+          }
+          risposte.push(Number(c.value));
+        }
+
+        const btn = $('btn-submit-civica');
+        btn.disabled = true;
+        btn.textContent = '⏳ Registrazione consegna sul Cloud Scuola...';
+
+        try {
+          const res = await fetch('/api/pms', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'civica_submit',
+              codice_classe: codiceClasse,
+              codice_studente: codiceStudente,
+              student_pin: studentPin,
+              risposte,
+              compito_autentico: {
+                misura_dvr: $('ca-dvr').value,
+                misura_clima: $('ca-clima').value,
+                misura_gdpr: $('ca-gdpr').value,
+                riflessione: $('ca-riflessione').value.trim()
+              }
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.error) {
+            throw new Error(data.error || `Errore server (${res.status})`);
+          }
+
+          // Evidenzia esiti su ciascuna domanda
+          (data.esiti || []).forEach((ok, idx) => {
+            const blk = $(`q-block-${idx}`);
+            if (blk) {
+              blk.classList.remove('answered');
+              blk.classList.add(ok ? 'right' : 'wrong');
+            }
+          });
+
+          // Blocca gli input per evitare doppie modifiche accidentali
+          $('form-civica').querySelectorAll('input, select, textarea').forEach((el) => { el.disabled = true; });
+          btn.textContent = '✅ Consegna Protocollata!';
+
+          // Mostra ricevuta ufficiale
+          const rec = $('receipt-section');
+          rec.classList.remove('hidden');
+          const dt = new Date(data.created_at).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' });
+          $('rec-meta').innerHTML = `Studente: <strong>${esc(codiceStudente)}</strong> · Classe: <strong>${esc(codiceClasse)}</strong> · Protocollo: <strong>${esc(data.protocollo)}</strong> · Registrata il: <strong>${esc(dt)}</strong>`;
+          $('rec-kpis').innerHTML = `
+            <div class="rkpi"><small>Punteggio Quiz</small><strong>${data.punteggio} / ${data.totale}</strong></div>
+            <div class="rkpi"><small>Valutazione Indicativa</small><strong>${String(data.voto).replace('.', ',')} / 10</strong></div>
+            <div class="rkpi"><small>Nucleo 1 · Sicurezza</small><strong>${data.nuclei.n1} / ${data.nuclei.n1_tot}</strong></div>
+            <div class="rkpi"><small>Nucleo 2 · Clima/ESG</small><strong>${data.nuclei.n2} / ${data.nuclei.n2_tot}</strong></div>
+            <div class="rkpi"><small>Nucleo 3 · Cyber/GDPR</small><strong>${data.nuclei.n3} / ${data.nuclei.n3_tot}</strong></div>
+          `;
+          $('rec-note').innerHTML = `
+            <strong>Mini-Protocollo Rischi consegnato:</strong><br>
+            • <strong>DVR / PCTO:</strong> ${esc($('ca-dvr').value)}<br>
+            • <strong>Clima / Overtourism:</strong> ${esc($('ca-clima').value)}<br>
+            • <strong>Cyber / GDPR:</strong> ${esc($('ca-gdpr').value)}<br>
+            • <strong>Riflessione:</strong> ${esc($('ca-riflessione').value.trim())}
+          `;
+          rec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) {
+          errEl.textContent = '❌ ' + (err.message || 'Errore di connessione durante la consegna.');
+          errEl.classList.remove('hidden');
+          btn.disabled = false;
+          btn.textContent = '🚀 Riprova Consegna Verifica al Docente';
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

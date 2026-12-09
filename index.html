@@ -30,6 +30,7 @@
         <span>Ponte Hotel</span>
       </a>
       <a href="/escape_hotel.html" class="btn btn-ghost-light btn-sm">🔐 Escape Room (6)</a>
+      <a href="/educazione_civica.html" class="btn btn-ghost-light btn-sm" style="border-color:rgba(134,239,172,0.75);">⚖️ Ed. Civica</a>
       <a href="https://notebooklm.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm">🎬 Video &amp; Slide PD ↗</a>
       <a href="https://contascuola-app.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm">📊 ContaScuola ↗</a>
       <a href="https://contascuola-app.vercel.app/help" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm" title="Centro Guida, FAQ e Manuali Docenti &amp; Studenti">❓ Help &amp; Guide ↗</a>
@@ -91,6 +92,12 @@
             <input id="inp-studente" type="text" placeholder="Es. 3A-07" required autocomplete="off" />
             <small>Codice anonimo assegnato dal docente. Ogni studente riceve un Wallet virtuale di € 1.500,00.</small>
           </div>
+          <div class="field">
+            <label for="inp-student-pin">🔐 Codice Segreto (4 cifre — se assegnato dal docente)</label>
+            <input id="inp-student-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Es. 4829 (lascia vuoto se non attivato)" autocomplete="off" />
+            <small>Lo stesso codice a 4 cifre vale automaticamente sia su ContaScuola sia su HotelScuola PMS.</small>
+          </div>
+          <div id="login-pin-err" class="hidden" style="padding:10px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;font-size:0.86rem;font-weight:700;margin-bottom:8px;"></div>
           <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
             🚀 Entra nell'Hub Turistico di Classe
           </button>
@@ -472,6 +479,7 @@
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" id="btn-scorte-seed" class="btn btn-primary btn-sm">⚡ Carica 18 Articoli Resort</button>
               <button type="button" id="btn-scorte-sim-day" class="btn btn-accent btn-sm" title="Simula una giornata di prelievi di tutti i reparti in base alla stagione selezionata">📉 Simula 1 Giorno Consumi</button>
+              <button type="button" id="btn-scorte-invia-rimanenze" class="btn btn-primary btn-sm" style="background:#0284c7;" title="Invia il valore dell'inventario al 31/12 (OIC 13) al Ponte ContaScuola per la scrittura di assestamento">📦 Invia Rimanenze 31/12 → ContaScuola</button>
               <button type="button" id="btn-scorte-new" class="btn btn-outline btn-sm">➕ Nuovo Articolo</button>
               <button type="button" id="btn-scorte-csv" class="btn btn-outline btn-sm">📄 CSV Scorte</button>
             </div>
@@ -950,11 +958,15 @@
     <!-- VIEW 5: CONSOLE DOCENTE (PROTETTA DA PIN)                        -->
     <!-- ================================================================ -->
     <section id="view-docente" class="hidden">
+      <div id="doc-migration-banner" class="hidden" style="padding:11px 14px;border-radius:10px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:0.86rem;margin-bottom:14px;">
+        ⚠️ <strong>Migrazione SQL consigliata:</strong> esegui una sola volta <code>supabase/schema_audit_pin.sql</code> su Supabase SQL Editor per attivare la <strong>Scatola Nera anti-eliminazioni</strong> e i <strong>PIN 4 cifre studenti</strong>. Intanto puoi già consultare tutte le operazioni storiche con data e ora qui sotto!
+      </div>
+
       <div class="card">
         <div class="card-header">
           <div>
             <h2 class="card-title">🎓 Console Docente — Monitoraggio Classe</h2>
-            <small style="color:var(--muted);">Panoramica in tempo reale di tutte le aziende turistiche, KPI alberghieri, adempimenti TULPS/ISTAT e Wallet.</small>
+            <small style="color:var(--muted);">Panoramica in tempo reale di tutte le aziende turistiche, KPI alberghieri, adempimenti TULPS/ISTAT, Scatola Nera e PIN Studenti.</small>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <input id="doc-classe-input" type="text" placeholder="Codice Classe (es. DEVITI-3A)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;width:170px;" />
@@ -976,10 +988,122 @@
                 <th>TULPS PS</th>
                 <th>ISTAT</th>
                 <th>Economato</th>
+                <th>Ultima Attività</th>
                 <th>Azioni</th>
               </tr>
             </thead>
             <tbody id="doc-resorts-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CONSEGNE VERIFICA OBBLIGATORIA EDUCAZIONE CIVICA (3^ TUR) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">⚖️ Consegne Verifica Educazione Civica (3^ TUR — Prevenzione Rischi)</h3>
+            <small style="color:var(--muted);">Consegne garantite da <code>/educazione_civica.html</code> con protocollo ufficiale, punteggio /15, voto indicativo /10 e Mini-Protocollo del Resort.</small>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span id="doc-civica-count" class="badge badge-ok">0 consegne</span>
+            <button id="btn-doc-export-civica" class="btn btn-outline btn-sm">📥 Esporta Voti CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:320px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Data e Ora</th>
+                <th>Studente</th>
+                <th>Protocollo</th>
+                <th>Punteggio</th>
+                <th>Voto /10</th>
+                <th>Nuclei (N1 · N2 · N3)</th>
+                <th>Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="doc-civica-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SCATOLA NERA / AUDIT LOG CRONOLOGICO CON DATA E ORA -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">📜 Registro Operazioni &amp; Scatola Nera (Audit Log Immutabile)</h3>
+            <small style="color:var(--muted);">Ogni singola operazione svolta in classe o a casa con data/ora del server. Le righe rosse indicano eliminazioni: usa <strong>↩️ Ripristina</strong> per recuperare dati cancellati per scherzo.</small>
+          </div>
+          <button id="btn-doc-export-audit" class="btn btn-outline btn-sm">📥 Esporta Log CSV</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <select id="doc-log-filter-stud" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+            <option value="">Tutti gli studenti</option>
+          </select>
+          <select id="doc-log-filter-cat" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+            <option value="">Tutte le azioni</option>
+            <option value="CREA">🟢 Solo Creazioni</option>
+            <option value="MODIFICA">🔵 Solo Modifiche</option>
+            <option value="ELIMINA">🔴 Solo Eliminazioni (⚠️)</option>
+            <option value="DOCENTE">🟣 Azioni Docente</option>
+          </select>
+          <select id="doc-log-filter-period" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+            <option value="all">Tutto lo storico</option>
+            <option value="today">Solo Oggi</option>
+            <option value="7d">Ultimi 7 giorni</option>
+            <option value="30d">Ultimi 30 giorni</option>
+          </select>
+          <span id="doc-log-count" class="badge badge-info" style="margin-left:auto;">0 eventi</span>
+        </div>
+        <div class="table-wrap" style="max-height:420px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Data e Ora</th>
+                <th>Studente</th>
+                <th>Resort / Azienda</th>
+                <th>Azione</th>
+                <th>Dettaglio Operazione</th>
+                <th>Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="doc-audit-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GESTIONE CODICI SEGRETI STUDENTI 4 CIFRE (SOLO DOCENTE — CONDIVISI CON CONTASCUOLA) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">🔐 Codici Segreti Studenti 4 Cifre (Solo Docente — Condivisi con ContaScuola)</h3>
+            <small style="color:var(--muted);">Un solo PIN per studente protegge l'accesso sia su <strong>HotelScuola PMS</strong> sia su <strong>ContaScuola</strong>. Gli studenti non possono né vederlo né cambiarlo.</small>
+          </div>
+          <button id="btn-doc-export-pins" class="btn btn-outline btn-sm">⬇ CSV Legenda Privata</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:2px;">Sigla Classe</label>
+            <input id="doc-pin-sigla" type="text" value="3A" style="padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;width:90px;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:2px;">N. Studenti</label>
+            <input id="doc-pin-num" type="number" min="1" max="35" value="25" style="padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;width:80px;" />
+          </div>
+          <button id="btn-doc-pins-gen" class="btn btn-primary btn-sm">🔐 Genera &amp; Salva PIN (mancanti)</button>
+          <button id="btn-doc-pins-regen-all" class="btn btn-outline btn-sm">🎲 Rigenera tutti</button>
+          <div style="display:flex;gap:6px;align-items:flex-end;margin-left:auto;flex-wrap:wrap;">
+            <input id="doc-pin-single-stud" type="text" placeholder="Singolo es. 3A-07" style="padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;width:130px;" />
+            <input id="doc-pin-single-code" type="text" maxlength="6" placeholder="PIN (vuoto=auto)" style="padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;width:125px;" />
+            <button id="btn-doc-pin-single" class="btn btn-outline btn-sm">+ Salva PIN</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:220px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>Codice Studente</th><th>PIN Segreto 4 Cifre</th><th>Azioni Docente</th></tr>
+            </thead>
+            <tbody id="doc-pins-body"></tbody>
           </table>
         </div>
       </div>

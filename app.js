@@ -10,6 +10,7 @@
   const state = {
     codiceClasse: '',
     codiceStudente: '',
+    studentPin: '',
     teacherPin: '',
     wallet: null,
     myResorts: [],
@@ -30,7 +31,7 @@
     fbCatFilter: 'TUTTI',
     fbCart: [],
     bookingTargetResort: null,
-    docenteData: { report: [], wallets: [] },
+    docenteData: { report: [], wallets: [], audit_log: [], pins: [], migration_ready: true },
     routeIntent: { mode: null, slug: null }
   };
 
@@ -219,6 +220,7 @@
       action,
       codice_classe: extra.codice_classe || state.codiceClasse,
       codice_studente: extra.codice_studente || state.codiceStudente,
+      student_pin: extra.student_pin !== undefined ? extra.student_pin : state.studentPin,
       teacher_pin: extra.teacher_pin !== undefined ? extra.teacher_pin : state.teacherPin,
       ...extra
     };
@@ -351,6 +353,8 @@
         codiceClasse: state.codiceClasse,
         codiceStudente: state.codiceStudente
       }));
+      if (state.studentPin) sessionStorage.setItem(STORAGE_KEY + '_pin', state.studentPin);
+      else sessionStorage.removeItem(STORAGE_KEY + '_pin');
     } catch (_) {}
   }
 
@@ -362,6 +366,7 @@
       if (s && s.codiceClasse && s.codiceStudente) {
         state.codiceClasse = s.codiceClasse;
         state.codiceStudente = s.codiceStudente;
+        state.studentPin = sessionStorage.getItem(STORAGE_KEY + '_pin') || '';
         return true;
       }
     } catch (_) {}
@@ -2755,7 +2760,16 @@
         const res = await api('teacher_overview', { codice_classe: cls, teacher_pin: pin });
         state.teacherPin = pin;
         $('doc-classe-input').value = cls;
-        state.docenteData = { report: res.report || [], wallets: res.wallets || [] };
+        const siglaPart = cls.split('-').pop();
+        if ($('doc-pin-sigla') && siglaPart) $('doc-pin-sigla').value = siglaPart;
+        state.docenteData = {
+          report: res.report || [],
+          wallets: res.wallets || [],
+          audit_log: res.audit_log || [],
+          pins: res.pins || [],
+          civica_consegne: res.civica_consegne || [],
+          migration_ready: res.migration_ready !== false
+        };
         closeModal();
         renderDocenteConsole();
         showView('view-docente');
@@ -2768,14 +2782,94 @@
   async function loadDocenteConsole() {
     const cls = ($('doc-classe-input').value || state.codiceClasse || 'DEVITI-3A').trim().toUpperCase();
     $('doc-classe-input').value = cls;
+    const siglaPart = cls.split('-').pop();
+    if ($('doc-pin-sigla') && siglaPart) $('doc-pin-sigla').value = siglaPart;
     try {
       const res = await api('teacher_overview', { codice_classe: cls, teacher_pin: state.teacherPin });
-      state.docenteData = { report: res.report || [], wallets: res.wallets || [] };
+      state.docenteData = {
+        report: res.report || [],
+        wallets: res.wallets || [],
+        audit_log: res.audit_log || [],
+        pins: res.pins || [],
+        civica_consegne: res.civica_consegne || [],
+        migration_ready: res.migration_ready !== false
+      };
       renderDocenteConsole();
       showView('view-docente');
     } catch (err) {
       toast(err.message, 'err');
     }
+  }
+
+  function getFilteredDocAudit() {
+    const rows = state.docenteData.audit_log || [];
+    const fStud = $('doc-log-filter-stud')?.value || '';
+    const fCat = $('doc-log-filter-cat')?.value || '';
+    const fPer = $('doc-log-filter-period')?.value || 'all';
+    const now = Date.now();
+    const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+    return rows.filter((r) => {
+      if (fStud && r.codice_studente !== fStud) return false;
+      if (fCat && r.categoria !== fCat) return false;
+      if (fPer !== 'all' && r.created_at) {
+        const ts = new Date(r.created_at).getTime();
+        if (!isNaN(ts)) {
+          if (fPer === 'today' && ts < todayStart.getTime()) return false;
+          if (fPer === '7d' && ts < now - 7 * 86400000) return false;
+          if (fPer === '30d' && ts < now - 30 * 86400000) return false;
+        }
+      }
+      return true;
+    });
+  }
+
+  function renderDocAuditLog() {
+    const tbody = $('doc-audit-body');
+    const cnt = $('doc-log-count');
+    if (!tbody) return;
+    const rows = getFilteredDocAudit();
+    if (cnt) cnt.textContent = `${rows.length} eventi`;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">Nessuna operazione registrata con i filtri selezionati.</td></tr>';
+      return;
+    }
+    const catBadge = {
+      CREA: 'background:#dcfce7;color:#166534;',
+      MODIFICA: 'background:#dbeafe;color:#1e40af;',
+      ELIMINA: 'background:#fee2e2;color:#991b1b;font-weight:700;',
+      DOCENTE: 'background:#f3e8ff;color:#6b21a8;'
+    };
+    tbody.innerHTML = rows.slice(0, 250).map((r) => {
+      const isDel = r.categoria === 'ELIMINA';
+      return `
+        <tr style="${isDel ? 'background:#fef2f2;' : ''}">
+          <td style="white-space:nowrap;font-size:0.78rem;color:var(--muted);">${esc(formatDateTime(r.created_at))}</td>
+          <td><strong>${esc(r.codice_studente)}</strong></td>
+          <td style="font-size:0.82rem;color:var(--muted);">${esc(r.azienda_nome || '—')}</td>
+          <td><span class="badge" style="${catBadge[r.categoria] || ''}">${isDel ? '⚠️ ' : ''}${esc(r.azione)}</span></td>
+          <td style="font-size:0.82rem;">${esc(r.descrizione)}</td>
+          <td>
+            ${r.restorable ? `<button class="btn btn-outline btn-sm" style="border-color:#16a34a;color:#166534;" data-doc-restore-audit="${Number(r.id)}">↩️ Ripristina</button>` : '<span style="color:var(--muted);font-size:0.78rem;">—</span>'}
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function renderDocPinsTable() {
+    const tbody = $('doc-pins-body');
+    if (!tbody) return;
+    const pins = state.docenteData.pins || [];
+    tbody.innerHTML = pins.length
+      ? pins.map((p) => `
+        <tr>
+          <td><strong>${esc(p.codice_studente)}</strong></td>
+          <td><span class="badge badge-ok" style="font-family:monospace;font-size:0.86rem;">🔐 ${esc(p.pin_code)}</span></td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" data-pin-regen="${esc(p.codice_studente)}">🎲 Rigenera</button>
+            <button class="btn btn-outline btn-sm" data-pin-del="${esc(p.codice_studente)}">🔓 Rimuovi</button>
+          </td>
+        </tr>`).join('')
+      : '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:14px;">Nessun PIN attivo per questa classe (accesso libero finché non li generi qui o su ContaScuola).</td></tr>';
   }
 
   function renderDocenteConsole() {
@@ -2784,6 +2878,9 @@
     const avgOcc = rep.length ? Math.round(rep.reduce((s, r) => s + r.occupazione_pct, 0) / rep.length) : 0;
     const totFatt = rep.reduce((s, r) => s + r.fatturato, 0);
     const totPs = rep.reduce((s, r) => s + r.alloggiati_inviati, 0);
+
+    const migBanner = $('doc-migration-banner');
+    if (migBanner) migBanner.classList.toggle('hidden', state.docenteData.migration_ready !== false);
 
     $('doc-kpis').innerHTML = `
       <div class="kpi-card"><div class="kpi-label">Aziende Create</div><div class="kpi-value">${rep.length}</div><div class="kpi-sub">Classe ${esc($('doc-classe-input').value)}</div></div>
@@ -2804,12 +2901,25 @@
           <td><span class="badge badge-ok">${r.alloggiati_inviati} ok</span> ${r.alloggiati_pendenti ? `<span class="badge badge-warn">${r.alloggiati_pendenti} da inv.</span>` : ''}</td>
           <td>${r.istat_trasmessi}</td>
           <td>${r.rda_inviate} RDA</td>
+          <td style="white-space:nowrap;font-size:0.78rem;color:var(--muted);">${esc(formatDateTime(r.ultima_attivita))}</td>
           <td style="display:flex;gap:5px;flex-wrap:wrap;">
             <button class="btn btn-primary btn-sm" data-doc-open-pms="${r.id}">👁️ Apri</button>
             <button class="btn btn-danger btn-sm" data-doc-del-resort="${r.id}" data-doc-del-name="${esc(r.nome)}">🗑️</button>
           </td>
         </tr>`).join('')
-      : '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;">Nessun resort creato ancora in questa classe.</td></tr>';
+      : '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:18px;">Nessun resort creato ancora in questa classe.</td></tr>';
+
+    const sel = $('doc-log-filter-stud');
+    if (sel) {
+      const cur = sel.value;
+      const codes = Array.from(new Set((state.docenteData.audit_log || []).map((x) => x.codice_studente).filter(Boolean))).sort();
+      sel.innerHTML = '<option value="">Tutti gli studenti</option>' +
+        codes.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (codes.includes(cur)) sel.value = cur;
+    }
+    renderDocCivicaTable();
+    renderDocAuditLog();
+    renderDocPinsTable();
 
     $('doc-wallets-body').innerHTML = wals.length
       ? wals.map((w) => `
@@ -2826,19 +2936,131 @@
       : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Nessun Wallet attivo nella classe.</td></tr>';
   }
 
+  function renderDocCivicaTable() {
+    const tbody = $('doc-civica-body');
+    const cnt = $('doc-civica-count');
+    if (!tbody) return;
+    const rows = state.docenteData.civica_consegne || [];
+    if (cnt) cnt.textContent = `${rows.length} consegne`;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:14px;">Nessuna verifica di Educazione Civica consegnata ancora per questa classe. Condividi il link <strong>/educazione_civica.html</strong>!</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((c, idx) => {
+      const s = c.snapshot || {};
+      const n = s.nuclei || {};
+      const voto = s.voto !== undefined ? String(s.voto).replace('.', ',') : '-';
+      const okBadge = Number(s.voto || 0) >= 6 ? 'badge-ok' : 'badge-warn';
+      return `
+        <tr>
+          <td style="white-space:nowrap;font-size:0.78rem;color:var(--muted);">${esc(formatDateTime(c.created_at))}</td>
+          <td><strong>${esc(c.codice_studente)}</strong></td>
+          <td style="font-family:monospace;font-size:0.78rem;">${esc(s.protocollo || '-')}</td>
+          <td><strong>${s.punteggio ?? '-'} / ${s.totale || 15}</strong></td>
+          <td><span class="badge ${okBadge}">${voto} / 10</span></td>
+          <td style="font-size:0.8rem;">N1: ${n.n1 ?? '-'}/8 · N2: ${n.n2 ?? '-'}/3 · N3: ${n.n3 ?? '-'}/4</td>
+          <td><button class="btn btn-outline btn-sm" data-doc-civica-detail="${idx}">👁️ Dettaglio</button></td>
+        </tr>`;
+    }).join('');
+  }
+
+  function openCivicaDetailModal(idx) {
+    const c = (state.docenteData.civica_consegne || [])[idx];
+    if (!c) return;
+    const s = c.snapshot || {};
+    const ca = s.compito_autentico || {};
+    const esiti = Array.isArray(s.esiti) ? s.esiti : [];
+    const letters = ['A', 'B', 'C', 'D'];
+    const risp = Array.isArray(s.risposte) ? s.risposte : [];
+    openModal(`
+      <div class="modal-header">
+        <h3>⚖️ Consegna Ed. Civica — ${esc(c.codice_studente)}</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <div style="font-size:0.86rem;margin-bottom:10px;color:var(--muted);">
+        Protocollo: <strong>${esc(s.protocollo || '-')}</strong> · Consegnata il: <strong>${esc(formatDateTime(c.created_at))}</strong> · Punteggio: <strong>${s.punteggio}/15 (Voto ${String(s.voto).replace('.', ',')}/10)</strong>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:12px;font-size:0.85rem;">
+        <strong>Compito Autentico — Mini-Protocollo Rischi del Resort:</strong><br>
+        • <strong>DVR / PCTO:</strong> ${esc(ca.misura_dvr || '—')}<br>
+        • <strong>Clima / Overtourism:</strong> ${esc(ca.misura_clima || '—')}<br>
+        • <strong>Cyber / GDPR:</strong> ${esc(ca.misura_gdpr || '—')}<br>
+        • <strong>Riflessione studente:</strong> <em>${esc(ca.riflessione || '—')}</em>
+      </div>
+      <div style="font-size:0.82rem;font-weight:700;margin-bottom:6px;">Esito 15 Quesiti:</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${risp.map((r, i) => `<span class="badge ${esiti[i] ? 'badge-ok' : 'badge-warn'}">Q${i + 1}: ${letters[r] || '?'} ${esiti[i] ? '✅' : '❌'}</span>`).join('')}
+      </div>
+    `);
+    $('m-close').onclick = closeModal;
+  }
+
+  function exportDocCivicaCsv() {
+    const rows = state.docenteData.civica_consegne || [];
+    if (!rows.length) return toast('Nessuna consegna Ed. Civica da esportare.', 'warn');
+    const cls = $('doc-classe-input').value || state.codiceClasse;
+    const headers = ['Data_Ora', 'Classe', 'Studente', 'Protocollo', 'Punteggio_15', 'Voto_10', 'N1_Sicurezza_8', 'N2_Clima_3', 'N3_GDPR_4', 'Misura_DVR', 'Misura_Clima', 'Misura_GDPR', 'Riflessione'];
+    const lines = rows.map((c) => {
+      const s = c.snapshot || {};
+      const n = s.nuclei || {};
+      const ca = s.compito_autentico || {};
+      return [
+        formatDateTime(c.created_at), cls, c.codice_studente, s.protocollo || '',
+        s.punteggio ?? '', s.voto ?? '', n.n1 ?? '', n.n2 ?? '', n.n3 ?? '',
+        ca.misura_dvr || '', ca.misura_clima || '', ca.misura_gdpr || '', ca.riflessione || ''
+      ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';');
+    });
+    const csv = '\uFEFF' + [headers.join(';'), ...lines].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Voti_EdCivica_${cls}_${todayISO()}.csv`;
+    a.click();
+  }
+
   function exportDocenteCsv() {
     const rep = state.docenteData.report || [];
     if (!rep.length) return toast('Nessun dato da esportare.', 'warn');
-    const headers = ['Resort', 'Slug', 'Tipologia', 'Team', 'Camere', 'Occupate', 'Occ%', 'ADR', 'RevPAR', 'Fatturato', 'TULPS_Inviate', 'ISTAT_Trasmessi', 'Economato_RDA'];
+    const headers = ['Resort', 'Slug', 'Tipologia', 'Team', 'Camere', 'Occupate', 'Occ%', 'ADR', 'RevPAR', 'Fatturato', 'TULPS_Inviate', 'ISTAT_Trasmessi', 'Economato_RDA', 'Ultima_Attivita'];
     const rows = rep.map((r) => [
       r.nome, r.slug, r.tipologia, (r.membri || []).join(' '), r.camere_totali, r.camere_occupate,
-      r.occupazione_pct, r.adr, r.revpar, r.fatturato, r.alloggiati_inviati, r.istat_trasmessi, r.rda_inviate
+      r.occupazione_pct, r.adr, r.revpar, r.fatturato, r.alloggiati_inviati, r.istat_trasmessi, r.rda_inviate, formatDateTime(r.ultima_attivita)
     ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
     const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `Report_HotelScuola_${$('doc-classe-input').value}_${todayISO()}.csv`;
+    a.click();
+  }
+
+  function exportDocAuditCsv() {
+    const rows = getFilteredDocAudit();
+    if (!rows.length) return toast('Nessun evento nel log da esportare.', 'warn');
+    const headers = ['Data_Ora_Server', 'Classe', 'Studente', 'Resort', 'Categoria', 'Azione', 'Dettaglio'];
+    const cls = $('doc-classe-input').value || state.codiceClasse;
+    const lines = rows.map((r) => [
+      formatDateTime(r.created_at), cls, r.codice_studente, r.azienda_nome || '', r.categoria, r.azione, r.descrizione
+    ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+    const csv = '\uFEFF' + [headers.join(';'), ...lines].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `AuditLog_HotelScuola_${cls}_${todayISO()}.csv`;
+    a.click();
+  }
+
+  function exportDocPinsCsv() {
+    const pins = state.docenteData.pins || [];
+    if (!pins.length) return toast('Genera prima i PIN della classe.', 'warn');
+    const cls = $('doc-classe-input').value || state.codiceClasse;
+    const lines = ['Codice_Classe;Codice_Studente;PIN_Segreto_4_Cifre;Cognome_Nome_SOLO_REGISTRO_PRIVATO'];
+    pins.forEach((p) => lines.push(`${cls};${p.codice_studente};${p.pin_code};`));
+    const csv = '\uFEFF' + lines.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Legenda_Privata_PIN_${cls}.csv`;
     a.click();
   }
 
@@ -2945,19 +3167,39 @@
   function wireEvents() {
     $('form-login').onsubmit = async (e) => {
       e.preventDefault();
-      state.codiceClasse = $('inp-classe').value.trim().toUpperCase();
-      state.codiceStudente = $('inp-studente').value.trim().toUpperCase();
-      if (!state.codiceClasse || !state.codiceStudente) return;
+      const errBox = $('login-pin-err');
+      if (errBox) errBox.classList.add('hidden');
+      const cls = $('inp-classe').value.trim().toUpperCase();
+      const stud = $('inp-studente').value.trim().toUpperCase();
+      const pin = ($('inp-student-pin')?.value || '').replace(/\D/g, '').trim();
+      if (!cls || !stud) return;
+      try {
+        await api('student_auth', { codice_classe: cls, codice_studente: stud, student_pin: pin, teacher_pin: '' });
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = err.message || 'Codice segreto studente non valido.';
+          errBox.classList.remove('hidden');
+        } else {
+          toast(err.message, 'err');
+        }
+        return;
+      }
+      state.codiceClasse = cls;
+      state.codiceStudente = stud;
+      state.studentPin = pin;
       saveSession();
       await loadHub();
     };
 
     $('btn-logout').onclick = () => {
       localStorage.removeItem(STORAGE_KEY);
+      try { sessionStorage.removeItem(STORAGE_KEY + '_pin'); } catch (_) {}
       state.codiceClasse = '';
       state.codiceStudente = '';
+      state.studentPin = '';
       state.teacherPin = '';
       state.activeResort = null;
+      if ($('inp-student-pin')) $('inp-student-pin').value = '';
       showView('view-auth');
     };
 
@@ -3134,6 +3376,35 @@
       };
     }
 
+    if ($('btn-scorte-invia-rimanenze')) {
+      $('btn-scorte-invia-rimanenze').onclick = async () => {
+        if (!state.activeResort) return;
+        const list = (state.resortData && state.resortData.scorte) || [];
+        if (!list.length) { toast('Carica prima gli articoli di magazzino!', 'err'); return; }
+        const today = todayISO();
+        let totVal = 0; let nOk = 0; let nScad = 0;
+        list.forEach((it) => {
+          const q = Number(it.giacenza || 0);
+          if (q <= 0) return;
+          if (it.deperibile && it.data_scadenza && String(it.data_scadenza) < today) { nScad += 1; return; }
+          nOk += 1;
+          totVal += q * Number(it.costo_unitario || 0);
+        });
+        const msg = `Inviare l'Inventario Rimanenze al 31/12 a ContaScuola?\n\n` +
+          `• Articoli validi: ${nOk}\n` +
+          `• Valore inventario (OIC 13): ${eur(totVal)}\n` +
+          (nScad > 0 ? `• ⚠️ Lotti scaduti esclusi per prudenza (€ 0,00): ${nScad}\n` : '') +
+          `\nPotrai poi contabilizzare la scrittura di assestamento (AS) su ContaScuola!`;
+        if (!confirm(msg)) return;
+        try {
+          const res = await api('invia_rimanenze_contascuola', { resort_id: state.activeResort.id });
+          toast(`📦 Inventario ${res.numero_documento} (${eur(res.totale_valido)}) inviato a ContaScuola! Aprilo in Prima Nota → Ponte PMS o in Magazzino → Importa Scorte.`, 'ok');
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+    }
+
     if ($('scorte-table-body')) {
       $('scorte-table-body').onclick = async (e) => {
         const list = (state.resortData && state.resortData.scorte) || [];
@@ -3303,6 +3574,42 @@
     // Docente Console
     $('btn-doc-reload').onclick = () => loadDocenteConsole();
     $('btn-doc-export-csv').onclick = () => exportDocenteCsv();
+    if ($('btn-doc-export-audit')) $('btn-doc-export-audit').onclick = () => exportDocAuditCsv();
+    if ($('btn-doc-export-civica')) $('btn-doc-export-civica').onclick = () => exportDocCivicaCsv();
+    if ($('btn-doc-export-pins')) $('btn-doc-export-pins').onclick = () => exportDocPinsCsv();
+    if ($('doc-log-filter-stud')) $('doc-log-filter-stud').onchange = () => renderDocAuditLog();
+    if ($('doc-log-filter-cat')) $('doc-log-filter-cat').onchange = () => renderDocAuditLog();
+    if ($('doc-log-filter-period')) $('doc-log-filter-period').onchange = () => renderDocAuditLog();
+
+    async function handleDocPinsBatch(overwrite) {
+      const cls = ($('doc-classe-input').value || state.codiceClasse || 'DEVITI-3A').trim().toUpperCase();
+      const sigla = ($('doc-pin-sigla')?.value || '3A').trim().toUpperCase();
+      const n = Math.max(1, Math.min(35, parseInt($('doc-pin-num')?.value, 10) || 25));
+      const codes = Array.from({ length: n }, (_, i) => `${sigla}-${String(i + 1).padStart(2, '0')}`);
+      if (overwrite && !confirm(`Rigenerare nuovi PIN a 4 cifre per tutti i ${n} studenti della classe ${cls}? I vecchi PIN non funzioneranno più.`)) return;
+      try {
+        const res = await api('teacher_pins_generate_batch', { codice_classe: cls, codici_studenti: codes, overwrite });
+        toast(`✅ PIN salvati (${res.created} nuovi, ${res.updated} rigenerati)! Scarica ora la CSV Legenda Privata.`, 'ok');
+        await loadDocenteConsole();
+      } catch (err) { toast(err.message, 'err'); }
+    }
+    if ($('btn-doc-pins-gen')) $('btn-doc-pins-gen').onclick = () => handleDocPinsBatch(false);
+    if ($('btn-doc-pins-regen-all')) $('btn-doc-pins-regen-all').onclick = () => handleDocPinsBatch(true);
+    if ($('btn-doc-pin-single')) {
+      $('btn-doc-pin-single').onclick = async () => {
+        const cls = ($('doc-classe-input').value || state.codiceClasse || 'DEVITI-3A').trim().toUpperCase();
+        const stud = ($('doc-pin-single-stud')?.value || '').trim().toUpperCase();
+        const pinCode = ($('doc-pin-single-code')?.value || '').replace(/\D/g, '').trim();
+        if (!stud) return toast('Inserisci il Codice Studente (es. 3A-07).', 'warn');
+        try {
+          const res = await api('teacher_pin_set', { codice_classe: cls, codice_studente: stud, pin_code: pinCode });
+          if ($('doc-pin-single-stud')) $('doc-pin-single-stud').value = '';
+          if ($('doc-pin-single-code')) $('doc-pin-single-code').value = '';
+          toast(`✅ PIN salvato per ${stud}: ${res.saved?.pin_code || 'OK'}`, 'ok');
+          await loadDocenteConsole();
+        } catch (err) { toast(err.message, 'err'); }
+      };
+    }
 
     // Backdrop click to close modal
     $('modal-backdrop').onclick = (e) => {
@@ -3311,7 +3618,7 @@
 
     // DELEGATED CLICK HANDLER FOR ALL DYNAMIC LISTS
     document.body.addEventListener('click', async (e) => {
-      const el = e.target.closest('[data-open-pms], [data-open-vetrina-slug], [data-copy-slug], [data-quick-checkin], [data-plan-cell], [data-confirm-booking], [data-open-checkout], [data-print-fattura], [data-mc-csv], [data-flow-copy], [data-flow-open], [data-crm-checkin], [data-crm-edit], [data-crm-del], [data-hk-cam], [data-fb-cat], [data-fb-add], [data-fb-rem], [data-fc-menu], [data-spa-pick], [data-edit-schedina], [data-print-schedina], [data-send-istat], [data-send-rda], [data-rem-membro], [data-edit-cam], [data-del-cam], [data-edit-menu], [data-del-menu], [data-edit-spa], [data-del-spa], [data-edit-srv], [data-del-srv], [data-doc-open-pms], [data-doc-del-resort], [data-wal-id]');
+      const el = e.target.closest('[data-open-pms], [data-open-vetrina-slug], [data-copy-slug], [data-quick-checkin], [data-plan-cell], [data-confirm-booking], [data-open-checkout], [data-print-fattura], [data-mc-csv], [data-flow-copy], [data-flow-open], [data-crm-checkin], [data-crm-edit], [data-crm-del], [data-hk-cam], [data-fb-cat], [data-fb-add], [data-fb-rem], [data-fc-menu], [data-spa-pick], [data-edit-schedina], [data-print-schedina], [data-send-istat], [data-send-rda], [data-rem-membro], [data-edit-cam], [data-del-cam], [data-edit-menu], [data-del-menu], [data-edit-spa], [data-del-spa], [data-edit-srv], [data-del-srv], [data-doc-open-pms], [data-doc-del-resort], [data-wal-id], [data-doc-restore-audit], [data-pin-regen], [data-pin-del], [data-doc-civica-detail]');
       if (!el) return;
 
       if (el.dataset.openPms) return openResortPms(Number(el.dataset.openPms));
@@ -3471,6 +3778,37 @@
           return loadDocenteConsole();
         } catch (err) { return toast(err.message, 'err'); }
       }
+      if (el.dataset.docRestoreAudit) {
+        if (!confirm('Vuoi ripristinare questo dato eliminato dalla Scatola Nera?')) return;
+        try {
+          await api('teacher_restore_audit', { audit_id: Number(el.dataset.docRestoreAudit) });
+          toast('✅ Dato ripristinato con successo!', 'ok');
+          return loadDocenteConsole();
+        } catch (err) { return toast(err.message, 'err'); }
+      }
+      if (el.dataset.pinRegen) {
+        const stud = el.dataset.pinRegen;
+        const cls = ($('doc-classe-input').value || state.codiceClasse || 'DEVITI-3A').trim().toUpperCase();
+        if (!confirm(`Rigenerare un nuovo PIN casuale a 4 cifre per ${stud}?`)) return;
+        try {
+          const res = await api('teacher_pin_set', { codice_classe: cls, codice_studente: stud, pin_code: '' });
+          toast(`✅ Nuovo PIN per ${stud}: ${res.saved?.pin_code || 'OK'}`, 'ok');
+          return loadDocenteConsole();
+        } catch (err) { return toast(err.message, 'err'); }
+      }
+      if (el.dataset.pinDel) {
+        const stud = el.dataset.pinDel;
+        const cls = ($('doc-classe-input').value || state.codiceClasse || 'DEVITI-3A').trim().toUpperCase();
+        if (!confirm(`Rimuovere il blocco PIN per ${stud}? Lo studente potrà entrare senza codice segreto.`)) return;
+        try {
+          await api('teacher_pin_delete', { codice_classe: cls, codice_studente: stud });
+          toast(`🔓 Blocco PIN rimosso per ${stud}.`, 'ok');
+          return loadDocenteConsole();
+        } catch (err) { return toast(err.message, 'err'); }
+      }
+      if (el.dataset.docCivicaDetail !== undefined) {
+        return openCivicaDetailModal(Number(el.dataset.docCivicaDetail));
+      }
     });
   }
 
@@ -3492,7 +3830,23 @@
     if (loadSession()) {
       $('inp-classe').value = state.codiceClasse;
       $('inp-studente').value = state.codiceStudente;
-      await loadHub();
+      try {
+        await api('student_auth', {
+          codice_classe: state.codiceClasse,
+          codice_studente: state.codiceStudente,
+          student_pin: state.studentPin,
+          teacher_pin: ''
+        });
+        await loadHub();
+      } catch (err) {
+        state.studentPin = '';
+        showView('view-auth');
+        const errBox = $('login-pin-err');
+        if (errBox) {
+          errBox.textContent = err.message || 'Inserisci il tuo Codice Segreto a 4 cifre per accedere.';
+          errBox.classList.remove('hidden');
+        }
+      }
     } else {
       showView('view-auth');
     }

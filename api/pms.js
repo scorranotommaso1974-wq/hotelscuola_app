@@ -52,6 +52,58 @@ function cleanCode(v, fallback = '') {
   return String(v || fallback).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
 }
 
+function cleanPin(v) {
+  return String(v || '').replace(/\D/g, '').slice(0, 6);
+}
+
+function genPin4() {
+  return String(Math.floor(1000 + Math.random() * 9000));
+}
+
+function formatEurIt(n) {
+  return Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+async function verifyStudentPin(cfg, codiceClasse, codiceStudente, studentPin, teacherPin) {
+  if (String(teacherPin || '').trim() === getTeacherPin()) {
+    return { ok: true, bypassed: true, required: false };
+  }
+  if (!codiceClasse || !codiceStudente) return { ok: true, required: false };
+  try {
+    const q = `codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}&attivo=eq.true&limit=1`;
+    const rows = await sbFetch(cfg, 'studenti_pin', 'GET', q);
+    if (!rows || !rows.length) return { ok: true, required: false };
+    const expected = cleanPin(rows[0].pin_code);
+    const provided = cleanPin(studentPin);
+    if (!expected || provided === expected) return { ok: true, required: true };
+    return {
+      ok: false,
+      required: true,
+      error: '🔒 Codice segreto studente (4 cifre) mancante o errato. Chiedilo al tuo docente.'
+    };
+  } catch (_) {
+    return { ok: true, required: false, migration_needed: true };
+  }
+}
+
+async function writeAuditLog(cfg, { codice_classe, codice_studente, azienda_nome = '', azione, categoria = 'CREA', descrizione = '', snapshot = null }) {
+  try {
+    await sbFetch(cfg, 'audit_log', 'POST', '', {
+      id: uid(),
+      app: 'hotelscuola',
+      codice_classe: cleanCode(codice_classe),
+      codice_studente: cleanCode(codice_studente, 'SISTEMA'),
+      azienda_nome: String(azienda_nome || '').slice(0, 120),
+      azione: String(azione || 'AZIONE').slice(0, 60),
+      categoria: ['CREA', 'MODIFICA', 'ELIMINA', 'DOCENTE'].includes(categoria) ? categoria : 'CREA',
+      descrizione: String(descrizione || '').slice(0, 500),
+      snapshot: snapshot || null
+    });
+  } catch (_) {
+    // Non blocca mai il PMS se schema_audit_pin.sql non è ancora stato eseguito
+  }
+}
+
 function cleanSlug(v) {
   return String(v || '')
     .normalize('NFD')
@@ -315,6 +367,30 @@ module.exports = async function handler(req, res) {
     const codiceClasse = cleanCode(body.codice_classe);
     const codiceStudente = cleanCode(body.codice_studente);
     const teacherPin = body.teacher_pin ? String(body.teacher_pin).trim() : '';
+    const studentPin = cleanPin(body.student_pin);
+
+    // ------------------------------------------------------------------------
+    // 0. VERIFICA CODICE SEGRETO STUDENTE (4 CIFRE — GESTITO SOLO DAL DOCENTE)
+    // ------------------------------------------------------------------------
+    if (action === 'student_auth') {
+      if (!codiceClasse || !codiceStudente) {
+        return res.status(400).json({ error: 'Inserisci Codice Classe e Codice Studente.' });
+      }
+      const check = await verifyStudentPin(cfg, codiceClasse, codiceStudente, studentPin, teacherPin);
+      if (!check.ok) return res.status(401).json({ error: check.error, pin_required: true });
+      return res.status(200).json({ ok: true, pin_required: Boolean(check.required) });
+    }
+
+    const PUBLIC_OR_TEACHER_ACTIONS = new Set([
+      'get_resort_by_slug',
+      'teacher_overview', 'teacher_wallet_update', 'teacher_delete_resort',
+      'teacher_restore_audit', 'teacher_pins_generate_batch', 'teacher_pin_set', 'teacher_pin_delete',
+      'escape_submit', 'escape_leaderboard', 'escape_reset_classe'
+    ]);
+    if (!PUBLIC_OR_TEACHER_ACTIONS.has(action) && codiceClasse && codiceStudente) {
+      const check = await verifyStudentPin(cfg, codiceClasse, codiceStudente, studentPin, teacherPin);
+      if (!check.ok) return res.status(401).json({ error: check.error, pin_required: true });
+    }
 
     // ------------------------------------------------------------------------
     // 1. PUBLIC LOOKUP BY SLUG (per link diretto ?resort=slug o ?booking=slug)
@@ -1293,7 +1369,7 @@ module.exports = async function handler(req, res) {
     }
 
     // ------------------------------------------------------------------------
-    // 16. CONSOLE DOCENTE (PROTETTA DA PIN)
+    // 16. CONSOLE DOCENTE (PROTETTA DA PIN) + SCATOLA NERA + PIN STUDENTI
     // ------------------------------------------------------------------------
     if (action === 'teacher_overview') {
       if (teacherPin !== getTeacherPin()) {
@@ -1301,16 +1377,24 @@ module.exports = async function handler(req, res) {
       }
       if (!codiceClasse) return res.status(400).json({ error: 'Specifica il Codice Classe.' });
 
+      let auditReady = true;
+      let pinsReady = true;
       const q = `codice_classe=eq.${encodeURIComponent(codiceClasse)}`;
-      const [resorts, prenotazioni, fatture, alloggiati, istat, rdas, wallets] = await Promise.all([
+      const [resorts, prenotazioni, fatture, alloggiati, istat, rdas, wallets, auditRows, pinRows, repartiLogs] = await Promise.all([
         sbFetch(cfg, 'pms_resorts', 'GET', `${q}&order=created_at.desc`),
-        sbFetch(cfg, 'pms_prenotazioni', 'GET', q),
-        sbFetch(cfg, 'pms_fatture', 'GET', q),
-        sbFetch(cfg, 'pms_alloggiati', 'GET', q),
-        sbFetch(cfg, 'pms_istat', 'GET', q),
-        sbFetch(cfg, 'pms_richieste_acquisto', 'GET', q),
-        sbFetch(cfg, 'pms_wallet', 'GET', `${q}&order=codice_studente.asc`)
+        sbFetch(cfg, 'pms_prenotazioni', 'GET', `${q}&order=created_at.desc&limit=500`),
+        sbFetch(cfg, 'pms_fatture', 'GET', `${q}&order=created_at.desc&limit=500`),
+        sbFetch(cfg, 'pms_alloggiati', 'GET', `${q}&order=created_at.desc&limit=500`),
+        sbFetch(cfg, 'pms_istat', 'GET', `${q}&order=created_at.desc&limit=300`),
+        sbFetch(cfg, 'pms_richieste_acquisto', 'GET', `${q}&order=created_at.desc&limit=300`),
+        sbFetch(cfg, 'pms_wallet', 'GET', `${q}&order=codice_studente.asc`),
+        sbFetch(cfg, 'audit_log', 'GET', `app=eq.hotelscuola&${q}&order=created_at.desc&limit=500`).catch(() => { auditReady = false; return []; }),
+        sbFetch(cfg, 'studenti_pin', 'GET', `${q}&order=codice_studente.asc`).catch(() => { pinsReady = false; return []; }),
+        sbFetch(cfg, 'pms_reparti_log', 'GET', `${q}&order=created_at.desc&limit=300`).catch(() => [])
       ]);
+
+      const resortMap = {};
+      (resorts || []).forEach((r) => { resortMap[Number(r.id)] = r; });
 
       const report = (resorts || []).map((r) => {
         const cams = Array.isArray(r.camere) ? r.camere : [];
@@ -1334,6 +1418,15 @@ module.exports = async function handler(req, res) {
         const adr = nottiVendute > 0 ? round2(ricavoCamereAttive / nottiVendute) : 0;
         const revpar = camTot > 0 ? round2((adr * occPct) / 100) : 0;
 
+        const dates = [
+          r.updated_at || r.created_at,
+          ...rPrens.map((x) => x.created_at),
+          ...rFatt.map((x) => x.created_at),
+          ...rAll.map((x) => x.created_at),
+          ...rIst.map((x) => x.created_at),
+          ...rRda.map((x) => x.created_at)
+        ].filter(Boolean).sort();
+
         return {
           id: r.id,
           slug: r.slug,
@@ -1355,11 +1448,147 @@ module.exports = async function handler(req, res) {
           alloggiati_inviati: rAll.filter((a) => a.stato_invio === 'Inviata a Questura').length,
           alloggiati_pendenti: rAll.filter((a) => a.stato_invio !== 'Inviata a Questura').length,
           istat_trasmessi: rIst.filter((i) => i.stato_invio === 'Trasmesso ISTAT').length,
-          rda_inviate: rRda.filter((x) => x.stato === 'Inviata a ContaScuola').length
+          rda_inviate: rRda.filter((x) => x.stato === 'Inviata a ContaScuola').length,
+          created_at: r.created_at,
+          ultima_attivita: dates.length ? dates[dates.length - 1] : r.created_at
         };
       });
 
-      return res.status(200).json({ ok: true, report, wallets });
+      // Costruisci Registro Operazioni cronologico: audit_log reale + storico pregresso
+      const mergedAudit = (auditRows || []).map((a) => ({
+        id: a.id,
+        source: 'audit_log',
+        codice_studente: a.codice_studente,
+        azienda_nome: a.azienda_nome || '',
+        azione: a.azione,
+        categoria: a.categoria,
+        descrizione: a.descrizione,
+        restorable: a.categoria === 'ELIMINA' && Boolean(a.snapshot) && ['ELIMINA_CLIENTE', 'ELIMINA_SCORTA'].includes(a.azione),
+        created_at: a.created_at
+      }));
+
+      const rName = (rid) => (resortMap[Number(rid)] ? resortMap[Number(rid)].nome : `Resort #${rid}`);
+      const rOwner = (rid) => (resortMap[Number(rid)] ? resortMap[Number(rid)].owner_studente : 'TEAM');
+
+      (resorts || []).forEach((r) => {
+        mergedAudit.push({
+          id: 'hist_res_' + r.id,
+          source: 'storico',
+          codice_studente: r.owner_studente || 'TEAM',
+          azienda_nome: r.nome,
+          azione: 'NUOVO_RESORT',
+          categoria: 'CREA',
+          descrizione: `Creata struttura ${r.tipologia || ''} ${r.categoria || ''} (/${r.slug})`,
+          restorable: false,
+          created_at: r.created_at
+        });
+      });
+
+      (prenotazioni || []).forEach((p) => {
+        mergedAudit.push({
+          id: 'hist_pre_' + p.id,
+          source: 'storico',
+          codice_studente: p.studente_cliente || p.operatore || rOwner(p.resort_id),
+          azienda_nome: rName(p.resort_id),
+          azione: p.canale === 'Booking Classe' ? 'BOOKING_CLASSE' : 'CHECK_IN',
+          categoria: 'CREA',
+          descrizione: `Cam. ${p.camera_numero || '-'} — ${p.cliente_nome || 'Ospite'} (${p.notti || 1} notti · € ${formatEurIt(p.totale_conto || p.totale_soggiorno || 0)}) [${p.stato || ''}]`,
+          restorable: false,
+          created_at: p.created_at
+        });
+      });
+
+      (fatture || []).forEach((f) => {
+        mergedAudit.push({
+          id: 'hist_fat_' + f.id,
+          source: 'storico',
+          codice_studente: f.operatore || rOwner(f.resort_id),
+          azienda_nome: rName(f.resort_id),
+          azione: 'CHECK_OUT_FATTURA',
+          categoria: 'CREA',
+          descrizione: `${f.tipo_documento || 'Fattura'} ${f.numero_documento || ''} a ${f.cliente_nome || 'Ospite'} — Tot. € ${formatEurIt(f.totale_documento || 0)}`,
+          restorable: false,
+          created_at: f.created_at
+        });
+      });
+
+      (alloggiati || []).forEach((a) => {
+        mergedAudit.push({
+          id: 'hist_ps_' + a.id,
+          source: 'storico',
+          codice_studente: a.operatore || rOwner(a.resort_id),
+          azienda_nome: rName(a.resort_id),
+          azione: 'TULPS_PS',
+          categoria: a.stato_invio === 'Inviata a Questura' ? 'CREA' : 'MODIFICA',
+          descrizione: `Schedina PS ${a.cognome_nome || ''} (${a.stato_invio || ''})`,
+          restorable: false,
+          created_at: a.created_at
+        });
+      });
+
+      (istat || []).forEach((i) => {
+        mergedAudit.push({
+          id: 'hist_ist_' + i.id,
+          source: 'storico',
+          codice_studente: i.operatore || rOwner(i.resort_id),
+          azienda_nome: rName(i.resort_id),
+          azione: 'ISTAT_C59',
+          categoria: 'CREA',
+          descrizione: `Movimento ISTAT ${i.tipo_movimento || ''} — ${i.paese_residenza || ''} (${i.numero_ospiti || 1} ospiti · ${i.stato_invio || ''})`,
+          restorable: false,
+          created_at: i.created_at
+        });
+      });
+
+      (rdas || []).forEach((x) => {
+        mergedAudit.push({
+          id: 'hist_rda_' + x.id,
+          source: 'storico',
+          codice_studente: x.operatore || rOwner(x.resort_id),
+          azienda_nome: rName(x.resort_id),
+          azione: 'RDA_ECONOMATO',
+          categoria: 'CREA',
+          descrizione: `RDA ${x.reparto || 'Economato'} — ${x.fornitore || ''} (€ ${formatEurIt(x.totale_documento || x.totale_lordo || 0)}) [${x.stato || ''}]`,
+          restorable: false,
+          created_at: x.created_at
+        });
+      });
+
+      (repartiLogs || []).forEach((l) => {
+        mergedAudit.push({
+          id: 'hist_rep_' + l.id,
+          source: 'storico',
+          codice_studente: l.operatore || rOwner(l.resort_id),
+          azienda_nome: rName(l.resort_id),
+          azione: (l.reparto || 'REPARTO').toUpperCase().replace(/\s+/g, '_').slice(0, 28),
+          categoria: 'MODIFICA',
+          descrizione: l.dettaglio || l.azione || '',
+          restorable: false,
+          created_at: l.created_at
+        });
+      });
+
+      mergedAudit.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+
+      const civicaConsegne = (auditRows || [])
+        .filter((a) => a.azione === 'VERIFICA_ED_CIVICA')
+        .map((a) => ({
+          id: a.id,
+          codice_studente: a.codice_studente,
+          descrizione: a.descrizione,
+          created_at: a.created_at,
+          snapshot: a.snapshot || {}
+        }));
+
+      return res.status(200).json({
+        ok: true,
+        migration_ready: auditReady && pinsReady,
+        report,
+        wallets,
+        pins: pinRows || [],
+        audit_log: mergedAudit.slice(0, 500),
+        civica_consegne: civicaConsegne
+      });
     }
 
     if (action === 'teacher_wallet_update') {
@@ -1371,14 +1600,167 @@ module.exports = async function handler(req, res) {
         saldo: nuovoSaldo,
         updated_at: new Date().toISOString()
       });
-      return res.status(200).json({ ok: true, wallet: Array.isArray(saved) ? saved[0] : saved });
+      const wRow = Array.isArray(saved) ? saved[0] : saved;
+      await writeAuditLog(cfg, {
+        codice_classe: (wRow && wRow.codice_classe) || codiceClasse,
+        codice_studente: (wRow && wRow.codice_studente) || 'DOCENTE',
+        azione: 'DOCENTE_WALLET',
+        categoria: 'DOCENTE',
+        descrizione: `Docente ha aggiornato il Wallet a € ${formatEurIt(nuovoSaldo)}`
+      });
+      return res.status(200).json({ ok: true, wallet: wRow });
     }
 
     if (action === 'teacher_delete_resort') {
       if (teacherPin !== getTeacherPin()) return res.status(401).json({ error: 'PIN Docente non valido.' });
       const resortId = Number(body.resort_id);
       if (!resortId) return res.status(400).json({ error: 'resort_id mancante.' });
+      const existing = await sbFetch(cfg, 'pms_resorts', 'GET', `id=eq.${resortId}&limit=1`).catch(() => []);
+      if (existing.length) {
+        await writeAuditLog(cfg, {
+          codice_classe: existing[0].codice_classe || codiceClasse,
+          codice_studente: existing[0].owner_studente || 'DOCENTE',
+          azienda_nome: existing[0].nome,
+          azione: 'ELIMINA_RESORT',
+          categoria: 'ELIMINA',
+          descrizione: `Eliminato resort "${existing[0].nome}" (/${existing[0].slug}) dalla Console Docente`,
+          snapshot: { id: existing[0].id, nome: existing[0].nome, slug: existing[0].slug, owner_studente: existing[0].owner_studente }
+        });
+      }
       await sbFetch(cfg, 'pms_resorts', 'DELETE', `id=eq.${resortId}`);
+      return res.status(200).json({ ok: true });
+    }
+
+    // ---- RIPRISTINO DA SCATOLA NERA (SOLO DOCENTE) ----
+    if (action === 'teacher_restore_audit') {
+      if (teacherPin !== getTeacherPin()) return res.status(401).json({ error: 'PIN Docente non valido.' });
+      const auditId = Number(body.audit_id);
+      if (!auditId) return res.status(400).json({ error: 'audit_id mancante.' });
+      const rows = await sbFetch(cfg, 'audit_log', 'GET', `id=eq.${auditId}&limit=1`);
+      if (!rows.length || !rows[0].snapshot) {
+        return res.status(404).json({ error: 'Voce di log o snapshot di backup non trovato.' });
+      }
+      const entry = rows[0];
+      const snap = entry.snapshot;
+      if (entry.azione === 'ELIMINA_CLIENTE') {
+        await sbFetch(cfg, 'pms_clienti', 'POST', '', snap);
+        await writeAuditLog(cfg, {
+          codice_classe: entry.codice_classe,
+          codice_studente: entry.codice_studente,
+          azienda_nome: entry.azienda_nome,
+          azione: 'RIPRISTINA_CLIENTE',
+          categoria: 'DOCENTE',
+          descrizione: `Docente ha ripristinato cliente: ${snap.nominativo || ''}`,
+          snapshot: snap
+        });
+        return res.status(200).json({ ok: true, restored: 'cliente' });
+      }
+      if (entry.azione === 'ELIMINA_SCORTA') {
+        await sbFetch(cfg, 'pms_magazzino_scorte', 'POST', '', snap);
+        await writeAuditLog(cfg, {
+          codice_classe: entry.codice_classe,
+          codice_studente: entry.codice_studente,
+          azienda_nome: entry.azienda_nome,
+          azione: 'RIPRISTINA_SCORTA',
+          categoria: 'DOCENTE',
+          descrizione: `Docente ha ripristinato articolo magazzino: ${snap.nome || ''}`,
+          snapshot: snap
+        });
+        return res.status(200).json({ ok: true, restored: 'scorta' });
+      }
+      return res.status(400).json({ error: 'Tipo di operazione non ripristinabile automaticamente.' });
+    }
+
+    // ---- GESTIONE PIN SEGRETI STUDENTI 4 CIFRE (SOLO DOCENTE — CONDIVISI CON CONTASCUOLA) ----
+    if (action === 'teacher_pins_generate_batch') {
+      if (teacherPin !== getTeacherPin()) return res.status(401).json({ error: 'PIN Docente non valido.' });
+      if (!codiceClasse) return res.status(400).json({ error: 'Codice Classe obbligatorio.' });
+      const codes = Array.isArray(body.codici_studenti)
+        ? body.codici_studenti.map((c) => cleanCode(c)).filter(Boolean)
+        : [];
+      if (!codes.length) return res.status(400).json({ error: 'Nessun codice studente specificato.' });
+      const overwrite = Boolean(body.overwrite);
+      const qCls = `codice_classe=eq.${encodeURIComponent(codiceClasse)}`;
+      const existing = await sbFetch(cfg, 'studenti_pin', 'GET', qCls);
+      const existingMap = {};
+      (existing || []).forEach((r) => { existingMap[cleanCode(r.codice_studente)] = r; });
+
+      let created = 0;
+      let updated = 0;
+      for (const stud of codes) {
+        const cur = existingMap[stud];
+        const newPin = genPin4();
+        if (!cur) {
+          await sbFetch(cfg, 'studenti_pin', 'POST', '', {
+            id: uid(),
+            codice_classe: codiceClasse,
+            codice_studente: stud,
+            pin_code: newPin,
+            attivo: true
+          });
+          created += 1;
+        } else if (overwrite) {
+          await sbFetch(cfg, 'studenti_pin', 'PATCH', `id=eq.${cur.id}`, {
+            pin_code: newPin,
+            attivo: true,
+            updated_at: new Date().toISOString()
+          });
+          updated += 1;
+        }
+      }
+      await writeAuditLog(cfg, {
+        codice_classe: codiceClasse,
+        codice_studente: 'DOCENTE',
+        azione: 'DOCENTE_GENERA_PIN',
+        categoria: 'DOCENTE',
+        descrizione: `Generati PIN 4 cifre per classe ${codiceClasse}: ${created} nuovi, ${updated} rigenerati.`
+      });
+      const pins = await sbFetch(cfg, 'studenti_pin', 'GET', `${qCls}&order=codice_studente.asc`);
+      return res.status(200).json({ ok: true, created, updated, pins });
+    }
+
+    if (action === 'teacher_pin_set') {
+      if (teacherPin !== getTeacherPin()) return res.status(401).json({ error: 'PIN Docente non valido.' });
+      if (!codiceClasse || !codiceStudente) return res.status(400).json({ error: 'Codice Classe e Codice Studente obbligatori.' });
+      const pinCode = cleanPin(body.pin_code) || genPin4();
+      if (pinCode.length < 4) return res.status(400).json({ error: 'Il codice segreto deve avere almeno 4 cifre.' });
+      const q = `codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`;
+      const existing = await sbFetch(cfg, 'studenti_pin', 'GET', q);
+      const saved = existing.length
+        ? await sbFetch(cfg, 'studenti_pin', 'PATCH', `id=eq.${existing[0].id}`, {
+            pin_code: pinCode,
+            attivo: true,
+            updated_at: new Date().toISOString()
+          })
+        : await sbFetch(cfg, 'studenti_pin', 'POST', '', {
+            id: uid(),
+            codice_classe: codiceClasse,
+            codice_studente: codiceStudente,
+            pin_code: pinCode,
+            attivo: true
+          });
+      await writeAuditLog(cfg, {
+        codice_classe: codiceClasse,
+        codice_studente: codiceStudente,
+        azione: 'DOCENTE_IMPOSTA_PIN',
+        categoria: 'DOCENTE',
+        descrizione: `Docente ha impostato/rigenerato il codice segreto per ${codiceStudente}.`
+      });
+      return res.status(200).json({ ok: true, saved: Array.isArray(saved) ? saved[0] : saved });
+    }
+
+    if (action === 'teacher_pin_delete') {
+      if (teacherPin !== getTeacherPin()) return res.status(401).json({ error: 'PIN Docente non valido.' });
+      if (!codiceClasse || !codiceStudente) return res.status(400).json({ error: 'Parametri mancanti.' });
+      const q = `codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`;
+      await sbFetch(cfg, 'studenti_pin', 'DELETE', q);
+      await writeAuditLog(cfg, {
+        codice_classe: codiceClasse,
+        codice_studente: codiceStudente,
+        azione: 'DOCENTE_RIMUOVI_PIN',
+        categoria: 'DOCENTE',
+        descrizione: `Docente ha rimosso il blocco PIN per ${codiceStudente} (accesso libero).`
+      });
       return res.status(200).json({ ok: true });
     }
 
@@ -1417,6 +1799,14 @@ module.exports = async function handler(req, res) {
           ...rec
         });
       }
+      await writeAuditLog(cfg, {
+        codice_classe: resort.codice_classe,
+        codice_studente: codiceStudente || 'DOCENTE',
+        azienda_nome: resort.nome,
+        azione: c.id ? 'MODIFICA_CLIENTE' : 'NUOVO_CLIENTE',
+        categoria: c.id ? 'MODIFICA' : 'CREA',
+        descrizione: `Anagrafica cliente (${rec.tipo}): ${rec.nominativo}`
+      });
       return res.status(200).json({ ok: true, cliente: Array.isArray(saved) ? saved[0] : saved });
     }
 
@@ -1429,6 +1819,18 @@ module.exports = async function handler(req, res) {
       const resort = rows[0];
       if (!isResortMember(resort, codiceStudente, teacherPin)) {
         return res.status(403).json({ error: 'Non autorizzato.' });
+      }
+      const existingCli = await sbFetch(cfg, 'pms_clienti', 'GET', `id=eq.${clienteId}&resort_id=eq.${resortId}&limit=1`).catch(() => []);
+      if (existingCli.length) {
+        await writeAuditLog(cfg, {
+          codice_classe: resort.codice_classe,
+          codice_studente: codiceStudente || 'DOCENTE',
+          azienda_nome: resort.nome,
+          azione: 'ELIMINA_CLIENTE',
+          categoria: 'ELIMINA',
+          descrizione: `Eliminato cliente: ${existingCli[0].nominativo} (${existingCli[0].tipo || ''})`,
+          snapshot: existingCli[0]
+        });
       }
       await sbFetch(cfg, 'pms_clienti', 'DELETE', `id=eq.${clienteId}&resort_id=eq.${resortId}`);
       return res.status(200).json({ ok: true });
@@ -1648,6 +2050,14 @@ module.exports = async function handler(req, res) {
       const patch = { giacenza: nuovaGiacenza, updated_at: new Date().toISOString() };
       if (body.data_scadenza) patch.data_scadenza = String(body.data_scadenza).slice(0, 10);
       await sbFetch(cfg, 'pms_magazzino_scorte', 'PATCH', `id=eq.${itemId}&resort_id=eq.${resortId}`, patch);
+      await writeAuditLog(cfg, {
+        codice_classe: resort.codice_classe,
+        codice_studente: codiceStudente || 'DOCENTE',
+        azienda_nome: resort.nome,
+        azione: 'MAGAZZINO_MOVIMENTO',
+        categoria: 'MODIFICA',
+        descrizione: `${delta > 0 ? 'Carico +' : 'Scarico '}${delta} ${curr[0].unita || 'pz'} — ${curr[0].nome} (nuova giacenza: ${nuovaGiacenza})`
+      });
       const scorte = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&order=reparto.asc,codice.asc`);
       return res.status(200).json({ ok: true, nuova_giacenza: nuovaGiacenza, scorte });
     }
@@ -1672,6 +2082,14 @@ module.exports = async function handler(req, res) {
           updated_at: nowIso
         });
       }));
+      await writeAuditLog(cfg, {
+        codice_classe: resort.codice_classe,
+        codice_studente: codiceStudente || 'DOCENTE',
+        azienda_nome: resort.nome,
+        azione: 'MAGAZZINO_SIMULA',
+        categoria: 'MODIFICA',
+        descrizione: `Simulato 1 giorno consumi magazzino (${(list || []).length} articoli · stagionalità ${mult}×)`
+      });
       const scorte = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&order=reparto.asc,codice.asc`);
       return res.status(200).json({ ok: true, scorte });
     }
@@ -1686,9 +2104,195 @@ module.exports = async function handler(req, res) {
       if (!isResortMember(resort, codiceStudente, teacherPin)) {
         return res.status(403).json({ error: 'Non autorizzato.' });
       }
+      const existingItem = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `id=eq.${itemId}&resort_id=eq.${resortId}&limit=1`).catch(() => []);
+      if (existingItem.length) {
+        await writeAuditLog(cfg, {
+          codice_classe: resort.codice_classe,
+          codice_studente: codiceStudente || 'DOCENTE',
+          azienda_nome: resort.nome,
+          azione: 'ELIMINA_SCORTA',
+          categoria: 'ELIMINA',
+          descrizione: `Eliminato articolo magazzino: ${existingItem[0].nome} (${existingItem[0].reparto || ''})`,
+          snapshot: existingItem[0]
+        });
+      }
       await sbFetch(cfg, 'pms_magazzino_scorte', 'DELETE', `id=eq.${itemId}&resort_id=eq.${resortId}`);
       const scorte = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&order=reparto.asc,codice.asc`);
       return res.status(200).json({ ok: true, scorte });
+    }
+
+    // ------------------------------------------------------------------------
+    // 18. INVIA INVENTARIO RIMANENZE 31/12 DAL MAGAZZINO PMS A CONTASCUOLA (OIC 13)
+    // ------------------------------------------------------------------------
+    if (action === 'invia_rimanenze_contascuola') {
+      const resortId = Number(body.resort_id);
+      if (!resortId) return res.status(400).json({ error: 'resort_id mancante.' });
+      const rows = await sbFetch(cfg, 'pms_resorts', 'GET', `id=eq.${resortId}&limit=1`);
+      if (!rows.length) return res.status(404).json({ error: 'Resort non trovato.' });
+      const resort = rows[0];
+      if (!isResortMember(resort, codiceStudente, teacherPin)) {
+        return res.status(403).json({ error: 'Non autorizzato.' });
+      }
+      const list = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&order=reparto.asc,codice.asc`).catch(() => []);
+      if (!list || !list.length) {
+        return res.status(400).json({ error: 'Il magazzino del resort è vuoto: carica prima gli articoli in Economato & Magazzino.' });
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+      const byReparto = {};
+      let totaleValido = 0;
+      let articoliValidi = 0;
+      let articoliScaduti = 0;
+      let valoreScaduti = 0;
+
+      list.forEach((it) => {
+        const qta = Number(it.giacenza || 0);
+        const costo = Number(it.costo_unitario || 0);
+        if (qta <= 0) return;
+        const val = round2(qta * costo);
+        const isScaduto = Boolean(it.deperibile && it.data_scadenza && String(it.data_scadenza) < today);
+        if (isScaduto) {
+          articoliScaduti += 1;
+          valoreScaduti = round2(valoreScaduti + val);
+          return;
+        }
+        articoliValidi += 1;
+        totaleValido = round2(totaleValido + val);
+        const rep = String(it.reparto || 'Altri Reparti');
+        byReparto[rep] = round2((byReparto[rep] || 0) + val);
+      });
+
+      if (totaleValido <= 0) {
+        return res.status(400).json({ error: 'Valore delle rimanenze valide pari a € 0,00 (controlla giacenze e scadenze).' });
+      }
+
+      const repSummary = Object.entries(byReparto)
+        .map(([k, v]) => `${k}: € ${formatEurIt(v)}`)
+        .join(' · ');
+      const scadNote = articoliScaduti > 0
+        ? ` | Esclusi per prudenza OIC 13: ${articoliScaduti} lotti scaduti (costo € ${formatEurIt(valoreScaduti)} → € 0,00)`
+        : '';
+      const numDoc = `INV-3112-${String(Date.now()).slice(-4)}`;
+      const targetClasse = cleanCode(resort.contascuola_classe || resort.codice_classe || codiceClasse);
+      const targetStudente = cleanCode(resort.contascuola_studente || codiceStudente || resort.owner_studente);
+
+      const bridge = await pushToContaScuolaBridge(cfg, {
+        codice_classe: targetClasse,
+        codice_studente: targetStudente,
+        nome_resort: resort.nome,
+        direzione: 'ATTIVO',
+        reparto: 'Magazzino 31/12',
+        tipo_documento: 'Inventario Rimanenze',
+        numero_documento: numDoc,
+        data_documento: `${new Date().getFullYear()}-12-31`,
+        controparte: resort.nome,
+        descrizione: `${articoliValidi} articoli validi — ${repSummary}${scadNote}`.slice(0, 300),
+        aliquota_iva: 0,
+        imponibile: totaleValido,
+        iva: 0,
+        escluso_art15: 0,
+        totale_documento: totaleValido
+      });
+
+      await writeAuditLog(cfg, {
+        codice_classe: resort.codice_classe,
+        codice_studente: codiceStudente || resort.owner_studente,
+        azienda_nome: resort.nome,
+        azione: 'INVENTARIO_RIMANENZE_PMS',
+        categoria: 'CREA',
+        descrizione: `Inviato Inventario Rimanenze 31/12 (${numDoc}) a ContaScuola: € ${formatEurIt(totaleValido)} (${articoliValidi} articoli validi${articoliScaduti ? `, ${articoliScaduti} scaduti esclusi` : ''})`
+      });
+
+      return res.status(200).json({
+        ok: true,
+        numero_documento: numDoc,
+        totale_valido: totaleValido,
+        articoli_validi: articoliValidi,
+        articoli_scaduti: articoliScaduti,
+        valore_scaduti: valoreScaduti,
+        dettaglio_reparti: byReparto,
+        bridge
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // 19. VERIFICA OBBLIGATORIA EDUCAZIONE CIVICA (3^ TUR — CONSEGNA GARANTITA)
+    // ------------------------------------------------------------------------
+    if (action === 'civica_submit') {
+      if (!codiceClasse || !codiceStudente) {
+        return res.status(400).json({ error: 'Inserisci Codice Classe e Codice Studente prima di consegnare la verifica.' });
+      }
+      const risposte = Array.isArray(body.risposte) ? body.risposte.map((x) => Number(x)) : [];
+      const chiave = [1, 0, 1, 1, 1, 0, 2, 0, 1, 1, 1, 0, 1, 2, 1];
+      if (risposte.length !== chiave.length || risposte.some((r) => isNaN(r) || r < 0 || r > 3)) {
+        return res.status(400).json({ error: 'Devi rispondere obbligatoriamente a tutti i 15 quesiti prima di inviare.' });
+      }
+      const compito = body.compito_autentico || {};
+      const riflessione = String(compito.riflessione || '').trim().slice(0, 600);
+      if (riflessione.length < 15) {
+        return res.status(400).json({ error: 'Completa anche la breve riflessione finale del Compito Autentico (almeno 15 caratteri).' });
+      }
+
+      let n1 = 0; let n2 = 0; let n3 = 0;
+      const esiti = chiave.map((okIdx, i) => {
+        const giusto = risposte[i] === okIdx;
+        if (giusto) {
+          if (i < 8) n1 += 1;
+          else if (i < 11) n2 += 1;
+          else n3 += 1;
+        }
+        return giusto;
+      });
+      const punteggio = n1 + n2 + n3;
+      const voto = Math.round(((punteggio / chiave.length) * 10) * 10) / 10;
+      const protocollo = `CIV-${codiceClasse}-${codiceStudente}-${String(Date.now()).slice(-5)}`;
+      const nowIso = new Date().toISOString();
+
+      const snapshot = {
+        titolo: 'Verifica DTA 3^ TUR - Prevenzione dei Rischi nel Turismo',
+        protocollo,
+        punteggio,
+        totale: chiave.length,
+        voto,
+        nuclei: { n1, n1_tot: 8, n2, n2_tot: 3, n3, n3_tot: 4 },
+        risposte,
+        esiti,
+        compito_autentico: {
+          misura_dvr: String(compito.misura_dvr || '').slice(0, 140),
+          misura_clima: String(compito.misura_clima || '').slice(0, 140),
+          misura_gdpr: String(compito.misura_gdpr || '').slice(0, 140),
+          riflessione
+        }
+      };
+
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: uid(),
+          app: 'hotelscuola',
+          codice_classe: codiceClasse,
+          codice_studente: codiceStudente,
+          azienda_nome: 'Ed. Civica 3^ TUR',
+          azione: 'VERIFICA_ED_CIVICA',
+          categoria: 'CREA',
+          descrizione: `Verifica Ed. Civica (${protocollo}): ${punteggio}/15 (Voto ${voto}/10) · N1:${n1}/8 N2:${n2}/3 N3:${n3}/4`,
+          snapshot
+        });
+      } catch (err) {
+        return res.status(503).json({
+          error: 'Impossibile registrare la consegna sul cloud della scuola (il docente deve eseguire una sola volta schema_audit_pin.sql su Supabase): ' + err.message
+        });
+      }
+
+      return res.status(200).json({
+        ok: true,
+        protocollo,
+        created_at: nowIso,
+        punteggio,
+        totale: chiave.length,
+        voto,
+        nuclei: snapshot.nuclei,
+        esiti
+      });
     }
 
     return res.status(400).json({ error: `Azione non riconosciuta: ${action}` });
