@@ -3052,6 +3052,7 @@
           <td style="white-space:nowrap;font-size:0.78rem;color:var(--muted);">${esc(formatDateTime(r.ultima_attivita))}</td>
           <td style="display:flex;gap:5px;flex-wrap:wrap;">
             <button class="btn btn-primary btn-sm" data-doc-open-pms="${r.id}">👁️ Apri</button>
+            <button class="btn btn-outline btn-sm" data-doc-reassign-resort="${r.id}" title="Riassegna questo hotel al legittimo studente/team">👤 Riassegna</button>
             <button class="btn btn-danger btn-sm" data-doc-del-resort="${r.id}" data-doc-del-name="${esc(r.nome)}">🗑️</button>
           </td>
         </tr>`).join('')
@@ -3082,6 +3083,86 @@
           </td>
         </tr>`).join('')
       : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Nessun Wallet attivo nella classe.</td></tr>';
+  }
+
+  function openReassignResortModal(resortId) {
+    const r = (state.docenteData.report || []).find((x) => Number(x.id) === Number(resortId));
+    if (!r) return;
+    const cls = getDocClassCode();
+    const legMap = getLocalLegendaMap(cls);
+    const codeSet = new Set([
+      ...(state.docenteData.pins || []).map((p) => p.codice_studente),
+      ...(state.docenteData.wallets || []).map((w) => w.codice_studente),
+      ...Object.keys(legMap || {})
+    ].filter(Boolean));
+    const allCodes = Array.from(codeSet).sort();
+
+    openModal(`
+      <div class="modal-header">
+        <h3>👤 Riassegna Hotel — ${esc(r.logo_emoji)} ${esc(r.nome)}</h3>
+        <button class="btn btn-outline btn-sm" id="m-close">✕</button>
+      </div>
+      <div style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
+        Proprietario attuale: <strong>${esc(fmtStudPlain(r.owner_studente, cls))}</strong> · Team attuale: <strong>${esc((r.membri || []).join(', '))}</strong>
+      </div>
+      <form id="m-form-reassign">
+        ${allCodes.length ? `
+          <div class="field">
+            <label for="m-reas-select">Scegli il legittimo Studente dalla classe (${esc(cls)})</label>
+            <select id="m-reas-select" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+              <option value="">— Seleziona dall'elenco (o digita sotto) —</option>
+              ${allCodes.map((c) => `<option value="${esc(c)}" ${c === r.owner_studente ? 'selected' : ''}>${esc(fmtStudPlain(c, cls))}</option>`).join('')}
+            </select>
+          </div>
+        ` : ''}
+        <div class="field">
+          <label for="m-reas-owner">Codice Studente Proprietario (Editor) *</label>
+          <input id="m-reas-owner" type="text" required value="${esc(r.owner_studente || '')}" placeholder="Es. 3A-04" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="m-reas-extra">Altri Membri del Team (opzionale, separati da virgola)</label>
+          <input id="m-reas-extra" type="text" value="" placeholder="Es. 3A-05, 3A-06 (lascia vuoto se hotel individuale)" autocomplete="off" />
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;margin:8px 0;cursor:pointer;">
+          <input type="checkbox" id="m-reas-sync-cs" checked />
+          Aggiorna anche il collegamento <strong>Ponte ContaScuola</strong> al nuovo proprietario
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;margin:8px 0 14px;cursor:pointer;">
+          <input type="checkbox" id="m-reas-keep-old" />
+          Mantieni anche i vecchi membri nel team (lascia <strong>deselezionato</strong> per rimuovere <code>${esc(r.owner_studente || '3A-07')}</code>)
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" id="m-reas-cancel" class="btn btn-outline btn-sm">Annulla</button>
+          <button type="submit" class="btn btn-primary btn-sm">✅ Conferma Riassegnazione</button>
+        </div>
+      </form>
+    `);
+    $('m-close').onclick = closeModal;
+    $('m-reas-cancel').onclick = closeModal;
+    if ($('m-reas-select')) {
+      $('m-reas-select').onchange = (ev) => {
+        if (ev.target.value) $('m-reas-owner').value = ev.target.value;
+      };
+    }
+    $('m-form-reassign').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const newOwner = $('m-reas-owner').value.trim().toUpperCase();
+      if (!newOwner) return toast('Inserisci il Codice Studente proprietario.', 'warn');
+      try {
+        await api('teacher_reassign_resort', {
+          resort_id: r.id,
+          new_owner: newOwner,
+          extra_membri: $('m-reas-extra').value.trim(),
+          sync_contascuola: Boolean($('m-reas-sync-cs').checked),
+          keep_old_members: Boolean($('m-reas-keep-old').checked)
+        });
+        closeModal();
+        toast(`✅ "${r.nome}" riassegnato a ${fmtStudPlain(newOwner, cls)}!`, 'ok');
+        await loadDocenteConsole();
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
   }
 
   function renderDocCivicaTable() {
@@ -3768,7 +3849,7 @@
 
     // DELEGATED CLICK HANDLER FOR ALL DYNAMIC LISTS
     document.body.addEventListener('click', async (e) => {
-      const el = e.target.closest('[data-open-pms], [data-open-vetrina-slug], [data-copy-slug], [data-quick-checkin], [data-plan-cell], [data-confirm-booking], [data-open-checkout], [data-print-fattura], [data-mc-csv], [data-flow-copy], [data-flow-open], [data-crm-checkin], [data-crm-edit], [data-crm-del], [data-hk-cam], [data-fb-cat], [data-fb-add], [data-fb-rem], [data-fc-menu], [data-spa-pick], [data-edit-schedina], [data-print-schedina], [data-send-istat], [data-send-rda], [data-rem-membro], [data-edit-cam], [data-del-cam], [data-edit-menu], [data-del-menu], [data-edit-spa], [data-del-spa], [data-edit-srv], [data-del-srv], [data-doc-open-pms], [data-doc-del-resort], [data-wal-id], [data-doc-restore-audit], [data-pin-regen], [data-pin-del], [data-doc-civica-detail]');
+      const el = e.target.closest('[data-open-pms], [data-open-vetrina-slug], [data-copy-slug], [data-quick-checkin], [data-plan-cell], [data-confirm-booking], [data-open-checkout], [data-print-fattura], [data-mc-csv], [data-flow-copy], [data-flow-open], [data-crm-checkin], [data-crm-edit], [data-crm-del], [data-hk-cam], [data-fb-cat], [data-fb-add], [data-fb-rem], [data-fc-menu], [data-spa-pick], [data-edit-schedina], [data-print-schedina], [data-send-istat], [data-send-rda], [data-rem-membro], [data-edit-cam], [data-del-cam], [data-edit-menu], [data-del-menu], [data-edit-spa], [data-del-spa], [data-edit-srv], [data-del-srv], [data-doc-open-pms], [data-doc-reassign-resort], [data-doc-del-resort], [data-wal-id], [data-doc-restore-audit], [data-pin-regen], [data-pin-del], [data-doc-civica-detail]');
       if (!el) return;
 
       if (el.dataset.openPms) return openResortPms(Number(el.dataset.openPms));
@@ -3913,6 +3994,7 @@
       }
 
       if (el.dataset.docOpenPms) return openResortPms(Number(el.dataset.docOpenPms));
+      if (el.dataset.docReassignResort) return openReassignResortModal(Number(el.dataset.docReassignResort));
       if (el.dataset.docDelResort) {
         if (!confirm(`Vuoi eliminare definitivamente "${el.dataset.docDelName}" e tutti i suoi dati?`)) return;
         try {

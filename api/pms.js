@@ -383,7 +383,7 @@ module.exports = async function handler(req, res) {
 
     const PUBLIC_OR_TEACHER_ACTIONS = new Set([
       'get_resort_by_slug',
-      'teacher_overview', 'teacher_wallet_update', 'teacher_delete_resort',
+      'teacher_overview', 'teacher_wallet_update', 'teacher_delete_resort', 'teacher_reassign_resort',
       'teacher_restore_audit', 'teacher_pins_generate_batch', 'teacher_pin_set', 'teacher_pin_delete',
       'escape_submit', 'escape_leaderboard', 'escape_reset_classe'
     ]);
@@ -1630,6 +1630,51 @@ module.exports = async function handler(req, res) {
       }
       await sbFetch(cfg, 'pms_resorts', 'DELETE', `id=eq.${resortId}`);
       return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'teacher_reassign_resort') {
+      if (teacherPin !== getTeacherPin()) return res.status(401).json({ error: 'PIN Docente non valido.' });
+      const resortId = Number(body.resort_id);
+      const newOwner = cleanCode(body.new_owner);
+      if (!resortId || !newOwner) {
+        return res.status(400).json({ error: 'Specifica il resort e il nuovo Codice Studente proprietario.' });
+      }
+      const existing = await sbFetch(cfg, 'pms_resorts', 'GET', `id=eq.${resortId}&limit=1`);
+      if (!existing.length) return res.status(404).json({ error: 'Resort non trovato.' });
+      const r = existing[0];
+      const oldOwner = r.owner_studente || '';
+      const oldMembri = Array.isArray(r.membri) ? r.membri.map((m) => cleanCode(m)).filter(Boolean) : [];
+      const extraMembri = Array.isArray(body.extra_membri)
+        ? body.extra_membri.map((m) => cleanCode(m)).filter(Boolean)
+        : String(body.extra_membri || '').split(/[,;\s]+/).map((m) => cleanCode(m)).filter(Boolean);
+
+      const keepOld = Boolean(body.keep_old_members);
+      const syncContaScuola = body.sync_contascuola !== false;
+      const newMembriSet = new Set([newOwner, ...extraMembri]);
+      if (keepOld) oldMembri.forEach((m) => newMembriSet.add(m));
+      const newMembri = Array.from(newMembriSet);
+
+      const patch = {
+        owner_studente: newOwner,
+        membri: newMembri,
+        updated_at: new Date().toISOString()
+      };
+      if (syncContaScuola) {
+        patch.contascuola_studente = newOwner;
+        if (!r.contascuola_classe) patch.contascuola_classe = r.codice_classe;
+      }
+
+      const saved = await sbFetch(cfg, 'pms_resorts', 'PATCH', `id=eq.${resortId}`, patch);
+      await ensureWallet(cfg, r.codice_classe, newOwner).catch(() => {});
+      await writeAuditLog(cfg, {
+        codice_classe: r.codice_classe || codiceClasse,
+        codice_studente: newOwner,
+        azienda_nome: r.nome,
+        azione: 'DOCENTE_RIASSEGNA_RESORT',
+        categoria: 'DOCENTE',
+        descrizione: `Docente ha riassegnato "${r.nome}" da ${oldOwner || 'N/D'} a ${newOwner} (Team: ${newMembri.join(', ')}${syncContaScuola ? ' · Ponte ContaScuola aggiornato' : ''})`
+      });
+      return res.status(200).json({ ok: true, resort: Array.isArray(saved) ? saved[0] : saved });
     }
 
     // ---- RIPRISTINO DA SCATOLA NERA (SOLO DOCENTE) ----
