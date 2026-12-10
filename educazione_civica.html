@@ -653,16 +653,61 @@
         return state.answers.filter((a) => a !== null).length;
       }
 
-      function speakBriefing() {
-        if (!('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
+      let activeCivicaAudio = null;
+      const civicaTtsCache = new Map();
+
+      function stopBriefingAudio() {
+        if (activeCivicaAudio) {
+          try { activeCivicaAudio.pause(); activeCivicaAudio.currentTime = 0; } catch (_) {}
+          activeCivicaAudio = null;
+        }
+        if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+      }
+
+      async function speakBriefing() {
+        stopBriefingAudio();
         const st = STATIONS[state.stationIdx];
-        const u = new SpeechSynthesisUtterance(st.briefing);
-        u.lang = 'it-IT';
-        const voices = window.speechSynthesis.getVoices() || [];
-        const best = voices.find((v) => /it/i.test(v.lang) && /natural|neural|online|google|elsa|isabella/i.test(v.name)) || voices.find((v) => /it/i.test(v.lang));
-        if (best) u.voice = best;
-        window.speechSynthesis.speak(u);
+        if (!st || !st.briefing) return;
+        const text = st.briefing;
+        const key = 'it-IT|Aoede|' + text;
+
+        const playFallback = () => {
+          if (!('speechSynthesis' in window)) return;
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'it-IT';
+          const voices = window.speechSynthesis.getVoices() || [];
+          const best = voices.find((v) => /it/i.test(v.lang) && /natural|neural|online|google|elsa|isabella/i.test(v.name)) || voices.find((v) => /it/i.test(v.lang));
+          if (best) u.voice = best;
+          window.speechSynthesis.speak(u);
+        };
+
+        const playUrl = (url) => {
+          const a = new Audio(url);
+          activeCivicaAudio = a;
+          a.onended = () => { activeCivicaAudio = null; };
+          a.play().catch(playFallback);
+        };
+
+        if (civicaTtsCache.has(key)) return playUrl(civicaTtsCache.get(key));
+
+        try {
+          const res = await fetch('https://contascuola-app.vercel.app/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              text,
+              voice: 'Aoede',
+              lang: 'it-IT',
+              style: 'chiaro, naturale, caldo e coinvolgente come un consulente alberghiero che guida una visita in hotel'
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const url = URL.createObjectURL(await res.blob());
+          civicaTtsCache.set(key, url);
+          playUrl(url);
+        } catch (_) {
+          playFallback();
+        }
       }
 
       function updateHud() {

@@ -418,10 +418,15 @@
       </div>
       <div class="vr-controls">
         <button class="btn btn-ghost active" id="btn-mode-pano" onclick="setVrMode('pano')">🖼️ Panoramica + Hotspot</button>
-        <button class="btn btn-vr" id="btn-mode-xr" onclick="setVrMode('xr')">🥽 Modalità VR 360° (Meta Quest)</button>
+        <button class="btn btn-vr" id="btn-mode-xr" onclick="setVrMode('xr')">🥽 VR 360° (Quest)</button>
+        <select id="voice-timbre-sel" onchange="onVoiceTimbreChange()" title="Scegli il timbro naturale della voce AI Gemini" style="padding:7px 9px;border-radius:10px;border:1px solid rgba(253,224,71,0.45);background:rgba(255,255,255,0.14);color:#fffbeb;font-weight:700;font-size:0.78rem;cursor:pointer;">
+          <option value="Aoede" style="color:#1e293b;">🎙️ Voce Calda (Femminile)</option>
+          <option value="Orus" style="color:#1e293b;">🎙️ Voce Calda (Maschile)</option>
+          <option value="Leda" style="color:#1e293b;">🎙️ Voce Narrante Morbida</option>
+        </select>
         <button class="btn btn-ghost" id="btn-voice-play" onclick="speakActiveStory()">🔊 Ascolta</button>
         <button class="btn btn-ghost" onclick="stopSpeech()">🔇 Stop</button>
-        <button class="btn btn-terra" onclick="closeVrTour()">✕ Torna al Menu</button>
+        <button class="btn btn-terra" onclick="closeVrTour()">✕ Menu</button>
       </div>
     </div>
 
@@ -429,7 +434,7 @@
       <!-- 2.5D Interactive Panoramic View -->
       <div id="pano-viewport" class="pano-viewport">
         <div id="pano-canvas" class="pano-canvas">
-          <img id="pano-img" class="pano-img" src="/assets/tenuta/tenuta_grano.svg" alt="Tenuta Mezzana" />
+          <img id="pano-img" class="pano-img" crossorigin="anonymous" src="/assets/tenuta/tenuta_uliveto.jpg" alt="Tenuta Mezzana" />
           <div class="pano-vignette"></div>
           <div id="hotspot-layer"></div>
         </div>
@@ -439,7 +444,7 @@
           <p id="story-text"></p>
           <div class="story-meta">
             <span id="story-badge" style="color:var(--olive);">🌾 Produzione Propria · Agro di Cutrofiano</span>
-            <span style="color:var(--muted);">↔️ Trascina la scena per guardarti intorno</span>
+            <span id="voice-status" style="color:var(--terra);">✨ Voce Neurale Gemini pronta</span>
           </div>
         </div>
       </div>
@@ -565,7 +570,8 @@
       grano: {
         id: 'grano',
         icon: '🌾',
-        defaultImg: '/assets/tenuta/tenuta_grano.svg',
+        defaultImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Campi_coltivati_a_frumento_a_Fombio.JPG/1280px-Campi_coltivati_a_frumento_a_Fombio.JPG',
+        fallbackImg: '/assets/tenuta/tenuta_grano.svg',
         name: { it: 'Campi di Grano Duro', en: 'Durum Wheat Fields', es: 'Campos de Trigo Duro' },
         intro: {
           it: 'Siamo nei campi di grano duro di Tenuta Mezzana, in agro di Cutrofiano: terra rossa salentina, muretti a secco e spighe maturate al sole di giugno. Da questo grano nasce la semola per la nostra Tria e le Sagne \'ncannulate.',
@@ -609,6 +615,7 @@
         id: 'uliveto',
         icon: '🫒',
         defaultImg: '/assets/tenuta/tenuta_uliveto.jpg',
+        fallbackImg: '/assets/tenuta/tenuta_uliveto.jpg',
         name: { it: 'Uliveto Secolare & Olio EVO', en: 'Ancient Olive Grove & EVOO', es: 'Olivar Centenario y AOVE' },
         intro: {
           it: 'Benvenuto nell\'uliveto di Tenuta Mezzana. Dalle nostre olive raccolte a mano e molite a freddo nasce l\'Olio Extravergine d\'Oliva che esalta le Fave e Cicorie a crudo e rende croccante la Tria fritta.',
@@ -651,7 +658,8 @@
       orto: {
         id: 'orto',
         icon: '🥬',
-        defaultImg: '/assets/tenuta/tenuta_orto.svg',
+        defaultImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Vegetable_garden_1.JPG/1280px-Vegetable_garden_1.JPG',
+        fallbackImg: '/assets/tenuta/tenuta_orto.svg',
         name: { it: 'Orto Contadino di Stagione', en: 'Seasonal Peasant Garden', es: 'Huerto Campesino de Temporada' },
         intro: {
           it: 'L\'orto di Tenuta Mezzana cambia volto in ogni stagione: qui raccogliamo ogni mattina cicorie di campagna, fave, pomodori fiaschetto, zucchine, melanzane ed erbe aromatiche per la cucina.',
@@ -694,7 +702,8 @@
       vigna: {
         id: 'vigna',
         icon: '🍷',
-        defaultImg: '/assets/tenuta/tenuta_vigna.svg',
+        defaultImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Vigneto_in_via_Campi.jpg/1280px-Vigneto_in_via_Campi.jpg',
+        fallbackImg: '/assets/tenuta/tenuta_vigna.svg',
         name: { it: 'Vigna & Cantina della Tenuta', en: 'Estate Vineyard & Cellar', es: 'Viñedo y Bodega de la Finca' },
         intro: {
           it: 'Tra i filari di Negroamaro e Primitivo di Tenuta Mezzana, accarezzati dalla brezza dello Ionio e dell\'Adriatico. I nostri vini accompagnano i piatti della cucina contadina e la carne alla brace.',
@@ -713,7 +722,7 @@
             badge: { it: '🍇 Vitigni Autoctoni Salentini', en: '🍇 Native Salento Vines', es: '🍇 Cepas Autóctonas' }
           },
           {
-            x: 16, y: 74, icon: '🍷', type: 'own',
+            x: 24, y: 72, icon: '🍷', type: 'own',
             title: { it: 'Vinificazione & Affinamento in Cantina', en: 'Cellar Winemaking & Aging', es: 'Vinificación en Bodega Propia' },
             text: {
               it: 'Dalla vendemmia manuale alla bottiglia servita al tavolo: filiera corta aziendale che garantisce carattere autentico e prezzo giusto.',
@@ -727,7 +736,8 @@
       cucina: {
         id: 'cucina',
         icon: '🍽️',
-        defaultImg: '/assets/tenuta/tenuta_cucina.svg',
+        defaultImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Masseria_Cippano.jpg/1280px-Masseria_Cippano.jpg',
+        fallbackImg: '/assets/tenuta/tenuta_cucina.svg',
         name: { it: 'Corte & Cucina Contadina', en: 'Masseria Courtyard & Kitchen', es: 'Patio y Cocina Campesina' },
         intro: {
           it: 'Sotto le volte in pietra della corte di Tenuta Mezzana i frutti della terra diventano piatti della memoria: Ciceri e Tria, Fave e Cicorie e secondi tradizionali con carni certificate del territorio.',
@@ -946,17 +956,24 @@
         `<button class="cat-tab ${currentCat === k ? 'active' : ''}" onclick="setCat('${k}')">${esc(lbl)}</button>`
       ).join('');
 
-      // Dish cards
+      // Dish cards (real dish photography where available + zone photography fallback)
+      const DISH_REAL_COVERS = {
+        ciceri_tria: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Ciceri_e_Tria_2.JPG/1280px-Ciceri_e_Tria_2.JPG',
+        sagne_ncannulate: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Orecchiette_pugliesi.JPG/1280px-Orecchiette_pugliesi.JPG'
+      };
       const list = currentCat === 'all' ? DISHES : DISHES.filter(d => d.cat === currentCat);
       const grid = document.getElementById('menu-grid');
       grid.innerHTML = list.map(d => {
-        const img = getZoneImg(d.coverZone);
+        const customPhotos = getCustomPhotos();
+        const zoneImg = getZoneImg(d.coverZone);
+        const fallbackImg = (ZONES[d.coverZone] && ZONES[d.coverZone].fallbackImg) || '/assets/tenuta/tenuta_uliveto.jpg';
+        const img = (!customPhotos[d.coverZone] && DISH_REAL_COVERS[d.id]) ? DISH_REAL_COVERS[d.id] : zoneImg;
         const badgeCls = d.origin === 'own' ? 'origin-own' : 'origin-mix';
         const badgeTxt = d.origin === 'own' ? t.ownBadge : t.mixBadge;
         const zoneTrail = d.zones.map(zId => ZONES[zId].icon + ' ' + ZONES[zId].name[currentLang]).join(' → ');
         return `
           <article class="dish-card">
-            <div class="dish-thumb" style="background-image:url('${img.replace(/'/g, '%27')}');">
+            <div class="dish-thumb" style="background-image:url('${img.replace(/'/g, '%27')}'), url('${fallbackImg.replace(/'/g, '%27')}');">
               <div class="dish-top-badges">
                 <span class="origin-badge ${badgeCls}">${esc(badgeTxt)}</span>
                 <span class="price-tag">€ ${d.price.toFixed(2).replace('.', ',')}</span>
@@ -1001,6 +1018,7 @@
       document.getElementById('vr-modal').classList.remove('hidden');
       setVrMode('pano');
       renderActiveVrZone();
+      speakActiveStory();
     }
 
     function openZoneTour(zoneId) {
@@ -1012,6 +1030,7 @@
       document.getElementById('vr-modal').classList.remove('hidden');
       setVrMode('pano');
       renderActiveVrZone();
+      speakActiveStory();
     }
 
     function closeVrTour() {
@@ -1026,11 +1045,13 @@
       if (!activeZoneSequence.length) return;
       activeZoneIdx = (activeZoneIdx + delta + activeZoneSequence.length) % activeZoneSequence.length;
       renderActiveVrZone();
+      speakActiveStory();
     }
 
     function jumpZoneIdx(idx) {
       activeZoneIdx = idx;
       renderActiveVrZone();
+      speakActiveStory();
     }
 
     function renderActiveVrZone() {
@@ -1038,6 +1059,7 @@
       const z = ZONES[zoneId];
       const t = UI_TEXT[currentLang];
       const imgSrc = getZoneImg(zoneId);
+      const fallbackSrc = z.fallbackImg || '/assets/tenuta/tenuta_uliveto.jpg';
 
       document.getElementById('vr-dish-title').textContent = activeDish
         ? `${activeDish.name[currentLang]} · Tenuta Mezzana`
@@ -1051,8 +1073,13 @@
         return `<button class="step-pill ${i === activeZoneIdx ? 'active' : ''}" onclick="jumpZoneIdx(${i})">${i + 1}. ${zz.icon} ${esc(zz.name[currentLang])}</button>`;
       }).join('');
 
-      // Panoramic image & hotspots
-      document.getElementById('pano-img').src = imgSrc;
+      // Panoramic image & hotspots (con fallback locale offline automatico)
+      const imgEl = document.getElementById('pano-img');
+      imgEl.onerror = () => {
+        if (imgEl.src !== fallbackSrc) { imgEl.onerror = null; imgEl.src = fallbackSrc; }
+      };
+      imgEl.src = imgSrc;
+
       const layer = document.getElementById('hotspot-layer');
       layer.innerHTML = z.hotspots.map((hs, i) => `
         <button class="hotspot" style="left:${hs.x}%;top:${hs.y}%;" onclick="selectHotspot(${i})">
@@ -1125,7 +1152,10 @@
         const safeIntro = (z.intro[currentLang] || '').replace(/"/g, "'").slice(0, 220);
         xr.innerHTML = `
           <a-scene embedded vr-mode-ui="enabled: true" style="width:100%;height:100%;">
-            <a-sky src="${safeSrc}" rotation="0 -90 0"></a-sky>
+            <a-assets>
+              <img id="tenuta-xr-sky" src="${safeSrc}" crossorigin="anonymous" />
+            </a-assets>
+            <a-sky src="#tenuta-xr-sky" rotation="0 -90 0"></a-sky>
             <a-entity position="0 1.6 -2.6">
               <a-plane width="3.1" height="1.05" color="#231811" opacity="0.88" material="shader:flat"></a-plane>
               <a-text value="TENUTA MEZZANA · CUTROFIANO" color="#fde047" align="center" width="2.9" position="0 0.34 0.02"></a-text>
@@ -1160,23 +1190,98 @@
       vp.addEventListener('touchend', onUp);
     })();
 
-    // ---- NATURAL MULTILINGUAL VOICE (IT / EN / ES) ----
-    function speakActiveStory() {
-      if (!('speechSynthesis' in window) || !activeStoryText) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(activeStoryText);
-      const langMap = { it: 'it-IT', en: 'en-GB', es: 'es-ES' };
-      u.lang = langMap[currentLang] || 'it-IT';
-      u.rate = 0.96;
-      const voices = window.speechSynthesis.getVoices() || [];
-      const pref = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(currentLang) && /google|natural|neural|elsa|cosimo|alice|samantha|monica/i.test(v.name))
-                || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(currentLang));
-      if (pref) u.voice = pref;
-      window.speechSynthesis.speak(u);
+    // ---- VOCE NEURALE GEMINI 3.8 (NATURALE, CALDA E NON ROBOTICA · IT / EN / ES) ----
+    const TTS_ENDPOINT = 'https://contascuola-app.vercel.app/api/tts';
+    const ttsAudioCache = new Map();
+    let activeAudioObj = null;
+    let activeTtsAbort = null;
+
+    const HOST_VOICE_STYLES = {
+      it: 'caldo, avvolgente, sorridente, espressivo e naturale come un oste salentino che accoglie gli ospiti in agriturismo e racconta con passione la propria terra, con pause morbide',
+      en: 'warm, welcoming, natural and storytelling like an authentic Apulian farmhouse host describing farm-to-table heritage with gentle pacing',
+      es: 'cálido, acogedor, natural y expresivo como un anfitrión rural italiano que cuenta con pasión la historia de su tierra y sus platos'
+    };
+
+    function setVoiceStatus(msg) {
+      const el = document.getElementById('voice-status');
+      if (el) el.textContent = msg;
+    }
+
+    function onVoiceTimbreChange() {
+      if (!document.getElementById('vr-modal').classList.contains('hidden')) {
+        speakActiveStory();
+      }
     }
 
     function stopSpeech() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (activeTtsAbort) { try { activeTtsAbort.abort(); } catch (_) {} activeTtsAbort = null; }
+      if (activeAudioObj) {
+        try { activeAudioObj.pause(); activeAudioObj.currentTime = 0; } catch (_) {}
+        activeAudioObj = null;
+      }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+      setVoiceStatus('✨ Voce Neurale Gemini pronta');
+    }
+
+    function speakBrowserFallback(text, bcp) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = bcp;
+        u.rate = 0.94;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const pref = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(currentLang) && /natural|neural|online|google|isabella|elsa|alice|samantha|monica/i.test(v.name))
+                  || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(currentLang));
+        if (pref) u.voice = pref;
+        setVoiceStatus('🔊 Voce dispositivo (offline)');
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    async function speakActiveStory() {
+      if (!activeStoryText) return;
+      stopSpeech();
+      const langMap = { it: 'it-IT', en: 'en-GB', es: 'es-ES' };
+      const bcp = langMap[currentLang] || 'it-IT';
+      const voiceSel = document.getElementById('voice-timbre-sel');
+      const voice = (voiceSel && voiceSel.value) || 'Aoede';
+      const style = HOST_VOICE_STYLES[currentLang] || HOST_VOICE_STYLES.it;
+      const cacheKey = `${bcp}|${voice}|${activeStoryText}`;
+
+      const playBlobUrl = (url) => {
+        const audio = new Audio(url);
+        activeAudioObj = audio;
+        audio.onplay = () => setVoiceStatus(`✨ Voce Neurale Gemini (${voice})`);
+        audio.onended = () => { activeAudioObj = null; setVoiceStatus('✨ Voce Neurale Gemini pronta'); };
+        audio.onerror = () => { activeAudioObj = null; speakBrowserFallback(activeStoryText, bcp); };
+        audio.play().catch(() => speakBrowserFallback(activeStoryText, bcp));
+      };
+
+      if (ttsAudioCache.has(cacheKey)) {
+        return playBlobUrl(ttsAudioCache.get(cacheKey));
+      }
+
+      setVoiceStatus('⏳ Genero voce calda Gemini...');
+      activeTtsAbort = new AbortController();
+      try {
+        const res = await fetch(TTS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: activeStoryText, voice, lang: bcp, style }),
+          signal: activeTtsAbort.signal
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        ttsAudioCache.set(cacheKey, url);
+        playBlobUrl(url);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        speakBrowserFallback(activeStoryText, bcp);
+      } finally {
+        activeTtsAbort = null;
+      }
     }
 
     // ---- PHOTO STUDIO (SWAP WITH REAL TENUTA MEZZANA PHOTOS) ----
