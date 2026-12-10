@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7c2d12" />
+  <title>Tenuta Mezzana · Menu Interattivo &amp; Tour VR — Agro di Cutrofiano (Salento)</title>
+  <link rel="icon" href="/manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #faf6ef;
+      --card: #ffffff;
+      --ink: #231811;
+      --muted: #6b5a4e;
+      --olive: #365314;
+      --olive-soft: #ecfccb;
+      --terra: #9a3412;
+      --terra-soft: #ffedd5;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --ce-blue: #0369a1;
+      --ce-soft: #e0f2fe;
+      --border: #e7ddd0;
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(35, 24, 17, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--ink);
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+
+    /* HERO HEADER */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, rgba(35,24,17,0.84) 0%, rgba(124,45,18,0.72) 55%, rgba(54,83,20,0.78) 100%),
+                  url('/assets/tenuta/tenuta_uliveto.jpg') center/cover no-repeat;
+      color: #fffbeb;
+      padding: 18px 20px 28px;
+      border-bottom: 4px solid #d97706;
+    }
+    .hero-inner { max-width: 1180px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+    }
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,251,235,0.14); backdrop-filter: blur(8px);
+      border: 1px solid rgba(253,224,71,0.4); border-radius: 999px;
+      padding: 6px 14px; font-weight: 800; font-size: 0.85rem; color: #fef3c7;
+    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      font-family: inherit; font-size: 0.82rem; font-weight: 700;
+      padding: 8px 13px; border-radius: 10px; border: 1px solid transparent;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.14); color: #fffbeb;
+      border-color: rgba(255,255,255,0.28);
+    }
+    .btn-ghost:hover, .btn-ghost.active { background: #d97706; border-color: #fde047; color: #fff; }
+    .btn-olive { background: var(--olive); color: #fff; }
+    .btn-olive:hover { background: #273e0d; }
+    .btn-terra { background: var(--terra); color: #fff; }
+    .btn-terra:hover { background: #7c2d12; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { background: #f5efe6; border-color: #c7b59e; }
+    .btn-vr {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff; border: 1px solid #fde047;
+      box-shadow: 0 4px 14px rgba(180,83,9,0.28);
+    }
+    .btn-vr:hover { filter: brightness(1.06); }
+
+    .hero-main {
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: end;
+    }
+    .hero h1 {
+      margin: 0 0 8px; font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+      font-family: Georgia, 'Times New Roman', serif; letter-spacing: -0.01em;
+    }
+    .hero p { margin: 0; color: #fef3c7; font-size: 0.96rem; max-width: 680px; }
+    .filiera-strip {
+      background: rgba(20, 14, 10, 0.56); backdrop-filter: blur(8px);
+      border: 1px solid rgba(253, 224, 71, 0.35); border-radius: 14px;
+      padding: 13px 15px; font-size: 0.82rem;
+    }
+    .filiera-strip strong { color: #fde047; }
+    .filiera-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .f-chip {
+      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      background: rgba(163, 230, 53, 0.2); border: 1px solid rgba(163, 230, 53, 0.55); color: #ecfccb;
+    }
+    .f-chip.ce {
+      background: rgba(56, 189, 248, 0.2); border-color: rgba(125, 211, 252, 0.55); color: #e0f2fe;
+    }
+
+    /* MAIN CONTAINER */
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 46px; }
+
+    /* TERRITORY QUICK JUMP */
+    .territory-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 15px;
+      box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .zone-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .zone-pill {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: #faf6ef; color: var(--ink); font-weight: 700; font-size: 0.8rem;
+      cursor: pointer; transition: all 0.14s;
+    }
+    .zone-pill:hover { background: var(--olive); color: #fff; border-color: var(--olive); }
+
+    /* CATEGORY FILTER */
+    .cat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .cat-tab {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; color: var(--muted); font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    }
+    .cat-tab.active { background: var(--terra); color: #fff; border-color: var(--terra); }
+
+    /* MENU GRID */
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); gap: 18px;
+    }
+    .dish-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .dish-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(35,24,17,0.12); }
+    .dish-thumb {
+      position: relative; height: 175px; background-size: cover; background-position: center;
+    }
+    .dish-thumb::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(35,24,17,0.72) 100%);
+    }
+    .dish-top-badges {
+      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 2;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
+    }
+    .origin-badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      backdrop-filter: blur(6px);
+    }
+    .origin-own { background: rgba(54,83,20,0.92); color: #ecfccb; border: 1px solid #a3e635; }
+    .origin-mix { background: rgba(3,105,161,0.92); color: #e0f2fe; border: 1px solid #7dd3fc; }
+    .price-tag {
+      background: rgba(255,251,235,0.95); color: var(--terra);
+      padding: 4px 10px; border-radius: 999px; font-weight: 900; font-size: 0.86rem;
+    }
+    .dish-thumb-title {
+      position: absolute; bottom: 10px; left: 14px; right: 14px; z-index: 2; color: #fff;
+    }
+    .dish-thumb-title .cat-lbl {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: #fde68a; font-weight: 800;
+    }
+    .dish-thumb-title h3 {
+      margin: 2px 0 0; font-family: Georgia, serif; font-size: 1.2rem; line-height: 1.22;
+    }
+    .dish-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .dish-desc { margin: 0; font-size: 0.88rem; color: var(--muted); }
+    .ing-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ing-tag {
+      font-size: 0.73rem; font-weight: 700; padding: 3px 8px; border-radius: 7px;
+      background: var(--olive-soft); color: var(--olive);
+    }
+    .ing-tag.ext { background: var(--ce-soft); color: var(--ce-blue); }
+    .dish-meta {
+      font-size: 0.76rem; color: var(--muted); border-top: 1px dashed var(--border);
+      padding-top: 8px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .dish-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+    .dish-actions .btn-vr { flex: 1; justify-content: center; }
+
+    /* TRANSPARENCY CARD (MEAT CE + LAW 96/2006) */
+    .ce-banner {
+      margin-top: 24px; background: #fff; border: 1.5px solid #7dd3fc;
+      border-left: 6px solid var(--ce-blue); border-radius: var(--radius);
+      padding: 16px 18px; box-shadow: var(--shadow);
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: center;
+    }
+    .ce-banner h3 { margin: 0 0 6px; color: var(--ce-blue); font-size: 1.05rem; }
+    .ce-banner p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+    .kpi-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi-mini {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 10px 12px; text-align: center;
+    }
+    .kpi-mini .val { font-size: 1.3rem; font-weight: 900; color: var(--olive); }
+    .kpi-mini .lbl { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+
+    /* VR TOUR OVERLAY MODAL (PANORAMIC + WEBXR A-FRAME) */
+    .vr-modal {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(18, 12, 8, 0.92); backdrop-filter: blur(8px);
+      display: flex; flex-direction: column;
+    }
+    .vr-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 10px 16px; background: rgba(35, 24, 17, 0.96);
+      border-bottom: 1px solid rgba(253, 224, 71, 0.3); color: #fffbeb;
+    }
+    .vr-title-wrap { display: flex; flex-direction: column; }
+    .vr-title-wrap strong { font-family: Georgia, serif; font-size: 1.05rem; color: #fde68a; }
+    .vr-title-wrap span { font-size: 0.76rem; color: #d6c7b2; }
+    .vr-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .vr-stage-wrap {
+      position: relative; flex: 1; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; background: #140e0a;
+    }
+    /* Interactive 2.5D Panoramic Stage (touch drag + hotspots) */
+    .pano-viewport {
+      position: relative; width: 100%; height: 100%; overflow: hidden; cursor: grab; user-select: none;
+    }
+    .pano-viewport:active { cursor: grabbing; }
+    .pano-canvas {
+      position: relative; width: 130%; height: 100%; left: -15%;
+      transition: transform 0.18s ease-out;
+    }
+    .pano-img {
+      width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;
+    }
+    .pano-vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at center, transparent 48%, rgba(18,12,8,0.52) 100%);
+    }
+
+    /* HOTSPOTS */
+    .hotspot {
+      position: absolute; transform: translate(-50%, -50%); z-index: 12;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; border: none; background: transparent; padding: 0;
+    }
+    .hs-dot {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(180, 83, 9, 0.92); color: #fff;
+      border: 3px solid #fde047; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.75);
+      animation: hsPulse 2.1s infinite;
+    }
+    .hs-dot.own { background: rgba(54, 83, 20, 0.94); border-color: #bef264; }
+    .hs-dot.ce { background: rgba(3, 105, 161, 0.94); border-color: #7dd3fc; }
+    .hs-lbl {
+      background: rgba(20, 14, 10, 0.86); color: #fffbeb;
+      font-size: 0.73rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid rgba(253, 224, 71, 0.5); white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    @keyframes hsPulse {
+      0% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.72); }
+      70% { box-shadow: 0 0 0 18px rgba(253, 224, 71, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0); }
+    }
+
+    /* STORY POPOVER CARD INSIDE TOUR */
+    .story-card {
+      position: absolute; bottom: 16px; left: 16px; z-index: 20;
+      width: min(440px, calc(100% - 32px));
+      background: rgba(255, 251, 245, 0.96); backdrop-filter: blur(10px);
+      color: var(--ink); border: 2px solid #d97706; border-radius: 16px;
+      padding: 14px 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    }
+    .story-card h4 { margin: 0 0 5px; font-family: Georgia, serif; font-size: 1.05rem; color: var(--terra); }
+    .story-card p { margin: 0 0 9px; font-size: 0.85rem; color: #3f322a; }
+    .story-meta {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 0.75rem; font-weight: 700;
+    }
+
+    /* JOURNEY FOOTER STEPPER */
+    .vr-footer {
+      background: rgba(35, 24, 17, 0.96); color: #fffbeb;
+      padding: 10px 16px; border-top: 1px solid rgba(253,224,71,0.28);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .step-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .step-pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid rgba(253,224,71,0.4); background: rgba(255,255,255,0.1); color: #fef3c7;
+      cursor: pointer;
+    }
+    .step-pill.active { background: #d97706; border-color: #fde047; color: #fff; }
+
+    /* WEBXR 360 CONTAINER */
+    #xr-container { position: absolute; inset: 0; z-index: 15; background: #000; }
+
+    /* UTILITY MODAL (PHOTO UPLOAD / QR TABLE CARD) */
+    .util-modal {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(18, 12, 8, 0.78); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .util-box {
+      width: 100%; max-width: 660px; max-height: 90vh; overflow-y: auto;
+      background: #fff; border-radius: 18px; border: 2px solid var(--terra);
+      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .photo-row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px;
+      background: #faf6ef;
+    }
+
+    @media (max-width: 820px) {
+      .hero-main, .ce-banner { grid-template-columns: 1fr; }
+      .pano-canvas { width: 160%; left: -30%; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO TENUTA MEZZANA -->
+  <header class="hero no-print">
+    <div class="hero-inner">
+      <div class="topbar">
+        <div class="brand-pill">🌾 AGRITURISMO TENUTA MEZZANA · AGRO DI CUTROFIANO (LE)</div>
+        <div class="top-actions">
+          <button class="btn btn-ghost active" id="lang-it" onclick="setLang('it')">🇮🇹 IT</button>
+          <button class="btn btn-ghost" id="lang-en" onclick="setLang('en')">🇬🇧 EN</button>
+          <button class="btn btn-ghost" id="lang-es" onclick="setLang('es')">🇪🇸 ES</button>
+          <button class="btn btn-ghost" onclick="openPhotoStudio()" title="Carica foto reali scattate a Tenuta Mezzana">📷 Foto Reali</button>
+          <button class="btn btn-ghost" onclick="openQrModal()" title="Stampa QR Code da mettere sui tavoli dell'agriturismo">📱 QR Tavolo</button>
+          <a href="/" class="btn btn-ghost">🏨 Torna al PMS</a>
+        </div>
+      </div>
+
+      <div class="hero-main">
+        <div>
+          <h1 id="hero-title">Dal Campo alla Tavola — Menu Esperienziale VR</h1>
+          <p id="hero-sub">
+            Ogni piatto della nostra cucina contadina salentina nasce nei terreni di <strong>Tenuta Mezzana</strong> (agro di Cutrofiano). Tocca un piatto per esplorare in <strong>Tour VR 360°</strong> i campi di grano, l'uliveto secolare, l'orto e la vigna da cui proviene.
+          </p>
+        </div>
+        <div class="filiera-strip">
+          <strong id="filiera-box-title">🌿 Filiera Agrituristica Trasparente (L. 96/2006)</strong>
+          <div id="filiera-box-text" style="margin-top:4px;color:#fef3c7;">
+            Coltiviamo e trasformiamo direttamente grano, olio EVO, vino e verdure di stagione. Solo la carne proviene da macellerie/allevatori locali certificati (bollo CE / iter ASL).
+          </div>
+          <div class="filiera-badges">
+            <span class="f-chip">🌾 Grano proprio</span>
+            <span class="f-chip">🫒 Olio EVO proprio</span>
+            <span class="f-chip">🍷 Vino proprio</span>
+            <span class="f-chip">🥬 Orto proprio</span>
+            <span class="f-chip ce">🥩 Carne certificata CE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap no-print">
+    <!-- QUICK ACCESS TO THE 5 TERRITORY SCENES -->
+    <section class="territory-bar">
+      <div>
+        <strong style="font-size:0.9rem;color:var(--olive);" id="terr-bar-title">🗺️ Esplora liberamente le 5 tappe della Tenuta (PC · Smartphone · Meta Quest):</strong>
+      </div>
+      <div class="zone-pills" id="zone-pills"></div>
+    </section>
+
+    <!-- CATEGORY FILTER -->
+    <div class="cat-tabs" id="cat-tabs"></div>
+
+    <!-- DISHES GRID -->
+    <section class="menu-grid" id="menu-grid"></section>
+
+    <!-- TRANSPARENCY & AGRITURISMO MANAGEMENT INFO -->
+    <section class="ce-banner">
+      <div>
+        <h3 id="ce-title">🥩 Trasparenza Filiera: perché la carne è esterna certificata?</h3>
+        <p id="ce-desc">
+          A differenza di grano, olio extravergine, vino e verdure (tutti di produzione propria nei campi di Tenuta Mezzana a Cutrofiano), la macellazione e lavorazione delle carni richiede uno stabilimento con riconoscimento sanitario specifico (Reg. CE 853/2004 e controlli veterinari ASL). Per garantire la massima sicurezza alimentare ai nostri ospiti, scegliamo solo allevatori e macellerie locali certificate del Salento con tracciabilità completa del lotto.
+        </p>
+      </div>
+      <div class="kpi-mini-grid">
+        <div class="kpi-mini">
+          <div class="val">83%</div>
+          <div class="lbl" id="kpi-own-lbl">Piatti 100% Filiera Propria</div>
+        </div>
+        <div class="kpi-mini">
+          <div class="val" style="color:var(--ce-blue);">Km 0</div>
+          <div class="lbl" id="kpi-km0-lbl">Agro di Cutrofiano (Salento)</div>
+        </div>
+        <div class="kpi-mini">
+          <div class="val" style="color:var(--terra);">5 Tappe</div>
+          <div class="lbl" id="kpi-vr-lbl">Tour VR 360° &amp; Meta Quest</div>
+        </div>
+        <div class="kpi-mini">
+          <div class="val" style="color:#0f766e;">IT·EN·ES</div>
+          <div class="lbl" id="kpi-lang-lbl">Voce &amp; Menu Multilingua</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FULLSCREEN VR / PANORAMIC DISH TOUR MODAL -->
+  <div id="vr-modal" class="vr-modal hidden">
+    <div class="vr-header">
+      <div class="vr-title-wrap">
+        <strong id="vr-dish-title">Ciceri e Tria — Percorso nella Terra</strong>
+        <span id="vr-zone-sub">Tappa 1 di 3 · Campi di Grano Duro (Agro di Cutrofiano)</span>
+      </div>
+      <div class="vr-controls">
+        <button class="btn btn-ghost active" id="btn-mode-pano" onclick="setVrMode('pano')">🖼️ Panoramica + Hotspot</button>
+        <button class="btn btn-vr" id="btn-mode-xr" onclick="setVrMode('xr')">🥽 Modalità VR 360° (Meta Quest)</button>
+        <button class="btn btn-ghost" id="btn-voice-play" onclick="speakActiveStory()">🔊 Ascolta</button>
+        <button class="btn btn-ghost" onclick="stopSpeech()">🔇 Stop</button>
+        <button class="btn btn-terra" onclick="closeVrTour()">✕ Torna al Menu</button>
+      </div>
+    </div>
+
+    <div class="vr-stage-wrap">
+      <!-- 2.5D Interactive Panoramic View -->
+      <div id="pano-viewport" class="pano-viewport">
+        <div id="pano-canvas" class="pano-canvas">
+          <img id="pano-img" class="pano-img" src="/assets/tenuta/tenuta_grano.svg" alt="Tenuta Mezzana" />
+          <div class="pano-vignette"></div>
+          <div id="hotspot-layer"></div>
+        </div>
+
+        <div id="story-card" class="story-card">
+          <h4 id="story-title">🌾 Grano Duro di Tenuta Mezzana</h4>
+          <p id="story-text"></p>
+          <div class="story-meta">
+            <span id="story-badge" style="color:var(--olive);">🌾 Produzione Propria · Agro di Cutrofiano</span>
+            <span style="color:var(--muted);">↔️ Trascina la scena per guardarti intorno</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- True WebXR A-Frame 360 Container (loaded lazily on click) -->
+      <div id="xr-container" class="hidden"></div>
+    </div>
+
+    <div class="vr-footer">
+      <div class="step-pills" id="vr-step-pills"></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-ghost" id="btn-prev-step" onclick="stepZone(-1)">⬅️ Tappa prec.</button>
+        <button class="btn btn-vr" id="btn-next-step" onclick="stepZone(1)">Tappa succ. ➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PHOTO STUDIO (SOSTITUZIONE CON FOTO REALI DI CUTROFIANO) -->
+  <div id="photo-modal" class="util-modal hidden" onclick="if(event.target===this) closePhotoStudio()">
+    <div class="util-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;color:var(--terra);">📷 Studio Foto Reali — Tenuta Mezzana (Cutrofiano)</h3>
+        <button class="btn btn-outline" onclick="closePhotoStudio()">✕</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:0.86rem;color:var(--muted);">
+        Qui puoi caricare le <strong>foto panoramiche reali</strong> (o foto 360° equirettangolari) scattate direttamente a <strong>Tenuta Mezzana</strong> con i ragazzi durante l'uscita didattica PCTO! Le anteprime restano salvate nel browser di questo dispositivo per mostrarle subito ai titolari.
+      </p>
+      <div id="photo-rows"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:8px;">
+        <button class="btn btn-outline" style="color:#b91c1c;border-color:#fca5a5;" onclick="resetCustomPhotos()">↩️ Ripristina scene demo</button>
+        <button class="btn btn-olive" onclick="closePhotoStudio()">✅ Chiudi e prova nel Menu VR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL QR CODE TAVOLO (STAMPA SEGNAPOSTO) -->
+  <div id="qr-modal" class="util-modal hidden" onclick="if(event.target===this) closeQrModal()">
+    <div class="util-box" style="text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;" class="no-print">
+        <h3 style="margin:0;color:var(--olive);">📱 Segnaposto QR Code per i Tavoli</h3>
+        <button class="btn btn-outline" onclick="closeQrModal()">✕</button>
+      </div>
+      <div style="border:2px dashed var(--gold);border-radius:16px;padding:22px;background:#faf6ef;">
+        <div style="font-size:0.82rem;font-weight:800;color:var(--olive);letter-spacing:0.08em;">AGRITURISMO TENUTA MEZZANA · CUTROFIANO</div>
+        <h2 style="margin:6px 0 8px;font-family:Georgia,serif;color:var(--terra);">Scopri il Menu &amp; il Tour VR della nostra Terra</h2>
+        <p style="margin:0 0 14px;font-size:0.86rem;color:var(--muted);">
+          Inquadra il QR Code dal tuo smartphone per scoprire i piatti contadini, la filiera a Km 0 ed esplorare in 360° campi di grano, uliveto, orto e vigna!
+        </p>
+        <img id="qr-img" alt="QR Code Menu Tenuta Mezzana" style="width:210px;height:210px;border-radius:12px;border:4px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,0.12);background:#fff;" />
+        <div id="qr-url-lbl" style="margin-top:10px;font-family:monospace;font-size:0.78rem;color:var(--muted);word-break:break-all;"></div>
+        <div style="margin-top:8px;font-size:0.74rem;color:var(--olive);font-weight:700;">Progetto Scuola–Impresa · I.T.E. "A. De Viti De Marco" Casarano × Tenuta Mezzana</div>
+      </div>
+      <div style="margin-top:14px;display:flex;justify-content:center;gap:10px;" class="no-print">
+        <button class="btn btn-terra" onclick="window.print()">🖨️ Stampa Segnaposto Tavolo</button>
+        <button class="btn btn-outline" onclick="closeQrModal()">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CUSTOM_PHOTO_KEY = 'tenuta_mezzana_custom_photos_v1';
+    let currentLang = 'it';
+    let currentCat = 'all';
+    let activeDish = null;
+    let activeZoneSequence = [];
+    let activeZoneIdx = 0;
+    let activeVrMode = 'pano';
+    let activeStoryText = '';
+    let aframeLoaded = false;
+
+    const UI_TEXT = {
+      it: {
+        heroTitle: 'Dal Campo alla Tavola — Menu Esperienziale VR',
+        heroSub: 'Ogni piatto della nostra cucina contadina salentina nasce nei terreni di <strong>Tenuta Mezzana</strong> (agro di Cutrofiano). Tocca un piatto per esplorare in <strong>Tour VR 360°</strong> i campi di grano, l\'uliveto secolare, l\'orto e la vigna da cui proviene.',
+        filieraTitle: '🌿 Filiera Agrituristica Trasparente (L. 96/2006)',
+        filieraText: 'Coltiviamo e trasformiamo direttamente grano, olio EVO, vino e verdure di stagione. Solo la carne proviene da macellerie/allevatori locali certificati (bollo CE / iter ASL).',
+        terrTitle: '🗺️ Esplora liberamente le 5 tappe della Tenuta (PC · Smartphone · Meta Quest):',
+        ceTitle: '🥩 Trasparenza Filiera: perché la carne è esterna certificata?',
+        ceDesc: 'A differenza di grano, olio extravergine, vino e verdure (tutti di produzione propria nei campi di Tenuta Mezzana a Cutrofiano), la macellazione e lavorazione delle carni richiede uno stabilimento con riconoscimento sanitario specifico (Reg. CE 853/2004 e controlli veterinari ASL). Per garantire la massima sicurezza alimentare ai nostri ospiti, scegliamo solo allevatori e macellerie locali certificate del Salento con tracciabilità completa del lotto.',
+        btnVrDish: '🥽 Esplora la Terra di questo Piatto',
+        ownBadge: '🌾 100% Filiera Propria Tenuta Mezzana',
+        mixBadge: '🥩 Carne Certificata CE + Orto/Olio Propri',
+        cats: { all: '🍽️ Tutto il Menu', antipasti: '🥗 Antipasti dell\'Orto', primi: '🍝 Primi Contadini', secondi: '🔥 Secondi della Tradizione', cantina: '🍷 Vini della Tenuta' },
+        allergensLbl: 'Allergeni:',
+        pairingLbl: 'Abbinamento:',
+        stepOf: (a, b) => `Tappa ${a} di ${b}`
+      },
+      en: {
+        heroTitle: 'From Field to Table — Interactive VR Menu',
+        heroSub: 'Every dish of our traditional Salento peasant cuisine begins in the fields of <strong>Tenuta Mezzana</strong> (Cutrofiano countryside). Tap any dish to explore in <strong>360° VR</strong> the wheat fields, ancient olive grove, garden, and vineyard behind it.',
+        filieraTitle: '🌿 Transparent Agriturismo Supply Chain (Km 0)',
+        filieraText: 'We directly grow and craft our durum wheat, extra virgin olive oil, wine, and seasonal vegetables. Only meat is sourced from certified local Salento butchers (EU veterinary mark / ASL traceability).',
+        terrTitle: '🗺️ Freely explore the 5 Estate zones (PC · Smartphone · Meta Quest):',
+        ceTitle: '🥩 Full Transparency: Why is meat externally sourced?',
+        ceDesc: 'Unlike wheat, olive oil, wine, and vegetables (all estate-grown at Tenuta Mezzana in Cutrofiano), meat slaughtering and processing requires an EU-certified sanitary facility (Reg. EC 853/2004). To ensure top food safety, we partner exclusively with certified local Salento farmers and butchers with full batch traceability.',
+        btnVrDish: '🥽 Explore the Land Behind This Dish',
+        ownBadge: '🌾 100% Estate-Grown · Tenuta Mezzana',
+        mixBadge: '🥩 EU-Certified Local Meat + Estate Garden',
+        cats: { all: '🍽️ Full Menu', antipasti: '🥗 Garden Starters', primi: '🍝 Peasant First Courses', secondi: '🔥 Traditional Mains', cantina: '🍷 Estate Wines' },
+        allergensLbl: 'Allergens:',
+        pairingLbl: 'Wine pairing:',
+        stepOf: (a, b) => `Stop ${a} of ${b}`
+      },
+      es: {
+        heroTitle: 'Del Campo a la Mesa — Menú Interactivo VR',
+        heroSub: 'Cada plato de nuestra cocina campesina del Salento nace en las tierras de <strong>Tenuta Mezzana</strong> (Cutrofiano). Toca un plato para explorar en <strong>Tour VR 360°</strong> los trigales, el olivar centenario, el huerto y el viñedo de origen.',
+        filieraTitle: '🌿 Cadena Agriturística Transparente (Km 0)',
+        filieraText: 'Cultivamos directamente trigo duro, aceite de oliva virgen extra, vino y verduras de temporada. Solo la carne procede de ganaderos y carnicerías locales certificadas (sello sanitario CE).',
+        terrTitle: '🗺️ Explora libremente las 5 zonas de la Finca (PC · Móvil · Meta Quest):',
+        ceTitle: '🥩 Transparencia Total: ¿Por qué la carne es externa certificada?',
+        ceDesc: 'A diferencia del trigo, el aceite AOVE, el vino y las verduras (producción propia de Tenuta Mezzana en Cutrofiano), el sacrificio y elaboración de carne exige autorización sanitaria específica (Reg. CE 853/2004). Por máxima seguridad, colaboramos solo con productores locales certificados del Salento con trazabilidad completa.',
+        btnVrDish: '🥽 Explorar la Tierra de este Plato',
+        ownBadge: '🌾 100% Producción Propia Tenuta Mezzana',
+        mixBadge: '🥩 Carne Local Certificada CE + Huerto Propio',
+        cats: { all: '🍽️ Todo el Menú', antipasti: '🥗 Entrantes del Huerto', primi: '🍝 Primeros Campesinos', secondi: '🔥 Segundos Tradicionales', cantina: '🍷 Vinos de la Finca' },
+        allergensLbl: 'Alérgenos:',
+        pairingLbl: 'Maridaje:',
+        stepOf: (a, b) => `Parada ${a} de ${b}`
+      }
+    };
+
+    const ZONES = {
+      grano: {
+        id: 'grano',
+        icon: '🌾',
+        defaultImg: '/assets/tenuta/tenuta_grano.svg',
+        name: { it: 'Campi di Grano Duro', en: 'Durum Wheat Fields', es: 'Campos de Trigo Duro' },
+        intro: {
+          it: 'Siamo nei campi di grano duro di Tenuta Mezzana, in agro di Cutrofiano: terra rossa salentina, muretti a secco e spighe maturate al sole di giugno. Da questo grano nasce la semola per la nostra Tria e le Sagne \'ncannulate.',
+          en: 'Welcome to Tenuta Mezzana\'s durum wheat fields in Cutrofiano: red Salento soil, dry-stone walls, and sun-ripened grain milled into semolina for our handmade Tria and Sagne pasta.',
+          es: 'Estamos en los campos de trigo duro de Tenuta Mezzana en Cutrofiano: tierra roja salentina y muros de piedra seca. De aquí nace la sémola para nuestra pasta fresca artesanal.'
+        },
+        hotspots: [
+          {
+            x: 34, y: 74, icon: '🌾', type: 'own',
+            title: { it: 'Spighe di Grano Duro Aziendale', en: 'Estate Durum Wheat Ears', es: 'Espigas de Trigo Duro Propio' },
+            text: {
+              it: 'Seminato in autunno senza forzature chimiche e mietuto a fine giugno. La macinatura a pietra preserva profumi, fibre e il caratteristico colore dorato della pasta fatta in casa.',
+              en: 'Sown in autumn and harvested in late June. Stone milling preserves natural aroma, fiber, and the golden hue of our handmade pasta.',
+              es: 'Sembrado en otoño y cosechado a finales de junio. La molienda a la piedra conserva el aroma y el color dorado de nuestra pasta casera.'
+            },
+            badge: { it: '🌾 Produzione Propria · Km 0', en: '🌾 Estate-Grown · Km 0', es: '🌾 Producción Propia · Km 0' }
+          },
+          {
+            x: 68, y: 58, icon: '🪨', type: 'own',
+            title: { it: 'Muretti a Secco & Terra Rossa', en: 'Dry-Stone Walls & Red Soil', es: 'Muros de Piedra Seca y Tierra Roja' },
+            text: {
+              it: 'Patrimonio UNESCO del paesaggio rurale pugliese: i muretti a secco proteggono i campi di grano e legumi dal vento di tramontana e custodiscono la biodiversità dell\'agro di Cutrofiano.',
+              en: 'UNESCO-recognized Apulian rural heritage: dry-stone walls shield wheat and legume fields from wind and preserve biodiversity.',
+              es: 'Patrimonio rural de Apulia reconocido por la UNESCO: los muros de piedra seca protegen los cultivos y conservan la biodiversidad.'
+            },
+            badge: { it: '🏛️ Paesaggio Rurale di Cutrofiano', en: '🏛️ Cutrofiano Rural Heritage', es: '🏛️ Paisaje Rural de Cutrofiano' }
+          },
+          {
+            x: 64, y: 42, icon: '🏡', type: 'own',
+            title: { it: 'Masseria Tenuta Mezzana', en: 'Tenuta Mezzana Farmhouse', es: 'Masía Tenuta Mezzana' },
+            text: {
+              it: 'Il cuore agricolo e ricettivo della Tenuta: dal campo alla cucina in meno di 300 metri, azzerando i trasporti su gomma e garantendo freschezza autentica.',
+              en: 'The agricultural heart of the estate: less than 300 meters from field to kitchen, cutting transport emissions to zero.',
+              es: 'El corazón agrícola de la finca: menos de 300 metros del campo a la cocina, reduciendo a cero el transporte.'
+            },
+            badge: { it: '♻️ Agriturismo Sostenibile', en: '♻️ Sustainable Agriturismo', es: '♻️ Agriturismo Sostenible' }
+          }
+        ]
+      },
+      uliveto: {
+        id: 'uliveto',
+        icon: '🫒',
+        defaultImg: '/assets/tenuta/tenuta_uliveto.jpg',
+        name: { it: 'Uliveto Secolare & Olio EVO', en: 'Ancient Olive Grove & EVOO', es: 'Olivar Centenario y AOVE' },
+        intro: {
+          it: 'Benvenuto nell\'uliveto di Tenuta Mezzana. Dalle nostre olive raccolte a mano e molite a freddo nasce l\'Olio Extravergine d\'Oliva che esalta le Fave e Cicorie a crudo e rende croccante la Tria fritta.',
+          en: 'Welcome to Tenuta Mezzana\'s olive grove. Hand-harvested and cold-pressed, our Extra Virgin Olive Oil crowns Fave e Cicorie raw and crisps the fried ribbons of Ciceri e Tria.',
+          es: 'Bienvenido al olivar de Tenuta Mezzana. Cosechado a mano y prensado en frío, nuestro Aceite Virgen Extra realza las Habas con Achicoria y hace crujiente la Tria frita.'
+        },
+        hotspots: [
+          {
+            x: 42, y: 69, icon: '🫒', type: 'own',
+            title: { it: 'Olio EVO Estratto a Freddo', en: 'Cold-Extracted Extra Virgin Oil', es: 'Aceite AOVE Prensado en Frío' },
+            text: {
+              it: 'Acidità bassissima, note erbacee di carciofo e mandorla verde, ricco di polifenoli antiossidanti. È l\'ingrediente protagonista di ogni piatto contadino della nostra tavola.',
+              en: 'Very low acidity, herbaceous notes of artichoke and green almond, rich in polyphenols — the signature ingredient of every dish.',
+              es: 'Acidez muy baja, notas herbáceas de alcachofa y almendra verde, rico en polifenoles. Protagonista de toda nuestra cocina.'
+            },
+            badge: { it: '🫒 Produzione Propria · Molitura a freddo', en: '🫒 Estate-Produced · Cold-Pressed', es: '🫒 Producción Propia · En frío' }
+          },
+          {
+            x: 53, y: 66, icon: '🧺', type: 'own',
+            title: { it: 'Raccolta Selezionata in Cassette', en: 'Selected Crate Harvest', es: 'Cosecha Seleccionada en Cajas' },
+            text: {
+              it: 'Le olive vengono raccolte al giusto grado di invaiatura e portate al frantoio entro 12 ore per mantenere intatti aromi e qualità nutrizionali.',
+              en: 'Olives are picked at peak veraison and milled within 12 hours to lock in freshness and flavor.',
+              es: 'Las aceitunas se recogen en su punto óptimo y se molturan en menos de 12 horas para preservar todo su aroma.'
+            },
+            badge: { it: '⏱️ Frangitura entro 12 ore', en: '⏱️ Milled within 12 hours', es: '⏱️ Molturación en 12 horas' }
+          },
+          {
+            x: 78, y: 48, icon: '🌳', type: 'own',
+            title: { it: 'Ulivi Monumentali del Salento', en: 'Monumental Salento Olive Trees', es: 'Olivos Monumentales del Salento' },
+            text: {
+              it: 'Custodi silenziosi della campagna di Cutrofiano: alberi coltivati con pratiche rispettose del suolo che tramandano la civiltà olearia salentina.',
+              en: 'Silent guardians of Cutrofiano\'s countryside, tended with soil-respecting farming practices.',
+              es: 'Guardianes silenciosos del campo de Cutrofiano, cultivados respetando el suelo y la tradición.'
+            },
+            badge: { it: '🌿 Agricoltura Rispettosa', en: '🌿 Low-Impact Farming', es: '🌿 Agricultura Sostenible' }
+          }
+        ]
+      },
+      orto: {
+        id: 'orto',
+        icon: '🥬',
+        defaultImg: '/assets/tenuta/tenuta_orto.svg',
+        name: { it: 'Orto Contadino di Stagione', en: 'Seasonal Peasant Garden', es: 'Huerto Campesino de Temporada' },
+        intro: {
+          it: 'L\'orto di Tenuta Mezzana cambia volto in ogni stagione: qui raccogliamo ogni mattina cicorie di campagna, fave, pomodori fiaschetto, zucchine, melanzane ed erbe aromatiche per la cucina.',
+          en: 'Tenuta Mezzana\'s garden changes with every season: every morning we harvest wild chicory, broad beans, plum tomatoes, zucchini, and herbs straight for the kitchen.',
+          es: 'El huerto de Tenuta Mezzana cambia en cada estación: cada mañana cosechamos achicoria silvestre, habas, tomates y hierbas aromáticas directamente para los fogones.'
+        },
+        hotspots: [
+          {
+            x: 28, y: 58, icon: '🥬', type: 'own',
+            title: { it: 'Cicorie di Campagna & Fave', en: 'Wild Chicory & Broad Beans', es: 'Achicorias Silvestres y Habas' },
+            text: {
+              it: 'L\'abbinamento più iconico della cucina povera salentina: la nota amarognola delle cicorie appena colte bilancia la dolcezza cremosa della purea di fave.',
+              en: 'The iconic pairing of Salento peasant cooking: pleasantly bitter fresh chicory balances sweet, velvety broad bean puree.',
+              es: 'La combinación icónica del Salento: el ligero amargor de la achicoria equilibra la dulzura cremosa del puré de habas.'
+            },
+            badge: { it: '🥬 Raccolto all\'alba · Km 0', en: '🥬 Picked at dawn · Km 0', es: '🥬 Recogido al alba · Km 0' }
+          },
+          {
+            x: 56, y: 74, icon: '🍅', type: 'own',
+            title: { it: 'Pomodori & Ortaggi Estivi', en: 'Sun-Ripened Tomatoes & Greens', es: 'Tomates y Hortalizas de Verano' },
+            text: {
+              it: 'Irrigati con parsimonia e maturati al sole del Salento: diventano il sugo profumato delle nostre Sagne \'ncannulate e gli antipasti contadini della Masseria.',
+              en: 'Carefully irrigated and ripened under the Salento sun for our fresh tomato sauces and farmhouse starters.',
+              es: 'Madurados al sol del Salento para nuestras salsas frescas y entrantes campesinos de la masía.'
+            },
+            badge: { it: '☀️ Stagionalità Reale', en: '☀️ True Seasonality', es: '☀️ Temporada Real' }
+          },
+          {
+            x: 78, y: 80, icon: '🧺', type: 'own',
+            title: { it: 'Cassetta del Giorno per la Cucina', en: 'Daily Kitchen Harvest Crate', es: 'Caja Diaria para la Cocina' },
+            text: {
+              it: 'Nel gestionale PMS questo conferimento entra in dispensa come "Produzione Propria Km 0": zero imballaggi usa-e-getta e zero sprechi.',
+              en: 'In our agriturismo PMS, this enters the pantry as "Estate-Grown Km 0": zero disposable packaging and zero waste.',
+              es: 'En nuestro PMS entra como "Producción Propia Km 0": cero envases desechables y cero desperdicio.'
+            },
+            badge: { it: '📦 Conferimento Interno Aziendale', en: '📦 Internal Farm Supply', es: '📦 Suministro Interno Propio' }
+          }
+        ]
+      },
+      vigna: {
+        id: 'vigna',
+        icon: '🍷',
+        defaultImg: '/assets/tenuta/tenuta_vigna.svg',
+        name: { it: 'Vigna & Cantina della Tenuta', en: 'Estate Vineyard & Cellar', es: 'Viñedo y Bodega de la Finca' },
+        intro: {
+          it: 'Tra i filari di Negroamaro e Primitivo di Tenuta Mezzana, accarezzati dalla brezza dello Ionio e dell\'Adriatico. I nostri vini accompagnano i piatti della cucina contadina e la carne alla brace.',
+          en: 'Among Tenuta Mezzana\'s Negroamaro and Primitivo vines, cooled by Ionian and Adriatic breezes — crafting authentic Salento reds to pair with our peasant cuisine.',
+          es: 'Entre cepas de Negroamaro y Primitivo de Tenuta Mezzana, acariciadas por la brisa marina, nacen nuestros vinos tintos del Salento.'
+        },
+        hotspots: [
+          {
+            x: 52, y: 65, icon: '🍇', type: 'own',
+            title: { it: 'Uve Negroamaro & Primitivo', en: 'Negroamaro & Primitivo Grapes', es: 'Uvas Negroamaro y Primitivo' },
+            text: {
+              it: 'Vitigni autoctoni allevati sulla terra rossa di Cutrofiano: grappoli concentrati dal sole che danno vini strutturati, profumati di prugna, ciliegia e macchia mediterranea.',
+              en: 'Native grapes grown on Cutrofiano\'s red earth, yielding rich wines with notes of plum, cherry, and Mediterranean herbs.',
+              es: 'Variedades autóctonas sobre tierra roja de Cutrofiano, con aromas a ciruela, cereza y monte mediterráneo.'
+            },
+            badge: { it: '🍇 Vitigni Autoctoni Salentini', en: '🍇 Native Salento Vines', es: '🍇 Cepas Autóctonas' }
+          },
+          {
+            x: 16, y: 74, icon: '🍷', type: 'own',
+            title: { it: 'Vinificazione & Affinamento in Cantina', en: 'Cellar Winemaking & Aging', es: 'Vinificación en Bodega Propia' },
+            text: {
+              it: 'Dalla vendemmia manuale alla bottiglia servita al tavolo: filiera corta aziendale che garantisce carattere autentico e prezzo giusto.',
+              en: 'From manual harvest to the glass at your table: short estate supply chain for authentic character.',
+              es: 'De la vendimia manual a la copa en tu mesa: cadena corta propia de carácter auténtico.'
+            },
+            badge: { it: '🍷 Vino Proprio Tenuta Mezzana', en: '🍷 Tenuta Mezzana Estate Wine', es: '🍷 Vino Propio de la Finca' }
+          }
+        ]
+      },
+      cucina: {
+        id: 'cucina',
+        icon: '🍽️',
+        defaultImg: '/assets/tenuta/tenuta_cucina.svg',
+        name: { it: 'Corte & Cucina Contadina', en: 'Masseria Courtyard & Kitchen', es: 'Patio y Cocina Campesina' },
+        intro: {
+          it: 'Sotto le volte in pietra della corte di Tenuta Mezzana i frutti della terra diventano piatti della memoria: Ciceri e Tria, Fave e Cicorie e secondi tradizionali con carni certificate del territorio.',
+          en: 'Under the limestone arches of Tenuta Mezzana\'s courtyard, our farm harvest becomes timeless dishes: Ciceri e Tria, Fave e Cicorie, and traditional mains with certified local meat.',
+          es: 'Bajo los arcos de piedra de Tenuta Mezzana, la cosecha se convierte en memoria gastronómica: Ciceri e Tria, Habas con Achicoria y carnes locales certificadas.'
+        },
+        hotspots: [
+          {
+            x: 31, y: 78, icon: '🍝', type: 'own',
+            title: { it: 'Ciceri e Tria — Il Rito della Pasta Fritta', en: 'Ciceri e Tria — Crispy Fried Pasta', es: 'Ciceri e Tria — Pasta Fresca y Frita' },
+            text: {
+              it: 'Pasta fresca tirata a mano col nostro grano duro: una parte viene lessata coi ceci cotti lentamente in pignata, l\'altra viene fritta nel nostro Olio EVO fino a diventare croccante!',
+              en: 'Handmade durum wheat ribbons: part simmered with slow-cooked chickpeas, part fried in our EVOO until golden and crisp.',
+              es: 'Pasta fresca de trigo duro propio: una parte cocida con garbanzos y otra frita en nuestro AOVE hasta quedar crujiente.'
+            },
+            badge: { it: '🌾 100% Filiera Propria', en: '🌾 100% Estate-Grown', es: '🌾 100% Producción Propia' }
+          },
+          {
+            x: 60, y: 78, icon: '🥣', type: 'own',
+            title: { it: 'Fave e Cicorie di Cutrofiano', en: 'Cutrofiano Fave e Cicorie', es: 'Habas y Achicorias de Cutrofiano' },
+            text: {
+              it: 'Un piatto simbolo della dieta mediterranea: zero sprechi, proteine vegetali dei legumi della Tenuta, verdure spontanee dell\'orto e un giro generoso di Olio EVO nuovo.',
+              en: 'A Mediterranean diet icon: plant proteins from our legumes, wild garden chicory, and a generous drizzle of new-harvest olive oil.',
+              es: 'Icono de la dieta mediterránea: legumbres propias, achicorias recién cogidas y un generoso hilo de aceite nuevo.'
+            },
+            badge: { it: '💚 Dieta Mediterranea Km 0', en: '💚 Km 0 Mediterranean Diet', es: '💚 Dieta Mediterránea Km 0' }
+          },
+          {
+            x: 78, y: 68, icon: '🥩', type: 'ce',
+            title: { it: 'Carne Esterna Certificata (Iter Sanitario CE)', en: 'Certified Local Meat (EU Sanitary Standard)', es: 'Carne Local Certificada (Normativa CE)' },
+            text: {
+              it: 'La carne è l\'unico ingrediente non prodotto internamente: per servire carne in agriturismo la legge prevede macellazione e lavorazione in stabilimenti riconosciuti con bollo CE e controllo ASL. Collaboriamo solo con macellerie locali certificate del Salento!',
+              en: 'Meat is the only ingredient not produced on-farm, as EU law requires licensed slaughterhouses and veterinary inspection (EC mark). We partner exclusively with certified local Salento butchers.',
+              es: 'La carne es el único producto externo, pues la ley sanitaria exige mataderos autorizados con sello CE. Solo elegimos carnicerías locales certificadas del Salento.'
+            },
+            badge: { it: '🥩 Tracciabilità ASL · Bollo CE', en: '🥩 EU Certified · Full Traceability', es: '🥩 Trazabilidad Sanitaria CE' }
+          }
+        ]
+      }
+    };
+
+    const DISHES = [
+      {
+        id: 'ciceri_tria',
+        cat: 'primi',
+        price: 12.00,
+        origin: 'own',
+        coverZone: 'grano',
+        zones: ['grano', 'uliveto', 'cucina'],
+        name: { it: 'Ciceri e Tria della Tenuta', en: 'Tenuta Ciceri e Tria', es: 'Ciceri e Tria de la Finca' },
+        desc: {
+          it: 'Tagliatelle fatte a mano con semola del nostro grano duro, ceci cotti lentamente e la tipica parte di pasta fritta croccante nel nostro Olio EVO.',
+          en: 'Handmade durum wheat pasta ribbons from our own fields, slow-cooked chickpeas, and crispy fried pasta ribbons in our estate olive oil.',
+          es: 'Pasta fresca artesanal de nuestro trigo duro con garbanzos guisados lentamente y el toque crujiente de pasta frita en nuestro AOVE.'
+        },
+        ingredients: [
+          { label: { it: '🌾 Grano duro proprio', en: '🌾 Estate wheat', es: '🌾 Trigo propio' }, ext: false },
+          { label: { it: '🫘 Ceci della Tenuta', en: '🫘 Estate chickpeas', es: '🫘 Garbanzos propios' }, ext: false },
+          { label: { it: '🫒 Olio EVO proprio', en: '🫒 Estate EVOO', es: '🫒 AOVE propio' }, ext: false }
+        ],
+        allergens: { it: 'Glutine (grano duro)', en: 'Gluten (durum wheat)', es: 'Gluten (trigo duro)' },
+        pairing: { it: 'Negroamaro Rosato Tenuta Mezzana', en: 'Tenuta Mezzana Rosé Negroamaro', es: 'Rosado Negroamaro Tenuta Mezzana' }
+      },
+      {
+        id: 'fave_cicorie',
+        cat: 'primi',
+        price: 11.00,
+        origin: 'own',
+        coverZone: 'orto',
+        zones: ['orto', 'uliveto', 'cucina'],
+        name: { it: 'Fave e Cicorie di Campagna', en: 'Broad Bean Puree & Wild Chicory', es: 'Puré de Habas y Achicorias Silvestres' },
+        desc: {
+          it: 'Crema vellutata di fave decorticate dei terreni di Cutrofiano accompagnata da cicorie selvatiche dell\'orto e un filo generoso di Olio EVO nuovo a crudo.',
+          en: 'Velvety puree of estate-grown broad beans served with freshly picked garden wild chicory and a generous drizzle of raw estate extra virgin olive oil.',
+          es: 'Crema suave de habas cultivadas en Cutrofiano con achicorias silvestres de nuestro huerto y un hilo generoso de aceite AOVE en crudo.'
+        },
+        ingredients: [
+          { label: { it: '🫛 Fave della Tenuta', en: '🫛 Estate broad beans', es: '🫛 Habas propias' }, ext: false },
+          { label: { it: '🥬 Cicorie dell\'orto', en: '🥬 Garden wild chicory', es: '🥬 Achicoria del huerto' }, ext: false },
+          { label: { it: '🫒 Olio EVO a crudo', en: '🫒 Raw estate EVOO', es: '🫒 AOVE en crudo' }, ext: false }
+        ],
+        allergens: { it: 'Nessuno (piatto vegano e naturalmente senza glutine)', en: 'None (vegan & naturally gluten-free)', es: 'Ninguno (vegano y sin gluten)' },
+        pairing: { it: 'Bianco Salento IGT Tenuta Mezzana', en: 'Tenuta Mezzana White Salento IGT', es: 'Blanco Salento IGT Tenuta Mezzana' }
+      },
+      {
+        id: 'sagne_ncannulate',
+        cat: 'primi',
+        price: 12.00,
+        origin: 'own',
+        coverZone: 'cucina',
+        zones: ['grano', 'orto', 'vigna', 'cucina'],
+        name: { it: 'Sagne \'ncannulate al Pomodoro dell\'Orto', en: 'Twisted Sagne Pasta with Garden Tomato', es: 'Sagne \'ncannulate con Tomate del Huerto' },
+        desc: {
+          it: 'Pasta fresca arrotolata a mano dal nostro grano duro, condita con salsa di pomodori fiaschetto, basilico fresco dell\'orto e Olio EVO Tenuta Mezzana.',
+          en: 'Hand-rolled durum wheat ribbons from our own harvest, tossed with fresh garden plum tomato sauce, fragrant basil, and estate EVOO.',
+          es: 'Pasta fresca enrollada a mano con trigo propio, salsa de tomates maduros, albahaca fresca del huerto y nuestro aceite AOVE.'
+        },
+        ingredients: [
+          { label: { it: '🌾 Semola propria', en: '🌾 Estate semolina', es: '🌾 Sémola propia' }, ext: false },
+          { label: { it: '🍅 Pomodori dell\'orto', en: '🍅 Garden tomatoes', es: '🍅 Tomates del huerto' }, ext: false },
+          { label: { it: '🫒 Olio EVO proprio', en: '🫒 Estate EVOO', es: '🫒 AOVE propio' }, ext: false }
+        ],
+        allergens: { it: 'Glutine (opzionale ricotta forte: latte)', en: 'Gluten (optional ricotta: dairy)', es: 'Gluten (ricotta opcional: lácteos)' },
+        pairing: { it: 'Negroamaro Rosso Tenuta Mezzana', en: 'Tenuta Mezzana Red Negroamaro', es: 'Tinto Negroamaro Tenuta Mezzana' }
+      },
+      {
+        id: 'antipasto_contadino',
+        cat: 'antipasti',
+        price: 10.00,
+        origin: 'own',
+        coverZone: 'uliveto',
+        zones: ['orto', 'uliveto', 'grano'],
+        name: { it: 'Antipasto del Contadino & Friselle Km 0', en: 'Peasant Garden Platter & Estate Friselle', es: 'Entrante Campesino y Friselle Km 0' },
+        desc: {
+          it: 'Selezione di verdure di stagione dell\'orto (grigliate, in agrodolce e marinate), olive della Tenuta e friselle di grano aziendale condite con pomodoro e Olio EVO.',
+          en: 'Seasonal garden vegetables (grilled and marinated), estate olives, and crunchy wheat friselle topped with garden tomato and cold-pressed EVOO.',
+          es: 'Verduras de temporada del huerto, aceitunas propias y friselle de trigo de la finca con tomate fresco y aceite virgen extra.'
+        },
+        ingredients: [
+          { label: { it: '🥬 Verdure dell\'orto', en: '🥬 Seasonal garden veg', es: '🥬 Verduras del huerto' }, ext: false },
+          { label: { it: '🌾 Friselle nostro grano', en: '🌾 Estate wheat friselle', es: '🌾 Friselle trigo propio' }, ext: false },
+          { label: { it: '🫒 Olive & Olio EVO', en: '🫒 Estate olives & EVOO', es: '🫒 Aceitunas y AOVE' }, ext: false }
+        ],
+        allergens: { it: 'Glutine (friselle)', en: 'Gluten (friselle)', es: 'Gluten (friselle)' },
+        pairing: { it: 'Rosato del Salento Tenuta Mezzana', en: 'Tenuta Mezzana Salento Rosé', es: 'Rosado del Salento Tenuta Mezzana' }
+      },
+      {
+        id: 'grigliata_tradizione',
+        cat: 'secondi',
+        price: 16.00,
+        origin: 'mix',
+        coverZone: 'cucina',
+        zones: ['cucina', 'orto', 'vigna'],
+        name: { it: 'Brace della Tradizione & Contorno dell\'Orto', en: 'Traditional Mixed Grill & Estate Garden Sides', es: 'Parrillada Tradicional con Guarnición del Huerto' },
+        desc: {
+          it: 'Bombette e tagli selezionati alla brace da macellerie locali certificate (bollo CE / iter ASL), serviti con verdure grigliate del nostro orto e Olio EVO aromatizzato.',
+          en: 'Charcoal-grilled Salento bombette and local cuts from EU-certified partner butchers, served with grilled vegetables from our own garden and estate EVOO.',
+          es: 'Carnes locales a la brasa de carnicerías certificadas con sello sanitario CE, acompañadas de verduras de nuestro huerto y AOVE propio.'
+        },
+        ingredients: [
+          { label: { it: '🥩 Carne certificata CE/ASL (esterna)', en: '🥩 EU-Certified Local Meat (external)', es: '🥩 Carne certificada CE (externa)' }, ext: true },
+          { label: { it: '🥬 Contorno del nostro orto', en: '🥬 Estate garden sides', es: '🥬 Guarnición huerto propio' }, ext: false },
+          { label: { it: '🫒 Olio EVO & Erbe proprie', en: '🫒 Estate EVOO & herbs', es: '🫒 AOVE y hierbas propias' }, ext: false }
+        ],
+        allergens: { it: 'Latte (nel ripieno delle bombette)', en: 'Dairy (in bombette filling)', es: 'Lácteos (en el relleno)' },
+        pairing: { it: 'Primitivo di Cutrofiano Tenuta Mezzana', en: 'Tenuta Mezzana Primitivo', es: 'Primitivo de Cutrofiano Tenuta Mezzana' }
+      },
+      {
+        id: 'calice_tenuta',
+        cat: 'cantina',
+        price: 6.00,
+        origin: 'own',
+        coverZone: 'vigna',
+        zones: ['vigna', 'grano', 'uliveto'],
+        name: { it: 'Calice della Vigna & Taralli all\'Olio EVO', en: 'Estate Vineyard Glass & Olive Oil Taralli', es: 'Copa del Viñedo y Taralli al AOVE' },
+        desc: {
+          it: 'Degustazione guidata del nostro Negroamaro o Primitivo da vigneti in agro di Cutrofiano, accompagnata da taralli artigianali al grano e Olio EVO della Tenuta.',
+          en: 'Guided tasting of our own Negroamaro or Primitivo from Cutrofiano vineyards, paired with handmade estate wheat and olive oil taralli.',
+          es: 'Cata de nuestro Negroamaro o Primitivo de Cutrofiano, acompañada de taralli artesanales de trigo y aceite virgen extra de la finca.'
+        },
+        ingredients: [
+          { label: { it: '🍷 Vino propria vigna', en: '🍷 Estate vineyard wine', es: '🍷 Vino de viña propia' }, ext: false },
+          { label: { it: '🌾 Grano & Olio EVO propri', en: '🌾 Estate wheat & EVOO', es: '🌾 Trigo y AOVE propios' }, ext: false }
+        ],
+        allergens: { it: 'Solfiti, Glutine (taralli)', en: 'Sulfites, Gluten (taralli)', es: 'Sulfitos, Gluten (taralli)' },
+        pairing: { it: 'Perfetto dall\'aperitivo al fine pasto', en: 'Ideal from aperitif to after-dinner', es: 'Ideal del aperitivo al postre' }
+      }
+    ];
+
+    function getCustomPhotos() {
+      try { return JSON.parse(localStorage.getItem(CUSTOM_PHOTO_KEY) || '{}') || {}; }
+      catch (_) { return {}; }
+    }
+
+    function getZoneImg(zoneId) {
+      const custom = getCustomPhotos();
+      if (custom && custom[zoneId]) return custom[zoneId];
+      return (ZONES[zoneId] && ZONES[zoneId].defaultImg) || '/assets/tenuta/tenuta_uliveto.jpg';
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      ['it', 'en', 'es'].forEach(l => {
+        const b = document.getElementById('lang-' + l);
+        if (b) b.classList.toggle('active', l === lang);
+      });
+      renderPage();
+      if (!document.getElementById('vr-modal').classList.contains('hidden')) {
+        renderActiveVrZone();
+      }
+    }
+
+    function renderPage() {
+      const t = UI_TEXT[currentLang];
+      document.getElementById('hero-title').textContent = t.heroTitle;
+      document.getElementById('hero-sub').innerHTML = t.heroSub;
+      document.getElementById('filiera-box-title').textContent = t.filieraTitle;
+      document.getElementById('filiera-box-text').textContent = t.filieraText;
+      document.getElementById('terr-bar-title').textContent = t.terrTitle;
+      document.getElementById('ce-title').textContent = t.ceTitle;
+      document.getElementById('ce-desc').textContent = t.ceDesc;
+
+      // Zone quick pills
+      const zp = document.getElementById('zone-pills');
+      zp.innerHTML = Object.values(ZONES).map(z =>
+        `<button class="zone-pill" onclick="openZoneTour('${z.id}')">${z.icon} ${esc(z.name[currentLang])}</button>`
+      ).join('');
+
+      // Category tabs
+      const ct = document.getElementById('cat-tabs');
+      ct.innerHTML = Object.entries(t.cats).map(([k, lbl]) =>
+        `<button class="cat-tab ${currentCat === k ? 'active' : ''}" onclick="setCat('${k}')">${esc(lbl)}</button>`
+      ).join('');
+
+      // Dish cards
+      const list = currentCat === 'all' ? DISHES : DISHES.filter(d => d.cat === currentCat);
+      const grid = document.getElementById('menu-grid');
+      grid.innerHTML = list.map(d => {
+        const img = getZoneImg(d.coverZone);
+        const badgeCls = d.origin === 'own' ? 'origin-own' : 'origin-mix';
+        const badgeTxt = d.origin === 'own' ? t.ownBadge : t.mixBadge;
+        const zoneTrail = d.zones.map(zId => ZONES[zId].icon + ' ' + ZONES[zId].name[currentLang]).join(' → ');
+        return `
+          <article class="dish-card">
+            <div class="dish-thumb" style="background-image:url('${img.replace(/'/g, '%27')}');">
+              <div class="dish-top-badges">
+                <span class="origin-badge ${badgeCls}">${esc(badgeTxt)}</span>
+                <span class="price-tag">€ ${d.price.toFixed(2).replace('.', ',')}</span>
+              </div>
+              <div class="dish-thumb-title">
+                <div class="cat-lbl">${esc(t.cats[d.cat] || '')}</div>
+                <h3>${esc(d.name[currentLang])}</h3>
+              </div>
+            </div>
+            <div class="dish-body">
+              <p class="dish-desc">${esc(d.desc[currentLang])}</p>
+              <div class="ing-list">
+                ${d.ingredients.map(i => `<span class="ing-tag ${i.ext ? 'ext' : ''}">${esc(i.label[currentLang])}</span>`).join('')}
+              </div>
+              <div class="dish-meta">
+                <div><strong>🗺️ Tour VR:</strong> ${esc(zoneTrail)}</div>
+                <div><strong>⚠️ ${esc(t.allergensLbl)}</strong> ${esc(d.allergens[currentLang])}</div>
+                <div><strong>🍷 ${esc(t.pairingLbl)}</strong> ${esc(d.pairing[currentLang])}</div>
+              </div>
+              <div class="dish-actions">
+                <button class="btn btn-vr" onclick="openDishTour('${d.id}')">${esc(t.btnVrDish)}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setCat(cat) {
+      currentCat = cat;
+      renderPage();
+    }
+
+    // ---- VR TOUR ENGINE (PANORAMIC + WEBXR A-FRAME) ----
+    function openDishTour(dishId) {
+      const d = DISHES.find(x => x.id === dishId);
+      if (!d) return;
+      activeDish = d;
+      activeZoneSequence = [...d.zones];
+      activeZoneIdx = 0;
+      activeVrMode = 'pano';
+      document.getElementById('vr-modal').classList.remove('hidden');
+      setVrMode('pano');
+      renderActiveVrZone();
+    }
+
+    function openZoneTour(zoneId) {
+      activeDish = null;
+      const allIds = Object.keys(ZONES);
+      activeZoneSequence = allIds;
+      activeZoneIdx = Math.max(0, allIds.indexOf(zoneId));
+      activeVrMode = 'pano';
+      document.getElementById('vr-modal').classList.remove('hidden');
+      setVrMode('pano');
+      renderActiveVrZone();
+    }
+
+    function closeVrTour() {
+      stopSpeech();
+      document.getElementById('vr-modal').classList.add('hidden');
+      const xr = document.getElementById('xr-container');
+      xr.innerHTML = '';
+      xr.classList.add('hidden');
+    }
+
+    function stepZone(delta) {
+      if (!activeZoneSequence.length) return;
+      activeZoneIdx = (activeZoneIdx + delta + activeZoneSequence.length) % activeZoneSequence.length;
+      renderActiveVrZone();
+    }
+
+    function jumpZoneIdx(idx) {
+      activeZoneIdx = idx;
+      renderActiveVrZone();
+    }
+
+    function renderActiveVrZone() {
+      const zoneId = activeZoneSequence[activeZoneIdx] || 'grano';
+      const z = ZONES[zoneId];
+      const t = UI_TEXT[currentLang];
+      const imgSrc = getZoneImg(zoneId);
+
+      document.getElementById('vr-dish-title').textContent = activeDish
+        ? `${activeDish.name[currentLang]} · Tenuta Mezzana`
+        : `Tenuta Mezzana — Tour Agricolo (Agro di Cutrofiano)`;
+      document.getElementById('vr-zone-sub').textContent =
+        `${t.stepOf(activeZoneIdx + 1, activeZoneSequence.length)} · ${z.icon} ${z.name[currentLang]}`;
+
+      // Stepper pills
+      document.getElementById('vr-step-pills').innerHTML = activeZoneSequence.map((id, i) => {
+        const zz = ZONES[id];
+        return `<button class="step-pill ${i === activeZoneIdx ? 'active' : ''}" onclick="jumpZoneIdx(${i})">${i + 1}. ${zz.icon} ${esc(zz.name[currentLang])}</button>`;
+      }).join('');
+
+      // Panoramic image & hotspots
+      document.getElementById('pano-img').src = imgSrc;
+      const layer = document.getElementById('hotspot-layer');
+      layer.innerHTML = z.hotspots.map((hs, i) => `
+        <button class="hotspot" style="left:${hs.x}%;top:${hs.y}%;" onclick="selectHotspot(${i})">
+          <span class="hs-dot ${hs.type === 'ce' ? 'ce' : 'own'}">${hs.icon}</span>
+          <span class="hs-lbl">${esc(hs.title[currentLang])}</span>
+        </button>
+      `).join('');
+
+      // Default zone intro in story card
+      document.getElementById('story-title').textContent = `${z.icon} ${z.name[currentLang]}`;
+      document.getElementById('story-text').textContent = z.intro[currentLang];
+      document.getElementById('story-badge').textContent = '🌾 Tenuta Mezzana · Agro di Cutrofiano (Salento)';
+      activeStoryText = `${z.name[currentLang]}. ${z.intro[currentLang]}`;
+
+      if (activeVrMode === 'xr') {
+        mountAFrameScene(z, imgSrc);
+      }
+    }
+
+    function selectHotspot(hsIdx) {
+      const zoneId = activeZoneSequence[activeZoneIdx] || 'grano';
+      const z = ZONES[zoneId];
+      const hs = z && z.hotspots[hsIdx];
+      if (!hs) return;
+      document.getElementById('story-title').textContent = `${hs.icon} ${hs.title[currentLang]}`;
+      document.getElementById('story-text').textContent = hs.text[currentLang];
+      const badgeEl = document.getElementById('story-badge');
+      badgeEl.textContent = hs.badge[currentLang];
+      badgeEl.style.color = hs.type === 'ce' ? 'var(--ce-blue)' : 'var(--olive)';
+      activeStoryText = `${hs.title[currentLang]}. ${hs.text[currentLang]}`;
+      speakActiveStory();
+    }
+
+    function setVrMode(mode) {
+      activeVrMode = mode;
+      document.getElementById('btn-mode-pano').classList.toggle('active', mode === 'pano');
+      document.getElementById('btn-mode-xr').classList.toggle('active', mode === 'xr');
+      const pano = document.getElementById('pano-viewport');
+      const xr = document.getElementById('xr-container');
+      if (mode === 'pano') {
+        xr.classList.add('hidden');
+        xr.innerHTML = '';
+        pano.classList.remove('hidden');
+      } else {
+        pano.classList.add('hidden');
+        xr.classList.remove('hidden');
+        const zoneId = activeZoneSequence[activeZoneIdx] || 'grano';
+        mountAFrameScene(ZONES[zoneId], getZoneImg(zoneId));
+      }
+    }
+
+    function ensureAFrame(cb) {
+      if (window.AFRAME || aframeLoaded) return cb();
+      const xr = document.getElementById('xr-container');
+      xr.innerHTML = '<div style="color:#fef3c7;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700;">🥽 Avvio motore WebXR 360° per Meta Quest...</div>';
+      const s = document.createElement('script');
+      s.src = 'https://aframe.io/releases/1.6.0/aframe.min.js';
+      s.onload = () => { aframeLoaded = true; cb(); };
+      s.onerror = () => {
+        xr.innerHTML = '<div style="color:#fecaca;padding:30px;text-align:center;">Connessione internet richiesta per caricare A-Frame WebXR. Usa la modalità Panoramica interattiva!</div>';
+      };
+      document.head.appendChild(s);
+    }
+
+    function mountAFrameScene(z, imgSrc) {
+      ensureAFrame(() => {
+        const xr = document.getElementById('xr-container');
+        const safeSrc = imgSrc.replace(/"/g, '&quot;');
+        const safeTitle = (z.name[currentLang] || '').replace(/"/g, "'");
+        const safeIntro = (z.intro[currentLang] || '').replace(/"/g, "'").slice(0, 220);
+        xr.innerHTML = `
+          <a-scene embedded vr-mode-ui="enabled: true" style="width:100%;height:100%;">
+            <a-sky src="${safeSrc}" rotation="0 -90 0"></a-sky>
+            <a-entity position="0 1.6 -2.6">
+              <a-plane width="3.1" height="1.05" color="#231811" opacity="0.88" material="shader:flat"></a-plane>
+              <a-text value="TENUTA MEZZANA · CUTROFIANO" color="#fde047" align="center" width="2.9" position="0 0.34 0.02"></a-text>
+              <a-text value="${safeTitle}" color="#ffffff" align="center" width="3.3" position="0 0.14 0.02"></a-text>
+              <a-text value="${safeIntro}" color="#fef3c7" align="center" width="2.75" wrap-count="46" position="0 -0.18 0.02"></a-text>
+            </a-entity>
+            <a-entity camera look-controls position="0 1.6 0"></a-entity>
+          </a-scene>
+        `;
+      });
+    }
+
+    // ---- PANORAMIC DRAG-TO-LOOK ----
+    (function initPanoDrag() {
+      const vp = document.getElementById('pano-viewport');
+      const canvas = document.getElementById('pano-canvas');
+      let dragging = false, startX = 0, offsetX = 0, currentOffset = 0;
+      const clamp = (v) => Math.max(-14, Math.min(14, v));
+      const onDown = (x) => { dragging = true; startX = x; };
+      const onMove = (x) => {
+        if (!dragging) return;
+        const dx = ((x - startX) / Math.max(320, vp.clientWidth)) * 35;
+        currentOffset = clamp(offsetX + dx);
+        canvas.style.transform = `translateX(${currentOffset}%)`;
+      };
+      const onUp = () => { dragging = false; offsetX = currentOffset; };
+      vp.addEventListener('mousedown', (e) => { if (!e.target.closest('.hotspot,.story-card')) onDown(e.clientX); });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX));
+      window.addEventListener('mouseup', onUp);
+      vp.addEventListener('touchstart', (e) => { if (e.touches[0] && !e.target.closest('.hotspot,.story-card')) onDown(e.touches[0].clientX); }, { passive: true });
+      vp.addEventListener('touchmove', (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
+      vp.addEventListener('touchend', onUp);
+    })();
+
+    // ---- NATURAL MULTILINGUAL VOICE (IT / EN / ES) ----
+    function speakActiveStory() {
+      if (!('speechSynthesis' in window) || !activeStoryText) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(activeStoryText);
+      const langMap = { it: 'it-IT', en: 'en-GB', es: 'es-ES' };
+      u.lang = langMap[currentLang] || 'it-IT';
+      u.rate = 0.96;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const pref = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(currentLang) && /google|natural|neural|elsa|cosimo|alice|samantha|monica/i.test(v.name))
+                || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(currentLang));
+      if (pref) u.voice = pref;
+      window.speechSynthesis.speak(u);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    // ---- PHOTO STUDIO (SWAP WITH REAL TENUTA MEZZANA PHOTOS) ----
+    function openPhotoStudio() {
+      const custom = getCustomPhotos();
+      const box = document.getElementById('photo-rows');
+      box.innerHTML = Object.values(ZONES).map(z => {
+        const hasCustom = Boolean(custom[z.id]);
+        return `
+          <div class="photo-row">
+            <div>
+              <strong>${z.icon} ${esc(z.name.it)}</strong>
+              <div style="font-size:0.76rem;color:${hasCustom ? 'var(--olive)' : 'var(--muted)'};">
+                ${hasCustom ? '✅ Foto reale personalizzata attiva su questo dispositivo' : 'Scene demo attiva (pronta per la foto reale di Cutrofiano)'}
+              </div>
+            </div>
+            <label class="btn btn-outline" style="cursor:pointer;">
+              📸 Carica Foto
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadZonePhoto('${z.id}', this)" />
+            </label>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('photo-modal').classList.remove('hidden');
+    }
+
+    function closePhotoStudio() {
+      document.getElementById('photo-modal').classList.add('hidden');
+      renderPage();
+    }
+
+    function uploadZonePhoto(zoneId, input) {
+      const f = input && input.files && input.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        // Resize cleanly via canvas so it fits comfortably in localStorage
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1400;
+          const scale = Math.min(1, maxW / img.width);
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/jpeg', 0.8);
+          const map = getCustomPhotos();
+          map[zoneId] = dataUrl;
+          try {
+            localStorage.setItem(CUSTOM_PHOTO_KEY, JSON.stringify(map));
+            openPhotoStudio();
+          } catch (_) {
+            alert('Foto troppo grande per la memoria locale del browser. Riduci leggermente la risoluzione oppure salvala direttamente nella cartella assets/tenuta/.');
+          }
+        };
+        img.src = String(rd.result || '');
+      };
+      rd.readAsDataURL(f);
+    }
+
+    function resetCustomPhotos() {
+      if (!confirm('Ripristinare tutte le scene demo originali di Tenuta Mezzana?')) return;
+      localStorage.removeItem(CUSTOM_PHOTO_KEY);
+      openPhotoStudio();
+    }
+
+    // ---- QR CODE TABLE TENT ----
+    function openQrModal() {
+      const url = window.location.origin + '/menu_tenuta_vr.html';
+      document.getElementById('qr-img').src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(url)}`;
+      document.getElementById('qr-url-lbl').textContent = url;
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
+    renderPage();
+  </script>
+</body>
+</html>

@@ -1974,17 +1974,37 @@ module.exports = async function handler(req, res) {
         { codice: 'MN-02', reparto: 'Manutenzione & Utenze', nome: 'Lampade LED & Ricambi elettrici (box 20 pz)', unita: 'box', giacenza_iniziale: 5, consumo_giornaliero: 0.5, lead_time_gg: 4, scorta_sicurezza: 2, par_stock: 8, costo_unitario: 34.00, aliquota_iva: 22, fornitore_abituale: 'ElettroForniture Sud S.r.l.', deperibile: false }
       ];
 
+      const AGRITURISMO_CATALOG = [
+        { codice: 'AG-01', reparto: 'Cucina & F&B', nome: 'Grano duro Senatore Cappelli & Semola rimacinata (sacco 10 kg)', unita: 'sacchi', giacenza_iniziale: 14, consumo_giornaliero: 2, lead_time_gg: 1, scorta_sicurezza: 4, par_stock: 22, costo_unitario: 12.00, aliquota_iva: 4, fornitore_abituale: '[PROPRIA] Azienda Agricola Tenuta Mezzana (Cutrofiano)', deperibile: false },
+        { codice: 'AG-02', reparto: 'Cucina & F&B', nome: 'Olio Extravergine d\'Oliva Tenuta Mezzana (latta 5 lt)', unita: 'latte', giacenza_iniziale: 12, consumo_giornaliero: 1, lead_time_gg: 1, scorta_sicurezza: 3, par_stock: 18, costo_unitario: 42.00, aliquota_iva: 4, fornitore_abituale: '[PROPRIA] Uliveto Tenuta Mezzana (Cutrofiano)', deperibile: false },
+        { codice: 'AG-03', reparto: 'Bar & Colazioni', nome: 'Vino Negroamaro & Primitivo IGT Salento (cassa 6 bott.)', unita: 'casse', giacenza_iniziale: 18, consumo_giornaliero: 2, lead_time_gg: 1, scorta_sicurezza: 5, par_stock: 28, costo_unitario: 36.00, aliquota_iva: 22, fornitore_abituale: '[PROPRIA] Cantina Tenuta Mezzana (Cutrofiano)', deperibile: false },
+        { codice: 'AG-04', reparto: 'Cucina & F&B', nome: 'Cicorie selvatiche & Verdure di stagione Orto (cassetta 10 kg)', unita: 'cassette', giacenza_iniziale: 8, consumo_giornaliero: 3, lead_time_gg: 1, scorta_sicurezza: 2, par_stock: 14, costo_unitario: 14.00, aliquota_iva: 4, fornitore_abituale: '[PROPRIA] Orto Contadino Tenuta Mezzana (Cutrofiano)', deperibile: true },
+        { codice: 'AG-05', reparto: 'Cucina & F&B', nome: 'Ceci & Fave decorticate dei campi della Tenuta (conf. 5 kg)', unita: 'conf.', giacenza_iniziale: 15, consumo_giornaliero: 2, lead_time_gg: 1, scorta_sicurezza: 4, par_stock: 24, costo_unitario: 11.50, aliquota_iva: 4, fornitore_abituale: '[PROPRIA] Azienda Agricola Tenuta Mezzana (Cutrofiano)', deperibile: false },
+        { codice: 'AG-06', reparto: 'Cucina & F&B', nome: 'Pomodori fiaschetto, zucchine & melanzane Orto (cassetta 8 kg)', unita: 'cassette', giacenza_iniziale: 9, consumo_giornaliero: 3, lead_time_gg: 1, scorta_sicurezza: 2, par_stock: 15, costo_unitario: 13.00, aliquota_iva: 4, fornitore_abituale: '[PROPRIA] Orto Contadino Tenuta Mezzana (Cutrofiano)', deperibile: true },
+        { codice: 'AG-07', reparto: 'Bar & Colazioni', nome: 'Friselle, taralli al grano & erbe aromatiche (box 5 kg)', unita: 'box', giacenza_iniziale: 10, consumo_giornaliero: 2, lead_time_gg: 1, scorta_sicurezza: 3, par_stock: 16, costo_unitario: 16.00, aliquota_iva: 4, fornitore_abituale: '[PROPRIA] Forno & Orto Tenuta Mezzana (Cutrofiano)', deperibile: false },
+        { codice: 'CA-01', reparto: 'Cucina & F&B', nome: 'Carne bovina & suina locale selezionata (tagli brace 1 kg)', unita: 'kg', giacenza_iniziale: 12, consumo_giornaliero: 4, lead_time_gg: 2, scorta_sicurezza: 4, par_stock: 24, costo_unitario: 16.50, aliquota_iva: 10, fornitore_abituale: '[CE] Macelleria Certificata Salento (Bollo CE / ASL)', deperibile: true },
+        { codice: 'CA-02', reparto: 'Cucina & F&B', nome: 'Bombette & Agnello salentino certificato (vaschetta 1 kg)', unita: 'kg', giacenza_iniziale: 10, consumo_giornaliero: 3, lead_time_gg: 2, scorta_sicurezza: 3, par_stock: 20, costo_unitario: 14.80, aliquota_iva: 10, fornitore_abituale: '[CE] Allevatore Locale Certificato (Bollo CE / ASL)', deperibile: true },
+        { codice: 'CA-03', reparto: 'Cucina & F&B', nome: 'Ricotta forte & Formaggi artigianali locali (vasca 2 kg)', unita: 'vasche', giacenza_iniziale: 6, consumo_giornaliero: 1.5, lead_time_gg: 2, scorta_sicurezza: 2, par_stock: 12, costo_unitario: 19.00, aliquota_iva: 4, fornitore_abituale: '[CE] Caseificio Artigianale Cutrofiano (Bollo CE)', deperibile: true },
+        { codice: 'HK-01', reparto: 'Housekeeping & Lavanderia', nome: 'Carta igienica Ecolabel 3 veli (pacco 24 rotoli)', unita: 'pacchi', giacenza_iniziale: 14, consumo_giornaliero: 3, lead_time_gg: 2, scorta_sicurezza: 4, par_stock: 24, costo_unitario: 11.20, aliquota_iva: 22, fornitore_abituale: 'EcoHygiene Hotel S.r.l.', deperibile: false },
+        { codice: 'HK-02', reparto: 'Housekeeping & Lavanderia', nome: 'Kit cortesia Eco-Bio all\'Olio d\'Oliva (box 50 set)', unita: 'box', giacenza_iniziale: 8, consumo_giornaliero: 1.5, lead_time_gg: 3, scorta_sicurezza: 3, par_stock: 16, costo_unitario: 36.00, aliquota_iva: 22, fornitore_abituale: 'EcoHygiene Hotel S.r.l.', deperibile: false },
+        { codice: 'HK-03', reparto: 'Housekeeping & Lavanderia', nome: 'Detergente igienizzante HACCP cucina/camere (tanica 5 lt)', unita: 'taniche', giacenza_iniziale: 8, consumo_giornaliero: 1.5, lead_time_gg: 3, scorta_sicurezza: 3, par_stock: 15, costo_unitario: 14.50, aliquota_iva: 22, fornitore_abituale: 'EcoHygiene Hotel S.r.l.', deperibile: false }
+      ];
+
       try {
         const existing = await sbFetch(cfg, 'pms_magazzino_scorte', 'GET', `resort_id=eq.${resortId}&select=codice`);
         const existingCodes = new Set((existing || []).map((r) => String(r.codice || '').toUpperCase()));
 
         let catalog = [];
-        try {
-          catalog = await sbFetch(cfg, 'pms_catalogo_scorte_standard', 'GET', 'order=codice.asc');
-        } catch (_) {
-          catalog = [];
+        if (String(body.preset || '').toLowerCase() === 'agriturismo') {
+          catalog = AGRITURISMO_CATALOG;
+        } else {
+          try {
+            catalog = await sbFetch(cfg, 'pms_catalogo_scorte_standard', 'GET', 'order=codice.asc');
+          } catch (_) {
+            catalog = [];
+          }
+          if (!Array.isArray(catalog) || !catalog.length) catalog = FALLBACK_CATALOG;
         }
-        if (!Array.isArray(catalog) || !catalog.length) catalog = FALLBACK_CATALOG;
 
         const addDaysISO = (days) => {
           const d = new Date(Date.now() + days * 86400000);

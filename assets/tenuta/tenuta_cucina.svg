@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="nightC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="55%" stop-color="#431407"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="woodTbl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#92400e"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#nightC)"/>
+  <!-- Limestone Star-Vaulted Arches (Volte a Stella Salentine) -->
+  <path d="M0,0 L1600,0 L1600,540 L1420,540 L1420,280 Q1240,140 1060,280 L1060,540 L940,540 L940,280 Q760,140 580,280 L580,540 L460,540 L460,280 Q280,140 100,280 L100,540 L0,540 Z" fill="#efe6d5" stroke="#c8b69c" stroke-width="4"/>
+  <!-- Warm Festoon String Lights -->
+  <path d="M100,220 Q400,290 760,235 T1460,230" stroke="#451a03" stroke-width="3" fill="none"/>
+  <g>
+    <circle cx="280" cy="252" r="55" fill="url(#lampGlow)"/><circle cx="280" cy="252" r="8" fill="#fef9c3"/>
+    <circle cx="540" cy="264" r="55" fill="url(#lampGlow)"/><circle cx="540" cy="264" r="8" fill="#fef9c3"/>
+    <circle cx="800" cy="238" r="65" fill="url(#lampGlow)"/><circle cx="800" cy="238" r="9" fill="#fef9c3"/>
+    <circle cx="1060" cy="255" r="55" fill="url(#lampGlow)"/><circle cx="1060" cy="255" r="8" fill="#fef9c3"/>
+    <circle cx="1320" cy="242" r="55" fill="url(#lampGlow)"/><circle cx="1320" cy="242" r="8" fill="#fef9c3"/>
+  </g>
+  <!-- Rustic Peasant Wooden Feast Table -->
+  <polygon points="80,575 1520,575 1600,900 0,900" fill="url(#woodTbl)" stroke="#291002" stroke-width="5"/>
+  <!-- Linen Runner -->
+  <polygon points="260,575 1340,575 1410,900 190,900" fill="#fef3c7" opacity="0.16"/>
+  <!-- Terracotta Bowl 1: Ciceri e Tria -->
+  <g transform="translate(490,710)">
+    <ellipse cx="0" cy="18" rx="135" ry="62" fill="#b45309" stroke="#78350f" stroke-width="5"/>
+    <ellipse cx="0" cy="4" rx="118" ry="50" fill="#fef3c7"/>
+    <!-- Chickpeas & pasta ribbons -->
+    <ellipse cx="-20" cy="4" rx="85" ry="34" fill="#d97706" opacity="0.55"/>
+    <path d="M-70,0 Q-20,-22 30,2 T85,-6" stroke="#f59e0b" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M-55,14 Q0,-8 55,16" stroke="#92400e" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <circle cx="-35" cy="12" r="7" fill="#fcd34d"/><circle cx="12" cy="-8" r="7" fill="#fcd34d"/>
+    <circle cx="44" cy="10" r="7" fill="#fcd34d"/><circle cx="-8" cy="20" r="7" fill="#fcd34d"/>
+    <circle cx="-62" cy="-4" r="6" fill="#fcd34d"/><circle cx="65" cy="-2" r="6" fill="#fcd34d"/>
+  </g>
+  <!-- Terracotta Bowl 2: Fave e Cicorie -->
+  <g transform="translate(960,720)">
+    <ellipse cx="0" cy="18" rx="138" ry="64" fill="#9a3412" stroke="#7c2d12" stroke-width="5"/>
+    <ellipse cx="0" cy="4" rx="120" ry="52" fill="#fef9c3"/>
+    <!-- Creamy broad bean puree left + green chicory right -->
+    <ellipse cx="-32" cy="6" rx="68" ry="36" fill="#fef08a"/>
+    <ellipse cx="38" cy="4" rx="62" ry="34" fill="#15803d"/>
+    <ellipse cx="48" cy="-4" rx="38" ry="22" fill="#22c55e" opacity="0.8"/>
+    <!-- Drizzle of olive oil -->
+    <path d="M-65,6 Q-32,-12 2,10" stroke="#84cc16" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Olive Oil Carafe & Red Wine Bottle + Glasses -->
+  <g transform="translate(730,545)">
+    <rect x="-12" y="10" width="24" height="45" rx="6" fill="#a3e635" stroke="#ecfccb" stroke-width="2"/>
+    <ellipse cx="0" cy="82" rx="36" ry="44" fill="#84cc16" stroke="#ecfccb" stroke-width="2.5"/>
+    <rect x="-8" y="0" width="16" height="14" rx="3" fill="#b45309"/>
+  </g>
+  <g transform="translate(1235,515)">
+    <rect x="-14" y="0" width="28" height="70" fill="#1c1917"/>
+    <rect x="-32" y="65" width="64" height="135" rx="18" fill="#1c1917" stroke="#44403c" stroke-width="2"/>
+    <rect x="-26" y="105" width="52" height="58" rx="4" fill="#fef3c7"/>
+    <line x1="-18" y1="126" x2="18" y2="126" stroke="#7c2d12" stroke-width="4"/>
+    <line x1="-14" y1="142" x2="14" y2="142" stroke="#7c2d12" stroke-width="2.5"/>
+    <!-- Glass -->
+    <path d="M52,115 L92,115 Q96,158 72,166 Q48,158 52,115 Z" fill="#881337" stroke="#f8fafc" stroke-width="2.5"/>
+    <line x1="72" y1="166" x2="72" y2="198" stroke="#f8fafc" stroke-width="3"/>
+    <ellipse cx="72" cy="198" rx="18" ry="5" fill="#f8fafc" opacity="0.85"/>
+  </g>
+  <!-- Crusty Salento Bread Basket -->
+  <g transform="translate(230,680)">
+    <ellipse cx="0" cy="24" rx="88" ry="42" fill="#b45309" stroke="#78350f" stroke-width="4"/>
+    <ellipse cx="-22" cy="4" rx="46" ry="26" fill="#d97706" stroke="#92400e" stroke-width="3"/>
+    <ellipse cx="26" cy="8" rx="44" ry="24" fill="#f59e0b" stroke="#92400e" stroke-width="3"/>
+  </g>
+</svg>

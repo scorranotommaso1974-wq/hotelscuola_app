@@ -1797,6 +1797,17 @@
     return { giac, consStag, leadStag, sicStag, rop, parStag, qtaRiordino, autonomiaGg, stato };
   }
 
+  function getScortaFiliera(fornitore) {
+    const f = String(fornitore || '');
+    if (/^\[PROPRIA\]|produzione propria|tenuta mezzana/i.test(f)) return 'PROPRIA';
+    if (/^\[CE\]|bollo ce|certificat.*asl|macelleria/i.test(f)) return 'CE';
+    return 'STD';
+  }
+
+  function cleanFornitoreLabel(fornitore) {
+    return String(fornitore || '').replace(/^\[(PROPRIA|CE)\]\s*/i, '').trim();
+  }
+
   function renderMagazzinoScorte() {
     const all = (state.resortData && state.resortData.scorte) || [];
     const sCfg = getSeasonConfig();
@@ -1804,14 +1815,23 @@
     const statoFilter = $('scorte-filter-stato') ? $('scorte-filter-stato').value : 'TUTTI';
     const q = ($('scorte-search') ? $('scorte-search').value : '').trim().toLowerCase();
 
-    const enriched = all.map((item) => ({ item, m: calcScortaMetrics(item, sCfg) }));
+    const enriched = all.map((item) => ({ item, m: calcScortaMetrics(item, sCfg), filiera: getScortaFiliera(item.fornitore_abituale) }));
     const criticiCount = enriched.filter((x) => x.m.stato === 'CRITICO').length;
     const fefoCount = enriched.filter((x) => x.item.deperibile).length;
     const valoreTot = enriched.reduce((sum, x) => sum + x.m.giac * (Number(x.item.costo_unitario) || 0), 0);
 
+    // Calcolo KPI % Filiera Propria Agriturismo (L. 96/2006) sui reparti Food & Beverage
+    const fbItems = enriched.filter((x) => x.item.reparto === 'Cucina & F&B' || x.item.reparto === 'Bar & Colazioni');
+    const propriaCount = fbItems.filter((x) => x.filiera === 'PROPRIA').length;
+    const propriaPct = fbItems.length ? Math.round((propriaCount / fbItems.length) * 100) : 0;
+
     if ($('scorte-kpis')) {
+      const agriKpiHtml = propriaCount > 0
+        ? `<div class="kpi" style="border-color:#84cc16;background:#f7fee7;"><div class="kpi-label">🌾 Filiera Propria (Km 0)</div><div class="kpi-val" style="color:#365314;">${propriaPct}%</div><div class="kpi-sub">${propriaCount}/${fbItems.length} materie prime F&amp;B proprie (L. 96/2006)</div></div>`
+        : '';
       $('scorte-kpis').innerHTML = `
         <div class="kpi"><div class="kpi-label">Articoli in Magazzino</div><div class="kpi-val">${all.length}</div><div class="kpi-sub">${esc(sCfg.label)} (${sCfg.mult}×)</div></div>
+        ${agriKpiHtml}
         <div class="kpi" style="${criticiCount > 0 ? 'border-color:#ef4444;background:#fef2f2;' : ''}"><div class="kpi-label">🔴 Sotto Punto di Riordino</div><div class="kpi-val" style="color:${criticiCount > 0 ? '#b91c1c' : '#15803d'};">${criticiCount}</div><div class="kpi-sub">${criticiCount > 0 ? 'Rischio rottura di stock!' : 'Scorte in sicurezza'}</div></div>
         <div class="kpi"><div class="kpi-label">🥛 Freschi / FEFO (HACCP)</div><div class="kpi-val">${fefoCount}</div><div class="kpi-sub">Controllo scadenze attivo</div></div>
         <div class="kpi"><div class="kpi-label">Valore Stimato Scorte</div><div class="kpi-val">${eur(valoreTot)}</div><div class="kpi-sub">Costo imponibile in giacenza</div></div>
@@ -1839,8 +1859,11 @@
       tbody.innerHTML = `
         <tr>
           <td colspan="7" style="text-align:center;padding:22px;color:var(--muted);">
-            <div style="font-size:0.95rem;margin-bottom:8px;">📦 Nessun articolo ancora caricato nel magazzino di questo resort.</div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('btn-scorte-seed').click()">⚡ Carica subito i 18 Articoli Standard Resort (Uova, Latte, Carta Igienica, Caffè, Spa...)</button>
+            <div style="font-size:0.95rem;margin-bottom:8px;">📦 Nessun articolo ancora caricato nel magazzino di questa struttura.</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('btn-scorte-seed').click()">⚡ Carica 18 Articoli Hotel/Resort</button>
+              <button type="button" class="btn btn-sm" style="background:#365314;color:#ecfccb;border:1px solid #84cc16;font-weight:700;" onclick="document.getElementById('btn-scorte-seed-agri').click()">🌾 Carica Dispensa Agriturismo (Tenuta Mezzana)</button>
+            </div>
           </td>
         </tr>`;
       return;
@@ -1851,24 +1874,30 @@
       return;
     }
 
-    tbody.innerHTML = filtered.map(({ item, m }) => {
+    tbody.innerHTML = filtered.map(({ item, m, filiera }) => {
       const badgeCls = m.stato === 'CRITICO' ? 'badge-danger' : (m.stato === 'ATTENZIONE' ? 'badge-warn' : 'badge-ok');
       const statoLbl = m.stato === 'CRITICO' ? '🔴 RIORDINA' : (m.stato === 'ATTENZIONE' ? '🟡 ATTENZIONE' : '🟢 OK');
       const fefoTag = item.deperibile
         ? `<span class="badge badge-info" style="font-size:0.68rem;margin-left:4px;">🥛 FEFO${item.data_scadenza ? ' ' + esc(item.data_scadenza) : ''}</span>`
         : '';
+      const filieraTag = filiera === 'PROPRIA'
+        ? `<span class="badge" style="font-size:0.68rem;margin-left:4px;background:#ecfccb;color:#365314;border:1px solid #84cc16;">🌾 Produzione Propria Km 0</span>`
+        : (filiera === 'CE'
+          ? `<span class="badge" style="font-size:0.68rem;margin-left:4px;background:#e0f2fe;color:#0369a1;border:1px solid #38bdf8;">🥩 Esterno Certificato CE/ASL</span>`
+          : '');
+      const cleanForn = cleanFornitoreLabel(item.fornitore_abituale) || 'Fornitore generico';
       return `
         <tr style="${m.stato === 'CRITICO' ? 'background:#fff5f5;' : ''}">
           <td>
-            <strong>${esc(item.codice || '---')}</strong> · ${esc(item.nome)} ${fefoTag}
-            <div style="font-size:0.74rem;color:var(--muted);">${esc(item.fornitore_abituale || 'Fornitore generico')} · ${eur(item.costo_unitario)} / ${esc(item.unita)} (IVA ${item.aliquota_iva}%)</div>
+            <strong>${esc(item.codice || '---')}</strong> · ${esc(item.nome)} ${filieraTag}${fefoTag}
+            <div style="font-size:0.74rem;color:var(--muted);">${esc(cleanForn)} · ${eur(item.costo_unitario)} / ${esc(item.unita)} (IVA ${item.aliquota_iva}%)</div>
           </td>
           <td><span style="font-size:0.78rem;font-weight:600;">${esc(item.reparto)}</span></td>
           <td>
             <div style="display:flex;align-items:center;gap:4px;">
               <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;" data-scorta-mov="${item.id}" data-delta="-1" title="Scarico 1 unità al reparto">−</button>
               <strong style="min-width:52px;text-align:center;">${m.giac} ${esc(item.unita)}</strong>
-              <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;" data-scorta-mov="${item.id}" data-delta="5" title="Carico rapido +5 unità">+5</button>
+              <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;" data-scorta-mov="${item.id}" data-delta="5" title="${filiera === 'PROPRIA' ? 'Conferimento interno +5 unità dai campi/orto (senza fattura)' : 'Carico rapido +5 unità'}">+5</button>
             </div>
             <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">Autonomia: <strong>${m.autonomiaGg} gg</strong></div>
           </td>
@@ -1883,7 +1912,7 @@
           <td><span class="badge ${badgeCls}">${statoLbl}</span></td>
           <td>
             <div style="display:flex;gap:4px;flex-wrap:wrap;">
-              <button type="button" class="btn ${m.stato === 'CRITICO' ? 'btn-primary' : 'btn-outline'} btn-sm" data-scorta-order="${item.id}" title="Precompila ordine Economato fino al Par Stock">🛒 +${m.qtaRiordino}</button>
+              <button type="button" class="btn ${m.stato === 'CRITICO' ? 'btn-primary' : 'btn-outline'} btn-sm" data-scorta-order="${item.id}" title="${filiera === 'PROPRIA' ? 'Conferimento interno o ordine straordinario' : 'Precompila ordine Economato fino al Par Stock'}">${filiera === 'PROPRIA' ? '🌾' : '🛒'} +${m.qtaRiordino}</button>
               <button type="button" class="btn btn-outline btn-sm" data-scorta-edit="${item.id}" title="Modifica parametri ROP / Par Stock">✏️</button>
               <button type="button" class="btn btn-danger btn-sm" data-scorta-del="${item.id}" title="Elimina articolo">🗑️</button>
             </div>
@@ -1893,6 +1922,7 @@
   }
 
   function precompileRdaFromScorta(item) {
+    const filiera = getScortaFiliera(item.fornitore_abituale);
     const sCfg = getSeasonConfig();
     const m = calcScortaMetrics(item, sCfg);
     const qty = m.qtaRiordino;
@@ -1900,8 +1930,8 @@
 
     if ($('rda-data') && !$('rda-data').value) $('rda-data').value = todayISO(0);
     if ($('rda-reparto')) $('rda-reparto').value = item.reparto || 'Cucina & F&B';
-    if ($('rda-fornitore')) $('rda-fornitore').value = item.fornitore_abituale || 'Fornitore Resort S.r.l.';
-    if ($('rda-desc')) $('rda-desc').value = `Riordino ${item.codice ? '[' + item.codice + '] ' : ''}${item.nome} — Q.tà ${qty} ${item.unita} (${sCfg.label}, Par Stock ${m.parStag})`;
+    if ($('rda-fornitore')) $('rda-fornitore').value = cleanFornitoreLabel(item.fornitore_abituale) || 'Fornitore Resort S.r.l.';
+    if ($('rda-desc')) $('rda-desc').value = `${filiera === 'PROPRIA' ? 'Conferimento / Acquisto integrativo' : 'Riordino'} ${item.codice ? '[' + item.codice + '] ' : ''}${item.nome} — Q.tà ${qty} ${item.unita} (${sCfg.label}, Par Stock ${m.parStag})`;
     if ($('rda-imponibile')) $('rda-imponibile').value = imp > 0 ? imp.toFixed(2) : '10.00';
     if ($('rda-iva')) $('rda-iva').value = String([4, 10, 22].includes(Number(item.aliquota_iva)) ? item.aliquota_iva : 10);
     if ($('rda-scorta-id')) $('rda-scorta-id').value = String(item.id);
@@ -1913,7 +1943,12 @@
     updateRdaPreview();
     const formEl = $('form-rda');
     if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast(`Ordine precompilato per ${qty} ${item.unita} (${eur(imp)} + IVA ${item.aliquota_iva}%). Conferma per inviare a ContaScuola!`, 'ok');
+    toast(
+      filiera === 'PROPRIA'
+        ? `🌾 Articolo di Produzione Propria (Km 0): per il conferimento interno dai campi usa "+5" (senza fattura passiva), oppure conferma l'ordine qui sotto se acquisti da terzi.`
+        : `Ordine precompilato per ${qty} ${item.unita} (${eur(imp)} + IVA ${item.aliquota_iva}%). Conferma per inviare a ContaScuola!`,
+      'ok'
+    );
   }
 
   function clearRdaScortaLink() {
@@ -1929,12 +1964,14 @@
       giacenza: 10, consumo_giornaliero: 2, lead_time_gg: 2, scorta_sicurezza: 3, par_stock: 15,
       costo_unitario: 10, aliquota_iva: 10, fornitore_abituale: '', deperibile: false, data_scadenza: ''
     };
+    const curFiliera = getScortaFiliera(it.fornitore_abituale);
+    const cleanForn = cleanFornitoreLabel(it.fornitore_abituale);
     openModal(
       isEdit ? `✏️ Modifica Articolo Magazzino (${it.codice || it.nome})` : '➕ Nuovo Articolo Magazzino & Punto di Riordino',
       `
         <form id="m-form-scorta">
           <div class="form-grid">
-            <div class="field"><label>Codice</label><input id="ms-codice" type="text" value="${esc(it.codice)}" placeholder="Es. FB-07" /></div>
+            <div class="field"><label>Codice</label><input id="ms-codice" type="text" value="${esc(it.codice)}" placeholder="Es. AG-08" /></div>
             <div class="field"><label>Reparto</label>
               <select id="ms-reparto">
                 ${['Cucina & F&B', 'Bar & Colazioni', 'Housekeeping & Lavanderia', 'Spa & Benessere', 'Manutenzione & Utenze'].map((r) => `<option value="${r}" ${it.reparto === r ? 'selected' : ''}>${r}</option>`).join('')}
@@ -1942,8 +1979,18 @@
             </div>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Descrizione Articolo *</label><input id="ms-nome" type="text" value="${esc(it.nome)}" required placeholder="Es. Uova fresche cat. A (vassoio 30 pz)" /></div>
-            <div class="field"><label>Unità di misura</label><input id="ms-unita" type="text" value="${esc(it.unita)}" placeholder="vassoi, lt, pacchi..." /></div>
+            <div class="field"><label>Descrizione Articolo *</label><input id="ms-nome" type="text" value="${esc(it.nome)}" required placeholder="Es. Grano duro Senatore Cappelli / Carne certificata CE" /></div>
+            <div class="field"><label>Unità di misura</label><input id="ms-unita" type="text" value="${esc(it.unita)}" placeholder="kg, lt, cassette..." /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Origine / Filiera Agrituristica</label>
+              <select id="ms-filiera">
+                <option value="STD" ${curFiliera === 'STD' ? 'selected' : ''}>📦 Fornitore Esterno Standard</option>
+                <option value="PROPRIA" ${curFiliera === 'PROPRIA' ? 'selected' : ''}>🌾 Produzione Propria Azienda Agricola (Km 0 — no fattura)</option>
+                <option value="CE" ${curFiliera === 'CE' ? 'selected' : ''}>🥩 Fornitore Esterno Certificato CE / ASL (es. Carni — con fattura)</option>
+              </select>
+            </div>
+            <div class="field"><label>Fornitore / Provenienza</label><input id="ms-forn" type="text" value="${esc(cleanForn)}" placeholder="Es. Azienda Agricola Tenuta Mezzana / Macelleria CE" /></div>
           </div>
           <div class="form-grid">
             <div class="field"><label>Giacenza attuale</label><input id="ms-giac" type="number" step="0.5" min="0" value="${it.giacenza}" required /></div>
@@ -1965,14 +2012,11 @@
                 <option value="22" ${Number(it.aliquota_iva) === 22 ? 'selected' : ''}>22% (Aliquota ordinaria)</option>
               </select>
             </div>
-            <div class="field"><label>Fornitore abituale</label><input id="ms-forn" type="text" value="${esc(it.fornitore_abituale)}" placeholder="Es. Caseificio del Sud S.r.l." /></div>
-          </div>
-          <div class="form-grid">
-            <div class="field" style="display:flex;align-items:center;gap:8px;padding-top:18px;">
-              <input id="ms-dep" type="checkbox" ${it.deperibile ? 'checked' : ''} />
-              <label for="ms-dep" style="margin:0;cursor:pointer;">🥛 Articolo deperibile (regola FEFO / HACCP)</label>
-            </div>
             <div class="field"><label>Data scadenza lotto (opz.)</label><input id="ms-scad" type="date" value="${esc(it.data_scadenza || '')}" /></div>
+          </div>
+          <div class="field" style="display:flex;align-items:center;gap:8px;padding-top:4px;">
+            <input id="ms-dep" type="checkbox" ${it.deperibile ? 'checked' : ''} />
+            <label for="ms-dep" style="margin:0;cursor:pointer;">🥛 Articolo deperibile (regola FEFO / HACCP)</label>
           </div>
           <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
             <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-close').click()">Annulla</button>
@@ -1985,6 +2029,11 @@
     $('m-form-scorta').onsubmit = async (e) => {
       e.preventDefault();
       try {
+        const fil = $('ms-filiera').value;
+        const rawForn = cleanFornitoreLabel($('ms-forn').value);
+        const storedForn = fil === 'PROPRIA'
+          ? `[PROPRIA] ${rawForn || 'Azienda Agricola Propria (Km 0)'}`
+          : (fil === 'CE' ? `[CE] ${rawForn || 'Fornitore Locale Certificato CE / ASL'}` : rawForn);
         const res = await api('scorte_save', {
           resort_id: state.activeResort.id,
           item: {
@@ -2000,7 +2049,7 @@
             par_stock: Number($('ms-par').value),
             costo_unitario: Number($('ms-costo').value),
             aliquota_iva: Number($('ms-iva').value),
-            fornitore_abituale: $('ms-forn').value,
+            fornitore_abituale: storedForn,
             deperibile: $('ms-dep').checked,
             data_scadenza: $('ms-scad').value
           }
@@ -3696,6 +3745,32 @@
           toast(res.inserted > 0
             ? `Caricati ${res.inserted} articoli standard resort da Supabase! Prova a selezionare "Ferragosto" per vedere gli allarmi ROP.`
             : 'Tutti i 18 articoli standard sono già presenti nel magazzino di questo resort.', 'ok');
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+    }
+
+    if ($('btn-scorte-seed-agri')) {
+      $('btn-scorte-seed-agri').onclick = async () => {
+        if (!state.activeResort) return;
+        try {
+          const res = await api('scorte_seed_default', { resort_id: state.activeResort.id, preset: 'agriturismo' });
+          if (res.migration_needed) {
+            const b = $('scorte-migration-banner');
+            if (b) {
+              b.innerHTML = '⚠️ <strong>Migrazione SQL richiesta una sola volta:</strong> esegui <code>schema_magazzino_pms.sql</code> in Supabase → SQL Editor per attivare il magazzino cloud.';
+              b.classList.remove('hidden');
+            }
+            toast('Esegui prima schema_magazzino_pms.sql in Supabase SQL Editor.', 'err');
+            return;
+          }
+          if ($('scorte-migration-banner')) $('scorte-migration-banner').classList.add('hidden');
+          state.resortData.scorte = res.scorte || [];
+          renderMagazzinoScorte();
+          toast(res.inserted > 0
+            ? `🌾 Caricati ${res.inserted} articoli Agriturismo Tenuta Mezzana (Grano, Olio EVO, Vino, Orto Km 0 + Carni certificate CE)!`
+            : 'La dispensa Agriturismo Tenuta Mezzana è già presente in magazzino.', 'ok');
         } catch (err) {
           toast(err.message, 'err');
         }
