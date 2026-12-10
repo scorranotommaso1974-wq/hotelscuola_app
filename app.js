@@ -2873,10 +2873,22 @@
     return (all && all[key]) ? all[key] : {};
   }
 
+  function getTotalLocalLegendaCount() {
+    const all = getAllLocalLegende();
+    return Object.values(all).reduce((sum, m) => sum + (m && typeof m === 'object' ? Object.keys(m).length : 0), 0);
+  }
+
   function getLocalStudName(code, cls) {
-    const map = getLocalLegendaMap(cls);
     const k = String(code || '').trim().toUpperCase();
-    return map[k] || '';
+    if (!k) return '';
+    const map = getLocalLegendaMap(cls);
+    if (map[k]) return map[k];
+    // Fallback multi-classe locale (cerca anche nelle altre classi salvate su questo PC)
+    const all = getAllLocalLegende();
+    for (const otherCls of Object.keys(all)) {
+      if (all[otherCls] && all[otherCls][k]) return all[otherCls][k];
+    }
+    return '';
   }
 
   function fmtStudHtml(code, cls) {
@@ -2894,66 +2906,102 @@
   function updateDocLegendaButton() {
     const btn = $('btn-doc-legenda-local');
     if (!btn) return;
-    const count = Object.keys(getLocalLegendaMap()).length;
-    btn.textContent = count ? `📋 Nomi PC (${count})` : '📋 Abbina Nomi (Solo PC)';
-    btn.style.borderColor = count ? '#16a34a' : '';
-    btn.style.color = count ? '#15803d' : '';
+    const clsCount = Object.keys(getLocalLegendaMap()).length;
+    const totCount = getTotalLocalLegendaCount();
+    if (totCount > clsCount) {
+      btn.textContent = `📋 Nomi PC (${clsCount} · tot ${totCount})`;
+    } else if (clsCount) {
+      btn.textContent = `📋 Nomi PC (${clsCount})`;
+    } else {
+      btn.textContent = '📋 Abbina Nomi (Solo PC)';
+    }
+    btn.style.borderColor = totCount ? '#16a34a' : '';
+    btn.style.color = totCount ? '#15803d' : '';
   }
 
-  function parseLegendaLines(text, defaultPrefix) {
-    const map = {};
+  function parseLegendaEntries(text, defaultPrefix, fallbackClass) {
+    const byClass = {};
+    const targetFallback = String(fallbackClass || getDocClassCode()).trim().toUpperCase() || 'DEVITI-3A';
     const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     let seq = 1;
     const pref = String(defaultPrefix || '3A').trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || '3A';
+    const put = (clsKey, code, name) => {
+      if (!code || !name) return;
+      const cKey = String(clsKey || targetFallback).trim().toUpperCase() || targetFallback;
+      if (!byClass[cKey]) byClass[cKey] = {};
+      byClass[cKey][String(code).trim().toUpperCase()] = name;
+    };
     for (const rawLine of lines) {
       if (/^(codice_classe|codice_studente|cognome|n\.?\s*;)/i.test(rawLine)) continue;
       const cleanLine = rawLine.replace(/^"+|"+$/g, '');
       const parts = cleanLine.split(/[;,\t=]+/).map((p) => p.trim().replace(/^"+|"+$/g, '')).filter(Boolean);
       if (parts.length >= 4 && /^[A-Z0-9_-]{3,}$/i.test(parts[0]) && /^[A-Z0-9_-]{2,}$/i.test(parts[1])) {
+        // Formato CSV Legenda Privata: Classe;Codice_Studente;PIN;Cognome_Nome
+        const rowCls = parts[0].toUpperCase();
         const code = parts[1].toUpperCase();
         const name = parts.slice(3).join(' ').trim();
-        if (name && !/^\(non attivo\)$/i.test(name)) map[code] = name;
+        if (name && !/^\(non attivo\)$/i.test(name)) put(rowCls, code, name);
       } else if (parts.length >= 2 && /^[A-Z0-9]{1,8}[-_][0-9]{1,3}$/i.test(parts[0])) {
         const code = parts[0].toUpperCase();
         const name = parts.slice(1).join(' ').trim();
-        if (name) map[code] = name;
+        if (name) put(targetFallback, code, name);
       } else if (parts.length >= 2 && /^[0-9]{1,2}$/.test(parts[0])) {
         const code = `${pref}-${String(Number(parts[0])).padStart(2, '0')}`;
         const name = parts.slice(1).join(' ').trim();
-        if (name) map[code] = name;
+        if (name) put(targetFallback, code, name);
       } else {
         const nameOnly = cleanLine.replace(/^\d+[\.\)\-\s]+/, '').trim();
         if (nameOnly) {
           const code = `${pref}-${String(seq).padStart(2, '0')}`;
-          map[code] = nameOnly;
+          put(targetFallback, code, nameOnly);
           seq += 1;
         }
       }
     }
-    return map;
+    return byClass;
   }
 
-  function openDocLegendaModal() {
-    const cls = getDocClassCode();
-    const prefDefault = cls.split('-').pop() || '3A';
-    const map = getLocalLegendaMap(cls);
+  function openDocLegendaModal(initialCls) {
+    let activeCls = String(initialCls || getDocClassCode()).trim().toUpperCase() || 'DEVITI-3A';
+    const prefDefault = activeCls.split('-').pop() || '3A';
+    const allSaved = getAllLocalLegende();
+    const map = (allSaved && allSaved[activeCls]) ? allSaved[activeCls] : {};
     const existingText = Object.entries(map)
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([k, v]) => `${k};${v}`)
       .join('\n');
 
+    const savedClassesHtml = Object.keys(allSaved)
+      .filter((k) => allSaved[k] && Object.keys(allSaved[k]).length > 0)
+      .sort()
+      .map((k) => {
+        const cnt = Object.keys(allSaved[k]).length;
+        const isCur = k === activeCls;
+        return `<button type="button" class="btn btn-sm ${isCur ? 'btn-primary' : 'btn-outline'}" data-leg-cls-chip="${esc(k)}" style="font-family:monospace;font-size:0.75rem;padding:4px 8px;">${esc(k)} (${cnt})</button>`;
+      }).join('');
+
     openModal(`
       <div class="modal-header">
-        <h3>📋 Abbina Codici ↔ Cognomi (${esc(cls)})</h3>
+        <h3>📋 Abbina Codici ↔ Cognomi (Multi-Classe)</h3>
         <button class="btn btn-outline btn-sm" id="m-close">✕</button>
       </div>
       <div style="font-size:0.82rem;color:#15803d;font-weight:700;margin-bottom:8px;">
         🔒 100% Locale su questo PC (GDPR): i nominativi restano solo nel tuo browser e NON vengono mai inviati a Supabase né al server.
       </div>
+      ${savedClassesHtml ? `
+        <div style="margin-bottom:10px;padding:8px 10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;">
+          <div style="font-size:0.74rem;font-weight:700;color:#166534;margin-bottom:5px;">📚 Classi già salvate su questo PC (clicca per visualizzare/modificare senza perdere le altre):</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${savedClassesHtml}</div>
+        </div>
+      ` : ''}
       <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
-        Incolla una riga per studente (<code>3T-01;Rossi Mario</code>, copia-incolla da Excel o direttamente l'elenco alfabetico del Registro Elettronico senza codici!).
+        Incolla una riga per studente (<code>3A-01;Rossi Mario</code>, copia-incolla da Excel o direttamente l'elenco alfabetico del Registro Elettronico). <strong>Il salvataggio predefinito AGGIUNGE/AGGIORNA senza mai cancellare gli altri nomi o le altre classi.</strong>
       </div>
       <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:8px;flex-wrap:wrap;">
+        <div>
+          <label style="display:block;font-size:0.74rem;color:var(--muted);">Codice Classe destinazione</label>
+          <input id="m-leg-cls" type="text" value="${esc(activeCls)}" style="padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;width:155px;font-family:monospace;font-weight:700;" />
+        </div>
         <div>
           <label style="display:block;font-size:0.74rem;color:var(--muted);">Prefisso auto (se senza codici)</label>
           <input id="m-leg-prefix" type="text" value="${esc(prefDefault)}" style="padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;width:110px;font-family:monospace;" />
@@ -2963,41 +3011,107 @@
           <input id="m-leg-file" type="file" accept=".csv,.txt" style="display:none;" />
         </label>
       </div>
-      <textarea id="m-leg-text" rows="10" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px;font-family:monospace;font-size:0.84rem;" placeholder="Esempio 1:&#10;3T-01;Rossi Mario&#10;3T-02;Bianchi Luca&#10;&#10;Esempio 2 (elenco Registro Elettronico):&#10;Rossi Mario&#10;Bianchi Luca">${esc(existingText)}</textarea>
+      <textarea id="m-leg-text" rows="10" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px;font-family:monospace;font-size:0.84rem;" placeholder="Esempio 1:&#10;3A-01;Rossi Mario&#10;3A-02;Bianchi Luca&#10;&#10;Esempio 2 (elenco Registro Elettronico):&#10;Rossi Mario&#10;Bianchi Luca">${esc(existingText)}</textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;">
-        <button type="button" id="m-leg-clear" class="btn btn-outline btn-sm" style="color:#b91c1c;border-color:#fca5a5;">🗑️ Cancella nomi da questo PC</button>
-        <div style="display:flex;gap:6px;">
+        <button type="button" id="m-leg-clear" class="btn btn-outline btn-sm" style="color:#b91c1c;border-color:#fca5a5;">🗑️ Cancella solo questa classe</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" id="m-leg-cancel" class="btn btn-outline btn-sm">Annulla</button>
-          <button type="button" id="m-leg-save" class="btn btn-primary btn-sm">💾 Salva solo su questo PC</button>
+          <button type="button" id="m-leg-replace" class="btn btn-outline btn-sm" title="Sostituisce esattamente l'elenco di questa classe (non tocca le altre classi)">🔄 Sostituisci classe</button>
+          <button type="button" id="m-leg-save" class="btn btn-primary btn-sm">➕ Aggiungi / Aggiorna (sicuro)</button>
         </div>
       </div>
     `);
     $('m-close').onclick = closeModal;
     $('m-leg-cancel').onclick = closeModal;
+
+    document.querySelectorAll('[data-leg-cls-chip]').forEach((btn) => {
+      btn.onclick = () => openDocLegendaModal(btn.getAttribute('data-leg-cls-chip'));
+    });
+
+    $('m-leg-cls').onchange = () => {
+      const nextCls = ($('m-leg-cls').value || '').trim().toUpperCase();
+      if (!nextCls) return;
+      $('m-leg-cls').value = nextCls;
+      const nextPref = nextCls.split('-').pop() || '3A';
+      $('m-leg-prefix').value = nextPref;
+      const existing = getLocalLegendaMap(nextCls);
+      if (Object.keys(existing).length && !$('m-leg-text').value.trim()) {
+        $('m-leg-text').value = Object.entries(existing)
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([k, v]) => `${k};${v}`)
+          .join('\n');
+      }
+    };
+
     $('m-leg-file').onchange = (ev) => {
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       const rd = new FileReader();
-      rd.onload = () => { $('m-leg-text').value = String(rd.result || ''); };
+      rd.onload = () => {
+        const content = String(rd.result || '').trim();
+        const curText = ($('m-leg-text').value || '').trim();
+        // Se nel CSV c'è una sola classe esplicita, aggiorna il campo classe destinazione
+        const preview = parseLegendaEntries(content, $('m-leg-prefix').value, $('m-leg-cls').value);
+        const clsKeys = Object.keys(preview);
+        if (clsKeys.length === 1 && clsKeys[0] !== ($('m-leg-cls').value || '').trim().toUpperCase()) {
+          $('m-leg-cls').value = clsKeys[0];
+          $('m-leg-prefix').value = clsKeys[0].split('-').pop() || $('m-leg-prefix').value;
+          $('m-leg-text').value = content;
+        } else {
+          $('m-leg-text').value = curText ? `${curText}\n${content}` : content;
+        }
+      };
       rd.readAsText(f, 'UTF-8');
     };
-    $('m-leg-save').onclick = () => {
-      const parsed = parseLegendaLines($('m-leg-text').value, $('m-leg-prefix').value);
+
+    const doSave = (mode) => {
+      const targetCls = ($('m-leg-cls').value || activeCls).trim().toUpperCase() || 'DEVITI-3A';
+      const byClass = parseLegendaEntries($('m-leg-text').value, $('m-leg-prefix').value, targetCls);
       const all = getAllLocalLegende();
-      all[cls] = parsed;
+      const touchedClasses = Object.keys(byClass);
+      let addedOrUpdated = 0;
+
+      if (mode === 'replace') {
+        const prevCount = all[targetCls] ? Object.keys(all[targetCls]).length : 0;
+        const newMap = byClass[targetCls] || {};
+        const newCount = Object.keys(newMap).length;
+        if (prevCount > newCount && !confirm(`Sostituire l'elenco di ${targetCls} (${prevCount} → ${newCount} nomi)? Le altre classi salvate su questo PC NON verranno toccate.`)) {
+          return;
+        }
+        all[targetCls] = newMap;
+        addedOrUpdated = newCount;
+        // Eventuali righe appartenenti ad altre classi nel testo vengono comunque unite senza perdere dati
+        touchedClasses.filter((c) => c !== targetCls).forEach((c) => {
+          all[c] = { ...(all[c] || {}), ...byClass[c] };
+          addedOrUpdated += Object.keys(byClass[c]).length;
+        });
+      } else {
+        // Modalità sicura MERGE: unisce sempre senza mai azzerare gli altri nomi o le altre classi
+        touchedClasses.forEach((c) => {
+          all[c] = { ...(all[c] || {}), ...byClass[c] };
+          addedOrUpdated += Object.keys(byClass[c]).length;
+        });
+      }
+
       try { localStorage.setItem(DOC_LEGENDA_KEY, JSON.stringify(all)); } catch (_) {}
       closeModal();
       renderDocenteConsole();
-      toast(`✅ Salvati ${Object.keys(parsed).length} nominativi SOLO su questo PC (GDPR 100% locale).`, 'ok');
+      const totNow = getTotalLocalLegendaCount();
+      toast(`✅ Salvati ${addedOrUpdated} nominativi SOLO su questo PC (totale in memoria: ${totNow} su ${Object.keys(all).filter((k) => Object.keys(all[k] || {}).length > 0).length} classi).`, 'ok');
     };
+
+    $('m-leg-save').onclick = () => doSave('merge');
+    $('m-leg-replace').onclick = () => doSave('replace');
+
     $('m-leg-clear').onclick = () => {
-      if (!confirm(`Cancellare tutti i nominativi salvati localmente su questo PC per la classe ${cls}?`)) return;
+      const targetCls = ($('m-leg-cls').value || activeCls).trim().toUpperCase();
+      if (!confirm(`Cancellare i nominativi salvati localmente SOLO per la classe ${targetCls}? Le altre classi resteranno intatte.`)) return;
       const all = getAllLocalLegende();
-      delete all[cls];
+      delete all[targetCls];
       try { localStorage.setItem(DOC_LEGENDA_KEY, JSON.stringify(all)); } catch (_) {}
       closeModal();
       renderDocenteConsole();
-      toast('🗑️ Nominativi rimossi da questo PC.', 'ok');
+      toast(`🗑️ Nominativi rimossi da questo PC solo per ${targetCls}.`, 'ok');
     };
   }
 
