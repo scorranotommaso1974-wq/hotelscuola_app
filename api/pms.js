@@ -2361,6 +2361,38 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    // ------------------------------------------------------------------------
+    // 20. LABORATORIO 3^ TURISMO — CICLO COMPLETO CLIENTE & PARTITA DOPPIA
+    // ------------------------------------------------------------------------
+    if (action === 'turismo_lab_submit') {
+      if (!codiceClasse || !codiceStudente) {
+        return res.status(400).json({ error: 'Inserisci Codice Classe e Codice Studente.' });
+      }
+      const tappeOk = Math.max(0, Math.min(7, Number(body.tappe_superate) || 0));
+      const tappeTot = Math.max(1, Number(body.tappe_totali) || 7);
+      const voto = Math.max(0, Math.min(10, Number(body.voto_decimi) || 0));
+      const ind = body.indicatori || {};
+      const auto = body.autovalutazione || {};
+      const dsa = Boolean(body.modalita_dsa);
+
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: uid(),
+          app: 'hotelscuola',
+          codice_classe: codiceClasse,
+          codice_studente: codiceStudente,
+          azienda_nome: 'Lab 3ª TUR — Hotel I Delfini',
+          azione: 'LAB_TURISMO_CICLO_CONSEGNA',
+          categoria: 'CREA',
+          descrizione: `🎄 Missione 3ª TUR (Ciclo + PD): ${tappeOk}/${tappeTot} tappe · Voto ${voto.toFixed(1)}/10 (Doc. ${ind.documenti || 0}/3 · Calc. ${ind.calcoli || 0}/3 · PD ${ind.analisi_pd || 0}/4)${dsa ? ' [DSA/BES]' : ''}${auto.giudizio_personale ? ' · Autoval.: ' + auto.giudizio_personale : ''}`,
+          snapshot: { tappe_superate: tappeOk, tappe_totali: tappeTot, voto_decimi: voto, indicatori: ind, modalita_dsa: dsa, autovalutazione: auto }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio consegna sul Cloud: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, tappe_superate: tappeOk, voto_decimi: voto });
+    }
+
     return res.status(400).json({ error: `Azione non riconosciuta: ${action}` });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Errore interno del server PMS' });
