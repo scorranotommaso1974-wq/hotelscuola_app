@@ -2425,6 +2425,56 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, voto_medio: voto, livello_cefr: cefr });
     }
 
+    // ------------------------------------------------------------------------
+    // 22. CONCIERGE ANTICIPATO & SOGGIORNO QUIETE (PRIVACY-BY-DESIGN ART. 9 GDPR)
+    // ------------------------------------------------------------------------
+    if (action === 'concierge_plan_submit') {
+      if (!codiceClasse || !codiceStudente) {
+        return res.status(400).json({ error: 'Inserisci Codice Classe e Codice Studente.' });
+      }
+      const struttura = String(body.struttura || 'Resort Salento').slice(0, 90);
+      const gruppo = String(body.gruppo || 'Famiglia').slice(0, 50);
+      const giorni = Math.max(1, Math.min(14, Number(body.giorni) || 4));
+      const modalitaQuiete = Boolean(body.modalita_quiete || body.neuro_inclusivo);
+      const lingua = ['IT', 'EN', 'ES'].includes(String(body.lingua || 'IT').toUpperCase())
+        ? String(body.lingua).toUpperCase()
+        : 'IT';
+      const mobilita = String(body.mobilita || 'Auto propria').slice(0, 60);
+      const tappeCount = Math.max(1, Math.min(20, Number(body.tappe_count) || 1));
+      const totaleExtra = Math.max(0, Number(body.totale_extra) || 0);
+      const attenzioniSala = Array.isArray(body.attenzioni_sala) ? body.attenzioni_sala.slice(0, 8) : [];
+      const tappeNomi = Array.isArray(body.tappe_nomi) ? body.tappe_nomi.slice(0, 12) : [];
+
+      const planId = uid();
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: planId,
+          app: 'hotelscuola',
+          codice_classe: codiceClasse,
+          codice_studente: codiceStudente,
+          azienda_nome: `Concierge Anticipato — ${struttura}`,
+          azione: 'CONCIERGE_ANTICIPATO_PIANO',
+          categoria: 'CREA',
+          descrizione: `🧭 Concierge Anticipato (${lingua}) · ${gruppo} (${giorni}gg)${modalitaQuiete ? ' · 🌿 Soggiorno Quiete & Bassi Stimoli' : ''} · ${tappeCount} tappe Agri-Hub · ${mobilita} · Extra Maincourante € ${totaleExtra.toFixed(2)}`,
+          snapshot: {
+            struttura,
+            gruppo,
+            giorni,
+            modalita_quiete: modalitaQuiete,
+            lingua,
+            mobilita,
+            tappe_count: tappeCount,
+            tappe_nomi: tappeNomi,
+            attenzioni_sala: attenzioniSala,
+            totale_extra: totaleExtra
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio piano Concierge sul Cloud: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: planId, totale_extra: totaleExtra });
+    }
+
     return res.status(400).json({ error: `Azione non riconosciuta: ${action}` });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Errore interno del server PMS' });
