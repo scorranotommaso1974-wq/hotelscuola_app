@@ -2393,6 +2393,38 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, tappe_superate: tappeOk, voto_decimi: voto });
     }
 
+    // ------------------------------------------------------------------------
+    // 21. LABORATORIO SPEAKING CONCIERGE & RECEPTION (ES / EN)
+    // ------------------------------------------------------------------------
+    if (action === 'speaking_lab_submit') {
+      if (!codiceClasse || !codiceStudente) {
+        return res.status(400).json({ error: 'Inserisci Codice Classe e Codice Studente.' });
+      }
+      const scenarioNome = String(body.scenario_nome || 'Reception & Concierge').slice(0, 80);
+      const lingua = body.lingua === 'en-GB' ? 'EN' : 'ES';
+      const cefr = String(body.livello_cefr || 'B1').slice(0, 8);
+      const turni = Math.max(1, Math.min(30, Number(body.turni_parlati) || 1));
+      const voto = Math.max(1, Math.min(10, Number(body.voto_medio) || 7));
+      const trascrizione = Array.isArray(body.trascrizione) ? body.trascrizione.slice(-16) : [];
+
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: uid(),
+          app: 'hotelscuola',
+          codice_classe: codiceClasse,
+          codice_studente: codiceStudente,
+          azienda_nome: `Speaking ${lingua} — ${scenarioNome}`,
+          azione: 'SPEAKING_CONCIERGE_CONSEGNA',
+          categoria: 'CREA',
+          descrizione: `🎙️ Speaking ${lingua} (${scenarioNome}): ${turni} turni orali · Livello ${cefr} · Valutazione ${voto.toFixed(1)}/10`,
+          snapshot: { scenario_nome: scenarioNome, lingua, livello_cefr: cefr, turni_parlati: turni, voto_medio: voto, trascrizione }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio consegna Speaking sul Cloud: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, voto_medio: voto, livello_cefr: cefr });
+    }
+
     return res.status(400).json({ error: `Azione non riconosciuta: ${action}` });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Errore interno del server PMS' });

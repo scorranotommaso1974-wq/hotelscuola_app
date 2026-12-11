@@ -860,7 +860,7 @@
     // CONSTANTS & CURATED SALENTO MEDIA (with offline SVG fallbacks)
     // =========================================================================
     const TTS_ENDPOINT = 'https://contascuola-app.vercel.app/api/tts';
-    const STORAGE_KEY = 'agrihub_tour_builder_v1';
+    const STORAGE_KEY = 'agrihub_tour_builder_v2';
 
     const PLATFORMS = {
       pilota: {
@@ -925,7 +925,7 @@
       {
         id: 'uliveto',
         label: 'Uliveto Secolare',
-        url: 'https://hotelscuolaapp.vercel.app/assets/tenuta/tenuta_uliveto.jpg',
+        url: '/assets/tenuta/tenuta_uliveto.jpg',
         fallback: makeSvgBackdrop('Uliveto Secolare Salentino', '#365314', '#4d7c0f', '#78350f', '🫒')
       },
       {
@@ -985,30 +985,36 @@
         team: 'Team AgriHub · ITE De Viti De Marco',
         place: 'Agro Salentino (LE)',
         scenes: [
+      {
+        id: 'sc_1',
+        theme: 'cultivar',
+        title: 'Uliveto Secolare: Cellina di Nardò & Ogliarola',
+        place: 'Campagne del Basso Salento',
+        story: 'Il nostro viaggio parte dalle cultivar storiche che disegnano il paesaggio salentino: gli ulivi monumentali Cellina di Nardò e Ogliarola Salentina, custodi di biodiversità, resilienza climatica e olio extravergine d\'eccellenza.',
+        senses: ['Vista', 'Tatto', 'Olfatto', 'Gusto'],
+        tags: 'Cellina di Nardò, Ogliarola Salentina, Olio EVO Km 0',
+        image: '/assets/tenuta/tenuta_uliveto.jpg',
+        hotspots: [
           {
-            id: 'sc_1',
-            theme: 'cultivar',
-            title: 'Uliveto Secolare & Grani Antichi',
-            place: 'Campagne del Basso Salento',
-            story: 'Il nostro viaggio parte dalle cultivar storiche che disegnano il paesaggio salentino: l\'olivo Cellina di Nardò, l\'Ogliarola Salentina e il grano duro Senatore Cappelli, custodi di biodiversità e resilienza climatica.',
-            senses: ['Vista', 'Tatto', 'Olfatto'],
-            tags: 'Cellina di Nardò, Ogliarola Salentina, Grano Senatore Cappelli',
-            image: SALENTO_GALLERY[0].url,
-            hotspots: [
-              {
-                id: 'hs_1a', x: 32, y: 46, icon: '🫒',
-                title: 'Olivo Cellina di Nardò',
-                text: 'Cultivar autoctona plurisecolare dai tronchi scultorei: regala un olio extravergine fruttato con note di mandorla e frutti di bosco.',
-                fact: 'Patrimonio botanico e paesaggistico della penisola salentina.'
-              },
-              {
-                id: 'hs_1b', x: 70, y: 60, icon: '🌾',
-                title: 'Grano Duro Senatore Cappelli',
-                text: 'Selezionato nel 1915, ha spighe alte fino a 1,80 metri e una digeribilità naturale superiore: è la base delle nostre paste artigianali.',
-                fact: 'Coltivato senza diserbanti chimici grazie alla sua naturale altezza.'
-              }
-            ]
+            id: 'hs_1a', x: 24, y: 44, icon: '🫒',
+            title: 'Olivo Cellina di Nardò',
+            text: 'Cultivar autoctona plurisecolare dai tronchi scultorei: regala un olio extravergine fruttato con note di mandorla e frutti di bosco.',
+            fact: 'Patrimonio botanico e paesaggistico della penisola salentina.'
           },
+          {
+            id: 'hs_1b', x: 50, y: 69, icon: '☀️',
+            title: 'Olio Extravergine & Raccolta',
+            text: 'Le olive raccolte a mano vengono molite a freddo entro poche ore per preservare polifenoli, profumo erbaceo e freschezza.',
+            fact: 'Filiera cortissima: dall\'albero al frantoio locale in giornata.'
+          },
+          {
+            id: 'hs_1c', x: 78, y: 46, icon: '🌿',
+            title: 'Ogliarola Salentina',
+            text: 'Varietà storica dal sapore armonico e dolce-piccante, protagonista della dieta mediterranea e della cucina contadina locale.',
+            fact: 'Cultivar simbolo della rigenerazione agricola del Basso Salento.'
+          }
+        ]
+      },
           {
             id: 'sc_2',
             theme: 'sensoriale',

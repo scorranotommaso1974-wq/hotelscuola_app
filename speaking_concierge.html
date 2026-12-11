@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>HotelScuola PMS · Laboratorio Speaking ES/EN — Reception, Km 0 &amp; Concierge</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --soft: #eef3f1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --teal-soft: #ccfbf1;
+      --terra: #9a3412;
+      --terra-soft: #ffedd5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --border: #d8e2de;
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+
+    /* HERO */
+    .hero {
+      background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 118, 110, 0.85) 55%, rgba(154, 52, 18, 0.82) 100%),
+        url('/assets/tour/room2_reception.jpg') center/cover no-repeat;
+      color: #f8fafc;
+      padding: 16px 20px 22px;
+      border-bottom: 4px solid #f59e0b;
+    }
+    .hero-in { max-width: 1220px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.14); backdrop-filter: blur(8px);
+      border: 1px solid rgba(253,224,71,0.45); border-radius: 999px;
+      padding: 6px 14px; font-weight: 800; font-size: 0.84rem; color: #fef3c7;
+    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .hero h1 {
+      margin: 0 0 6px; font-family: Georgia, serif;
+      font-size: clamp(1.45rem, 2.8vw, 2.15rem);
+    }
+    .hero p { margin: 0; color: #e2e8f0; font-size: 0.92rem; max-width: 780px; }
+
+    /* BUTTONS */
+    .btn {
+      font-family: inherit; font-size: 0.83rem; font-weight: 700;
+      padding: 8px 13px; border-radius: 10px; border: 1px solid transparent;
+      cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.3); }
+    .btn-ghost:hover { background: #d97706; border-color: #fde047; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover { background: var(--teal-dark); }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { background: var(--soft); }
+
+    /* LAYOUT */
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 18px 50px; }
+    .scenario-bar {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px;
+      margin-bottom: 16px;
+    }
+    .sc-card {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 14px; padding: 11px 12px; cursor: pointer;
+      text-align: left; transition: all 0.15s ease;
+    }
+    .sc-card:hover { border-color: var(--teal); transform: translateY(-1px); }
+    .sc-card.active {
+      border-color: var(--teal); background: #f0fdfa;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.14);
+    }
+    .sc-card .sc-ico { font-size: 1.35rem; }
+    .sc-card .sc-title { font-weight: 800; font-size: 0.83rem; margin-top: 3px; color: var(--ink); }
+    .sc-card .sc-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .studio-grid {
+      display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    }
+
+    /* AVATAR STAGE */
+    .avatar-stage {
+      position: relative; border-radius: 14px; overflow: hidden;
+      background: #0f172a; color: #fff; margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .avatar-bg {
+      width: 100%; height: 180px; object-fit: cover; opacity: 0.48; display: block;
+    }
+    .avatar-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(15,23,42,0.25), rgba(15,23,42,0.92));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px; text-align: center;
+    }
+    .avatar-circle {
+      width: 82px; height: 82px; border-radius: 50%;
+      background: linear-gradient(135deg, #fef3c7, #fbbf24);
+      border: 3px solid #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 2.6rem; box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+      transition: transform 0.2s;
+    }
+    .avatar-circle.speaking {
+      animation: avatarPulse 1.1s infinite ease-in-out;
+      border-color: #2dd4bf;
+      box-shadow: 0 0 0 8px rgba(45, 212, 191, 0.28);
+    }
+    @keyframes avatarPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .avatar-name { font-family: Georgia, serif; font-size: 1.08rem; font-weight: 700; margin-top: 7px; }
+    .avatar-role { font-size: 0.76rem; color: #fde68a; }
+
+    /* PHRASEBOOK */
+    .phrase-item {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 7px; font-size: 0.79rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .phrase-item strong { display: block; color: var(--teal-dark); }
+    .phrase-item small { color: var(--muted); font-size: 0.72rem; }
+
+    /* CHAT & COACH STREAM */
+    .chat-box {
+      height: 410px; overflow-y: auto; padding: 12px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .msg { max-width: 88%; padding: 11px 14px; border-radius: 14px; font-size: 0.9rem; }
+    .msg-guest {
+      align-self: flex-start; background: #fff; border: 1.5px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-student {
+      align-self: flex-end; background: var(--teal); color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-meta {
+      font-size: 0.72rem; font-weight: 800; opacity: 0.8; margin-bottom: 4px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .coach-card {
+      align-self: stretch;
+      background: linear-gradient(135deg, #fffbeb, #f0fdfa);
+      border: 1.5px solid #fcd34d; border-left: 4px solid #d97706;
+      border-radius: 12px; padding: 10px 13px; font-size: 0.81rem;
+    }
+    .coach-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 6px; margin-bottom: 5px;
+    }
+    .badge-score {
+      background: var(--teal); color: #fff; padding: 2px 8px;
+      border-radius: 999px; font-weight: 800; font-size: 0.73rem;
+    }
+    .native-box {
+      background: #fff; border: 1px solid #d8e2de; border-radius: 9px;
+      padding: 7px 10px; margin: 6px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* MIC CONTROL DOCK */
+    .mic-dock {
+      margin-top: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .mic-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn-mic {
+      flex: 0 0 auto; padding: 13px 20px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff; font-weight: 800; font-size: 0.92rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.3);
+      transition: transform 0.14s, background 0.15s;
+    }
+    .btn-mic:hover { transform: scale(1.02); }
+    .btn-mic.recording {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      animation: micPulse 1s infinite ease-in-out;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      50% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+    }
+    .input-row { display: flex; gap: 8px; flex: 1; min-width: 240px; }
+    .input-row input {
+      flex: 1; font-family: inherit; font-size: 0.9rem;
+      padding: 10px 13px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #fff;
+    }
+    .input-row input:focus { outline: none; border-color: var(--teal); }
+
+    /* DELIVERY BAR */
+    .delivery-box {
+      margin-top: 14px; background: #f0fdfa; border: 1.5px solid #5eead4;
+      border-radius: 14px; padding: 14px;
+    }
+    .delivery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .delivery-grid input {
+      padding: 8px 10px; border-radius: 9px; border: 1px solid #99f6e4;
+      font-size: 0.84rem; background: #fff;
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fef3c7; border: 1px solid #f59e0b;
+      padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 0.84rem;
+      z-index: 900; box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+    }
+
+    @media (max-width: 960px) {
+      .scenario-bar { grid-template-columns: repeat(2, 1fr); }
+      .studio-grid { grid-template-columns: 1fr; }
+      .delivery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-in">
+      <div class="topbar">
+        <div class="brand-pill">🎙️ HotelScuola PMS · Laboratorio Speaking Madrelingua (ES / EN)</div>
+        <div class="top-actions">
+          <select id="sel-lang" class="btn btn-ghost btn-sm" aria-label="Lingua dialoghi">
+            <option value="es-ES" style="color:#111;">🇪🇸 Español (Spagnolo)</option>
+            <option value="en-GB" style="color:#111;">🇬🇧 English (Inglese)</option>
+          </select>
+          <select id="sel-level" class="btn btn-ghost btn-sm" aria-label="Livello CEFR">
+            <option value="A2" style="color:#111;">🎯 Livello A2 (Base)</option>
+            <option value="B1" style="color:#111;" selected>🎯 Livello B1 (Turismo)</option>
+            <option value="B2" style="color:#111;">🎯 Livello B2 (Fluente)</option>
+          </select>
+          <button id="btn-slow-mode" class="btn btn-ghost btn-sm" title="Rallenta la voce dell'ospite">🐢 Velocità: Normale</button>
+          <a href="/tour_hotel.html" class="btn btn-ghost btn-sm">🏛️ Tour Hotel</a>
+          <a href="/menu_tenuta_vr.html" class="btn btn-ghost btn-sm">🌾 Tenuta Mezzana</a>
+          <a href="/index.html" class="btn btn-ghost btn-sm">🏨 PMS Home</a>
+        </div>
+      </div>
+      <h1>Allena lo Speaking con gli Ospiti Stranieri in Hotel &amp; Masseria</h1>
+      <p>
+        Scegli uno scenario di <strong>Reception, Cucina Km 0, Territorio o Concierge</strong>, premi il microfono e parla a voce alta in <strong>Spagnolo</strong> o <strong>Inglese</strong>:
+        l'Avatar ti risponde con voce naturale e il <strong>Coach Madrelingua</strong> ti aiuta a perfezionare pronuncia e cortesia professionale!
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 5 HOSPITALITY SCENARIOS -->
+    <div class="scenario-bar" id="scenario-bar"></div>
+
+    <div class="studio-grid">
+      <!-- LEFT COLUMN: AVATAR + MISSION + PHRASEBOOK -->
+      <aside class="card">
+        <div class="avatar-stage">
+          <img id="av-bg" class="avatar-bg" src="/assets/tour/room2_reception.jpg" alt="" />
+          <div class="avatar-overlay">
+            <div id="av-circle" class="avatar-circle">👩🏽‍💼</div>
+            <div id="av-name" class="avatar-name">Carmen Morales</div>
+            <div id="av-role" class="avatar-role">Ospite da Madrid · Check-in Reception</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:7px;margin-bottom:12px;">
+          <button id="btn-replay-guest" class="btn btn-teal btn-sm" style="flex:1;">🔊 Riascolta Ospite</button>
+          <button id="btn-reset-dialog" class="btn btn-outline btn-sm">🔄 Ricomincia</button>
+        </div>
+
+        <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:10px 12px;font-size:0.8rem;margin-bottom:12px;">
+          <strong style="color:#92400e;">🎯 La tua Missione Orale:</strong>
+          <div id="mission-desc" style="margin-top:3px;color:#451a03;"></div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:0.84rem;color:var(--teal-dark);">💡 Frasario Professionale (Aiuto)</strong>
+            <button id="btn-toggle-phrases" class="btn btn-outline btn-sm">Nascondi</button>
+          </div>
+          <div id="phrasebook-list"></div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: LIVE SPEAKING DIALOGUE + COACH + DELIVERY -->
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <strong id="chat-heading" style="font-size:1.05rem;">🏨 Accoglienza Ospite &amp; Check-in</strong>
+            <div style="font-size:0.77rem;color:var(--muted);">
+              🛡️ <strong>Privacy-by-Design:</strong> la voce viene trascritta solo nel browser, nessuna registrazione audio viene salvata.
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="stat-turns" class="badge-score" style="background:#475569;">Turni: 0</span>
+            <span id="stat-avg" class="badge-score">Media: —</span>
+          </div>
+        </div>
+
+        <div id="chat-box" class="chat-box"></div>
+
+        <!-- SPEAKING CONTROLS -->
+        <div class="mic-dock">
+          <div id="mic-status" style="font-size:0.78rem;color:var(--muted);min-height:18px;">
+            Premi <strong>🎙️ Parla in Spagnolo</strong>, pronuncia la tua risposta ad alta voce e poi invia (oppure usa la tastiera).
+          </div>
+          <div class="mic-row">
+            <button id="btn-mic" type="button" class="btn-mic">
+              🎙️ Premi e Parla (<span id="mic-lang-tag">ES</span>)
+            </button>
+            <div class="input-row">
+              <input id="inp-student-text" type="text" placeholder="La tua frase parlata apparirà qui (puoi anche scriverla o correggerla)..." />
+              <button id="btn-send" type="button" class="btn btn-amber">Invia ➤</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEACHER DELIVERY (SUPABASE AUDIT LOG, ZERO SQL) -->
+        <div class="delivery-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="color:var(--teal-dark);font-size:0.9rem;">📤 Consegna Prova Orale ai Docenti (PMS &amp; Madrelingua)</strong>
+              <div style="font-size:0.76rem;color:#115e59;">Completa almeno <strong>2 turni</strong> di dialogo e invia il report alla Console Docente di HotelScuola (oppure scarica la trascrizione).</div>
+            </div>
+            <button id="btn-download-txt" type="button" class="btn btn-outline btn-sm">📄 Scarica Report (.txt)</button>
+          </div>
+          <div class="delivery-grid">
+            <input id="del-classe" type="text" placeholder="Codice Classe (es. DEVITI-3A)" />
+            <input id="del-studente" type="text" placeholder="Codice Studente (es. 3A-07)" />
+            <input id="del-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN 4 cifre (se attivo)" />
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:9px;">
+            <span id="del-status" style="font-size:0.78rem;font-weight:700;color:var(--teal-dark);"></span>
+            <button id="btn-submit-docente" type="button" class="btn btn-teal btn-sm">🚀 Invia Consegna Speaking al Docente</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const TTS_ENDPOINT = 'https://contascuola-app.vercel.app/api/tts';
+    const SPEAKING_ENDPOINTS = ['/api/speaking', 'https://contascuola-app.vercel.app/api/speaking'];
+
+    const SCENARIOS = {
+      checkin: {
+        id: 'checkin',
+        icon: '🏨',
+        shortTitle: 'Accoglienza & Check-in',
+        shortSub: 'Reception · Documento, Wi-Fi, camera',
+        bg: '/assets/tour/room2_reception.jpg',
+        es: {
+          avatarEmoji: '👩🏽‍💼',
+          guestName: 'Carmen Morales',
+          guestRole: 'Ospite da Madrid · Check-in Reception',
+          voice: 'Aoede',
+          mission: 'Accogli Carmen con cortesia formale (usted), chiedi il documento d\'identità, conferma la colazione (7:30–10:00), la password Wi-Fi e indica come raggiungere la camera 204.',
+          opening: '¡Buenos días! Tengo una reserva a nombre de Carmen Morales para tres noches. ¿Podemos hacer el check-in ahora, por favor?',
+          phrases: [
+            { target: '¡Buenos días, señora Morales! Bienvenida a nuestro hotel.', it: 'Buongiorno signora Morales! Benvenuta nel nostro hotel.' },
+            { target: '¿Podría mostrarme su documento de identidad, por favor?', it: 'Potrebbe mostrarmi il suo documento d\'identità, per favore?' },
+            { target: 'El desayuno se sirve de siete y media a diez en el salón.', it: 'La colazione è servita dalle 7:30 alle 10 in sala.' },
+            { target: 'Aquí tiene la llave de la habitación 204, en la segunda planta.', it: 'Ecco la chiave della camera 204, al secondo piano.' }
+          ],
+          fallbackReplies: [
+            '¡Muchas gracias! Aquí tiene mi pasaporte. ¿A qué hora sirven el desayuno mañana y cuál es la clave del Wi-Fi?',
+            '¡Estupendo, todo muy claro! ¿La habitación tiene balcón y dónde está el ascensor?',
+            '¡Qué amable es usted! Muchísimas gracias por su bienvenida, nos vemos mañana en el desayuno.'
+          ]
+        },
+        en: {
+          avatarEmoji: '👨🏼‍💼',
+          guestName: 'James Carter',
+          guestRole: 'Guest from London · Reception Check-in',
+          voice: 'Orus',
+          mission: 'Welcome James politely, ask for his ID/passport, confirm breakfast hours (7:30–10:00) and Wi-Fi access, and guide him to Room 204.',
+          opening: 'Good morning! I have a reservation under the name James Carter for three nights. Could I check in now, please?',
+          phrases: [
+            { target: 'Good morning, Mr Carter! Welcome to our hotel.', it: 'Buongiorno signor Carter! Benvenuto.' },
+            { target: 'May I see your passport or ID card, please?', it: 'Posso vedere il suo passaporto o documento?' },
+            { target: 'Breakfast is served from 7:30 to 10:00 in the dining room.', it: 'La colazione è servita dalle 7:30 alle 10.' },
+            { target: 'Here is the key to room 204 on the second floor.', it: 'Ecco la chiave della camera 204 al secondo piano.' }
+          ],
+          fallbackReplies: [
+            'Thank you very much! Here is my passport. What time is breakfast served and what is the Wi-Fi password?',
+            'That sounds lovely! Where can I find the lift to the second floor?',
+            'Wonderful, thank you so much for your warm welcome!'
+          ]
+        }
+      },
+      piatto_km0: {
+        id: 'piatto_km0',
+        icon: '🍝',
+        shortTitle: 'Piatto Km 0 & Menù',
+        shortSub: 'Sala · Ciceri e Tria, olio EVO, allergeni',
+        bg: '/assets/tenuta/tenuta_uliveto.jpg',
+        es: {
+          avatarEmoji: '👨🏻‍🍳',
+          guestName: 'Javier Ruiz',
+          guestRole: 'Ospite da Barcellona · Ristorante Tenuta Mezzana',
+          voice: 'Orus',
+          mission: 'Spiega a Javier un piatto tipico salentino Km 0 (come Ciceri e Tria o Fave e Cicorie), valorizzando il grano antico, l\'olio EVO prodotto in azienda e rispondendo su eventuali allergeni o opzioni vegetariane.',
+          opening: '¡Buenas noches! Me encantaría probar un plato típico de Salento con productos de kilómetro cero. ¿Qué me recomienda hoy?',
+          phrases: [
+            { target: 'Le recomiendo "Ciceri e Tria", nuestra pasta fresca con garbanzos.', it: 'Le consiglio "Ciceri e Tria", pasta fresca con ceci.' },
+            { target: 'Preparamos la pasta con trigo antiguo y aceite de oliva de nuestra finca.', it: 'Prepariamo la pasta con grano antico e olio della nostra tenuta.' },
+            { target: 'Es un plato vegetariano; contiene gluten de sémola de trigo duro.', it: 'È un piatto vegetariano; contiene glutine di semola.' },
+            { target: 'También tenemos "Fave e Cicorie", puré de habas con achicoria silvestre.', it: 'Abbiamo anche Fave e Cicorie selvatiche.' }
+          ],
+          fallbackReplies: [
+            '¡Suena delicioso! ¿Qué ingredientes locales lleva exactamente y es apto para vegetarianos?',
+            '¡Qué interesante lo del aceite propio de la finca! ¿Con qué vino local de Salento me recomienda acompañarlo?',
+            '¡Perfecto! Me ha convencido completamente, pediré ese plato con una copa de Negroamaro. ¡Gracias!'
+          ]
+        },
+        en: {
+          avatarEmoji: '👩🏼‍🎨',
+          guestName: 'Emma Taylor',
+          guestRole: 'Guest from Manchester · Tenuta Mezzana Table',
+          voice: 'Leda',
+          mission: 'Present a traditional Km 0 Salento dish (Ciceri e Tria or Fave e Cicorie), highlighting own-farm olive oil, ancient wheat, and allergens/vegetarian options.',
+          opening: 'Good evening! I would love to try an authentic local zero-kilometre dish from Salento. What do you recommend tonight?',
+          phrases: [
+            { target: 'I recommend "Ciceri e Tria", handmade pasta with local chickpeas.', it: 'Le consiglio Ciceri e Tria, pasta fresca con ceci locali.' },
+            { target: 'We use our own extra-virgin olive oil and ancient durum wheat.', it: 'Usiamo il nostro olio EVO e grano duro antico.' },
+            { target: 'It is completely vegetarian and contains wheat gluten.', it: 'È completamente vegetariano e contiene glutine.' },
+            { target: 'Would you like to pair it with a glass of local Negroamaro wine?', it: 'Vorrebbe abbinarlo a un calice di Negroamaro?' }
+          ],
+          fallbackReplies: [
+            'That sounds delicious! Are the ingredients grown right here on the farm, and is it vegetarian?',
+            'Wonderful! Which local Salento wine pairs best with this dish?',
+            'Brilliant recommendation! I will order that right away, thank you!'
+          ]
+        }
+      },
+      territorio: {
+        id: 'territorio',
+        icon: '🗺️',
+        shortTitle: 'Indicazioni Territorio',
+        shortSub: 'Salento · Spiagge, Gallipoli, Otranto, Lecce',
+        bg: '/assets/tour/room6_rooftop_vip.jpg',
+        es: {
+          avatarEmoji: '👩🏽‍🌾',
+          guestName: 'Lucía Fernández',
+          guestRole: 'Turista da Siviglia · Info Territorio Salento',
+          voice: 'Leda',
+          mission: 'Dai indicazioni chiare a Lucía su spiagge, centri storici (Gallipoli, Otranto o Lecce barocca), distanze/mezzi di trasporto e consigli culturali sui muretti a secco e l\'entroterra.',
+          opening: '¡Hola! Hoy tenemos todo el día libre y queremos descubrir lo mejor del Salento. ¿Qué playas o pueblos nos aconseja visitar?',
+          phrases: [
+            { target: 'Si le gusta el mar tranquilo, hoy le recomiendo la costa jónica hacia Gallipoli.', it: 'Se ama il mare calmo, oggi le consiglio la costa ionica verso Gallipoli.' },
+            { target: 'Por la tarde puede visitar el centro histórico barroco de Lecce o Otranto.', it: 'Nel pomeriggio può visitare Lecce barocca o Otranto.' },
+            { target: 'Está a unos treinta minutos en coche desde el hotel.', it: 'Dista circa trenta minuti in auto dall\'hotel.' },
+            { target: 'Le sugiero pasear por el campo entre olivos centenarios y muros de piedra seca.', it: 'Le suggerisco una passeggiata tra ulivi e muretti a secco.' }
+          ],
+          fallbackReplies: [
+            '¡Me encanta la idea! ¿A cuántos minutos está en coche o hay autobús directo desde aquí?',
+            '¡Genial! ¿Y algún lugar bonito para ver el atardecer o comprar productos típicos?',
+            '¡Muchísimas gracias por las indicaciones tan claras! ¡Qué gran consejo!'
+          ]
+        },
+        en: {
+          avatarEmoji: '👨🏻‍🚀',
+          guestName: 'Oliver Brown',
+          guestRole: 'Guest from Bristol · Salento Explorer',
+          voice: 'Orus',
+          mission: 'Give Oliver clear recommendations for Salento beaches, historic towns (Gallipoli, Otranto, Lecce), travel times, and authentic countryside experiences.',
+          opening: 'Hello! We have a full free day today and want to explore Salento. Which beaches or historic towns do you recommend?',
+          phrases: [
+            { target: 'For calm turquoise water today, I recommend the Ionian coast near Gallipoli.', it: 'Per mare calmo oggi consiglio la costa ionica verso Gallipoli.' },
+            { target: 'In the afternoon, baroque Lecce or Otranto are unmissable.', it: 'Nel pomeriggio Lecce barocca o Otranto sono imperdibili.' },
+            { target: 'It takes about thirty minutes by car from our hotel.', it: 'Ci vogliono circa trenta minuti in auto.' },
+            { target: 'You can also discover ancient olive groves and UNESCO dry-stone walls.', it: 'Può scoprire anche gli uliveti e i muretti a secco UNESCO.' }
+          ],
+          fallbackReplies: [
+            'Sounds amazing! How long does it take to get there by car or local transport?',
+            'Lovely! Do you have a favourite spot to watch the sunset?',
+            'Thank you so much, you have planned our whole day!'
+          ]
+        }
+      },
+      concierge: {
+        id: 'concierge',
+        icon: '🛎️',
+        shortTitle: 'Concierge & Servizi',
+        shortSub: 'Transfer Brindisi, bici, escursioni, late check-out',
+        bg: '/assets/tour/room1_booking.jpg',
+        es: {
+          avatarEmoji: '👨🏽‍💻',
+          guestName: 'Mateo Herrera',
+          guestRole: 'Ospite da Valencia · Richieste Concierge',
+          voice: 'Orus',
+          mission: 'Gestisci le richieste concierge di Mateo: conferma la prenotazione del transfer per l\'aeroporto di Brindisi, proponi noleggio e-bike o gita in barca e verifica il late check-out.',
+          opening: 'Buenas tardes, necesito ayuda del concierge. ¿Podrían reservarme un traslado al aeropuerto de Brindisi para el viernes por la mañana?',
+          phrases: [
+            { target: '¡Por supuesto, señor Herrera! ¿A qué hora sale su vuelo desde Brindisi?', it: 'Certamente signor Herrera! A che ora parte il suo volo?' },
+            { target: 'Con mucho gusto organizamos el traslado privado con una hora de antelación.', it: 'Con piacere organizziamo il transfer privato in anticipo.' },
+            { target: 'También disponemos de bicicletas eléctricas y excursiones en barco.', it: 'Abbiamo anche e-bike ed escursioni in barca.' },
+            { target: 'Puedo confirmar el late check-out hasta las trece horas sin problema.', it: 'Posso confermare il late check-out fino alle 13 senza problemi.' }
+          ],
+          fallbackReplies: [
+            'Mi vuelo sale a las once y media. Además, ¿tienen bicicletas para alquilar mañana por la tarde?',
+            '¡Perfecto! Una última pregunta: ¿sería posible hacer un late check-out el último día?',
+            '¡Servicio impecable! Muchísimas gracias por organizarlo todo tan rápido.'
+          ]
+        },
+        en: {
+          avatarEmoji: '👩🏻‍💼',
+          guestName: 'Sophie Clark',
+          guestRole: 'Guest from Dublin · Concierge Desk',
+          voice: 'Aoede',
+          mission: 'Handle Sophie\'s concierge requests: Brindisi airport transfer booking, e-bike rental or boat excursion proposal, and late check-out check.',
+          opening: 'Good afternoon! Could the concierge help me book a private transfer to Brindisi Airport for Friday morning?',
+          phrases: [
+            { target: 'Certainly, Ms Clark! What time does your flight depart from Brindisi?', it: 'Certamente! A che ora parte il suo volo?' },
+            { target: 'I will arrange a private driver to pick you up at the reception.', it: 'Organizzerò un autista privato in reception.' },
+            { target: 'We also offer e-bike rentals and guided boat excursions.', it: 'Offriamo anche noleggio e-bike e gite in barca.' },
+            { target: 'Let me check availability for a late check-out until 1 p.m.', it: 'Verifico la disponibilità per il late check-out fino alle 13.' }
+          ],
+          fallbackReplies: [
+            'My flight leaves at 11:30 a.m. Also, can we rent bicycles for tomorrow afternoon?',
+            'Great! And would a late check-out be possible on our departure day?',
+            'Outstanding concierge service, thank you very much!'
+          ]
+        }
+      },
+      reclamo: {
+        id: 'reclamo',
+        icon: '⚡',
+        shortTitle: 'Gestione Reclamo (B1)',
+        shortSub: 'Empatia, scuse cortesi e soluzione rapida',
+        bg: '/assets/tour/room3_suite.jpg',
+        es: {
+          avatarEmoji: '👩🏻‍🦰',
+          guestName: 'Elena Vargas',
+          guestRole: 'Ospite da Bilbao · Problema in Camera',
+          voice: 'Aoede',
+          mission: 'Ascolta con calma ed empatia il problema dell\'aria condizionata rumorosa, chiedi scusa professionalmente, proponi il tecnico subito o un cambio camera silenziosa e offri un piccolo gesto di cortesia.',
+          opening: 'Disculpe, tengo un pequeño problema en mi habitación: el aire acondicionado hace mucho ruido y no puedo descansar bien. ¿Qué podemos hacer?',
+          phrases: [
+            { target: 'Lo siento muchísimo, señora Vargas. Comprendo perfectamente su molestia.', it: 'Mi dispiace moltissimo signora Vargas, capisco il disagio.' },
+            { target: 'Envío de inmediato a nuestro técnico para revisarlo ahora mismo.', it: 'Invio subito il nostro tecnico a controllarlo.' },
+            { target: 'Si lo prefiere, puedo cambiarle a una habitación más tranquila con vistas al jardín.', it: 'Se preferisce posso cambiarle camera in una più silenziosa.' },
+            { target: 'Como disculpa, le ofrecemos el desayuno en la habitación o un aperitivo local.', it: 'Come scusa le offriamo colazione in camera o aperitivo locale.' }
+          ],
+          fallbackReplies: [
+            'Agradezco mucho su comprensión. Preferiría una habitación más tranquila si tienen disponibilidad esta noche.',
+            '¡Qué alivio! ¿Podrían ayudarme a trasladar el equipaje en diez minutos?',
+            'Han resuelto el problema con muchísima profesionalidad. ¡Gracias de verdad!'
+          ]
+        },
+        en: {
+          avatarEmoji: '👨🏽‍🔧',
+          guestName: 'Daniel Evans',
+          guestRole: 'Guest from Cardiff · Room Issue',
+          voice: 'Orus',
+          mission: 'Handle Daniel\'s noisy air conditioning complaint with calm empathy, sincere apology, immediate technician or quiet room change, and a thoughtful hospitality gesture.',
+          opening: 'Excuse me, I have a small issue in my room: the air conditioning is quite noisy and I cannot rest properly. What can we do?',
+          phrases: [
+            { target: 'I am truly sorry for the inconvenience, Mr Evans.', it: 'Mi dispiace sinceramente per il disagio.' },
+            { target: 'I can send our technician immediately to inspect it.', it: 'Posso mandare subito il nostro tecnico.' },
+            { target: 'Alternatively, I can move you to a quieter room overlooking the garden.', it: 'In alternativa posso spostarla in una camera più silenziosa.' },
+            { target: 'Please accept a complimentary local aperitivo with our apologies.', it: 'Accetti un aperitivo locale offerto con le nostre scuse.' }
+          ],
+          fallbackReplies: [
+            'Thank you for understanding. Moving to a quieter room tonight would be wonderful.',
+            'That is very kind. Could someone help with my luggage in ten minutes?',
+            'Thank you for handling this so professionally, I really appreciate it!'
+          ]
+        }
+      }
+    };
+
+    // STATE
+    let currentScenarioId = 'checkin';
+    let currentLang = 'es-ES';
+    let currentLevel = 'B1';
+    let slowMode = false;
+    let history = [];
+    let turnScores = [];
+    let latestCefr = 'B1';
+    let currentAudio = null;
+    let recognition = null;
+    let isRecording = false;
+    let isSending = false;
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.add('hidden'), 3400);
+    }
+
+    function getLangKey() {
+      return currentLang === 'en-GB' ? 'en' : 'es';
+    }
+
+    function getActiveScenarioData() {
+      const sc = SCENARIOS[currentScenarioId] || SCENARIOS.checkin;
+      return { base: sc, loc: sc[getLangKey()] };
+    }
+
+    // VOICE OUTPUT (Gemini 3.8 Neural TTS + Web Speech fallback)
+    function stopVoice() {
+      if (currentAudio) {
+        try { currentAudio.pause(); } catch (e) {}
+        currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      document.getElementById('av-circle').classList.remove('speaking');
+    }
+
+    async function speakGuest(text, voiceOverride) {
+      stopVoice();
+      if (!text || !text.trim()) return;
+      const { loc } = getActiveScenarioData();
+      const avCircle = document.getElementById('av-circle');
+      avCircle.classList.add('speaking');
+      const style = currentLang === 'en-GB'
+        ? (slowMode ? 'Clear, slightly slower, polite British hotel guest speaking clearly to a hospitality student.' : 'Natural, polite British hotel guest.')
+        : (slowMode ? 'Huésped español muy claro, amable y hablando un poco más despacio para un estudiante de turismo.' : 'Huésped español natural, educado y cálido en un hotel.');
+
+      try {
+        const r = await fetch(TTS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: text.slice(0, 550),
+            voice: voiceOverride || loc.voice || 'Aoede',
+            lang: currentLang,
+            style
+          })
+        });
+        if (!r.ok) throw new Error('TTS failed');
+        const url = URL.createObjectURL(await r.blob());
+        const audio = new Audio(url);
+        audio.playbackRate = slowMode ? 0.88 : 1.0;
+        currentAudio = audio;
+        audio.onended = () => {
+          URL.revokeObjectURL(url);
+          if (currentAudio === audio) currentAudio = null;
+          avCircle.classList.remove('speaking');
+        };
+        audio.onerror = () => {
+          URL.revokeObjectURL(url);
+          fallbackWebSpeech(text);
+        };
+        await audio.play();
+      } catch (e) {
+        fallbackWebSpeech(text);
+      }
+    }
+
+    function fallbackWebSpeech(text) {
+      const avCircle = document.getElementById('av-circle');
+      if (!('speechSynthesis' in window)) { avCircle.classList.remove('speaking'); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = currentLang;
+      u.rate = slowMode ? 0.82 : 0.96;
+      u.onend = () => avCircle.classList.remove('speaking');
+      u.onerror = () => avCircle.classList.remove('speaking');
+      window.speechSynthesis.speak(u);
+    }
+
+    // WEB SPEECH RECOGNITION (MIC SPEAKING)
+    function initMicToggle() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById('btn-mic');
+      const statusEl = document.getElementById('mic-status');
+      const inp = document.getElementById('inp-student-text');
+
+      if (!SpeechRec) {
+        statusEl.innerHTML = 'ℹ️ Il microfono vocale richiede Chrome o Edge (puoi comunque scrivere la risposta qui sotto!).';
+        btn.addEventListener('click', () => showToast('Usa Chrome o Edge per parlare al microfono, oppure scrivi nella casella!'));
+        return;
+      }
+
+      btn.addEventListener('click', () => {
+        if (isRecording && recognition) {
+          recognition.stop();
+          return;
+        }
+        stopVoice();
+        recognition = new SpeechRec();
+        recognition.lang = currentLang;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          isRecording = true;
+          btn.classList.add('recording');
+          btn.innerHTML = `⏹️ Sto ascoltando (${getLangKey().toUpperCase()})... Clicca per fermare`;
+          statusEl.innerHTML = `🎙️ <strong>Parla ora ad alta voce in ${currentLang === 'en-GB' ? 'Inglese' : 'Spagnolo'}!</strong>`;
+        };
+        recognition.onresult = (ev) => {
+          let transcript = '';
+          for (let i = 0; i < ev.results.length; i++) {
+            transcript += ev.results[i][0].transcript;
+          }
+          inp.value = transcript.trim();
+        };
+        recognition.onerror = (ev) => {
+          statusEl.textContent = '⚠️ Microfono non rilevato o permesso negato (' + ev.error + '). Puoi scrivere nella casella.';
+        };
+        recognition.onend = () => {
+          isRecording = false;
+          btn.classList.remove('recording');
+          btn.innerHTML = `🎙️ Premi e Parla (<span id="mic-lang-tag">${getLangKey().toUpperCase()}</span>)`;
+          if (inp.value.trim()) {
+            statusEl.innerHTML = '✅ Frase trascritta! Controllala e premi <strong>Invia ➤</strong>.';
+          } else {
+            statusEl.textContent = 'Nessuna parola rilevata: riprova parlando vicino al microfono.';
+          }
+        };
+        recognition.start();
+      });
+    }
+
+    // RENDER SCENARIO BAR & SIDEBAR
+    function renderScenarioBar() {
+      const bar = document.getElementById('scenario-bar');
+      bar.innerHTML = Object.values(SCENARIOS).map(sc => `
+        <button type="button" class="sc-card ${sc.id === currentScenarioId ? 'active' : ''}" data-sc="${sc.id}">
+          <div class="sc-ico">${sc.icon}</div>
+          <div class="sc-title">${esc(sc.shortTitle)}</div>
+          <div class="sc-sub">${esc(sc.shortSub)}</div>
+        </button>
+      `).join('');
+      bar.querySelectorAll('.sc-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentScenarioId = btn.dataset.sc;
+          startFreshScenario(true);
+        });
+      });
+    }
+
+    function renderSidebar() {
+      const { base, loc } = getActiveScenarioData();
+      document.getElementById('av-bg').src = base.bg;
+      document.getElementById('av-circle').textContent = loc.avatarEmoji;
+      document.getElementById('av-name').textContent = loc.guestName;
+      document.getElementById('av-role').textContent = loc.guestRole;
+      document.getElementById('mission-desc').textContent = loc.mission;
+      document.getElementById('chat-heading').textContent = `${base.icon} ${base.shortTitle} · ${currentLang === 'en-GB' ? '🇬🇧 English' : '🇪🇸 Español'}`;
+      const tag = document.getElementById('mic-lang-tag');
+      if (tag) tag.textContent = getLangKey().toUpperCase();
+
+      const list = document.getElementById('phrasebook-list');
+      list.innerHTML = loc.phrases.map((p, i) => `
+        <div class="phrase-item">
+          <div>
+            <strong>${esc(p.target)}</strong>
+            <small>${esc(p.it)}</small>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-pi="${i}" title="Ascolta pronuncia">🔊</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          const phrase = loc.phrases[Number(b.dataset.pi)];
+          if (phrase) speakGuest(phrase.target);
+        });
+      });
+    }
+
+    function updateStats() {
+      const turns = turnScores.length;
+      document.getElementById('stat-turns').textContent = `Turni: ${turns}`;
+      if (turns > 0) {
+        const avg = turnScores.reduce((a, b) => a + b, 0) / turns;
+        document.getElementById('stat-avg').textContent = `Media: ${avg.toFixed(1)}/10 (${latestCefr})`;
+      } else {
+        document.getElementById('stat-avg').textContent = 'Media: —';
+      }
+    }
+
+    function appendGuestMessage(text) {
+      const { loc } = getActiveScenarioData();
+      const box = document.getElementById('chat-box');
+      const div = document.createElement('div');
+      div.className = 'msg msg-guest';
+      div.innerHTML = `
+        <div class="msg-meta">
+          <span>${loc.avatarEmoji} ${esc(loc.guestName)}</span>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;font-size:0.72rem;">🔊 Ascolta</button>
+        </div>
+        <div>${esc(text)}</div>
+      `;
+      div.querySelector('button').addEventListener('click', () => speakGuest(text));
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendStudentMessage(text) {
+      const box = document.getElementById('chat-box');
+      const div = document.createElement('div');
+      div.className = 'msg msg-student';
+      div.innerHTML = `<div class="msg-meta"><span>🎓 Tu (Reception / Concierge)</span></div><div>${esc(text)}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendCoachCard(fb) {
+      const box = document.getElementById('chat-box');
+      const div = document.createElement('div');
+      div.className = 'coach-card';
+      div.innerHTML = `
+        <div class="coach-head">
+          <strong>🎓 Coach Madrelingua (${currentLang === 'en-GB' ? '🇬🇧 EN' : '🇪🇸 ES'})</strong>
+          <span class="badge-score">${fb.punteggio_turno}/10 · ${esc(fb.livello_cefr)}</span>
+        </div>
+        <div>✅ ${esc(fb.feedback_positivo)}</div>
+        <div class="native-box">
+          <div><small style="color:var(--muted);display:block;font-weight:700;">Come lo direbbe un madrelingua:</small><strong>${esc(fb.riformulazione_madrelingua)}</strong></div>
+          <button type="button" class="btn btn-teal btn-sm">🔊 Ripeti</button>
+        </div>
+        ${fb.consiglio_breve ? `<div style="color:#78350f;">💡 <strong>Consiglio:</strong> ${esc(fb.consiglio_breve)}</div>` : ''}
+        ${fb.missione_completata ? `<div style="margin-top:6px;font-weight:800;color:#0f766e;">🏆 Dialogo completato! Ora puoi inviare il report orale al docente qui sotto.</div>` : ''}
+      `;
+      div.querySelector('button').addEventListener('click', () => speakGuest(fb.riformulazione_madrelingua));
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function startFreshScenario(autoSpeak) {
+      stopVoice();
+      renderScenarioBar();
+      renderSidebar();
+      const { loc } = getActiveScenarioData();
+      history = [{ role: 'guest', text: loc.opening }];
+      turnScores = [];
+      latestCefr = currentLevel;
+      updateStats();
+      document.getElementById('chat-box').innerHTML = '';
+      document.getElementById('del-status').textContent = '';
+      appendGuestMessage(loc.opening);
+      if (autoSpeak) speakGuest(loc.opening);
+    }
+
+    // CALL GEMINI SPEAKING ENDPOINT (with automatic cross-app + offline fallback!)
+    async function requestSpeakingTurn(studentText) {
+      const payload = {
+        scenario: currentScenarioId,
+        lang: currentLang,
+        level: currentLevel,
+        history,
+        student_text: studentText
+      };
+
+      for (const ep of SPEAKING_ENDPOINTS) {
+        try {
+          const r = await fetch(ep, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.ok && d.reply) return d;
+          }
+        } catch (e) {
+          // try next endpoint
+        }
+      }
+
+      // Smart local fallback so class never stalls even offline
+      const { loc } = getActiveScenarioData();
+      const studentTurnsSoFar = history.filter(h => h.role === 'user').length;
+      const idx = Math.min(studentTurnsSoFar, loc.fallbackReplies.length - 1);
+      const politeHits = currentLang === 'en-GB'
+        ? /(please|welcome|certainly|sorry|recommend|thank|room|breakfast|good)/i.test(studentText)
+        : /(por favor|bienvenid|buenos|buenas|disculp|recomiend|gracias|usted|habitaci|desayuno|aceite|plato)/i.test(studentText);
+      const wordCount = studentText.trim().split(/\s+/).length;
+      const score = Math.min(10, Math.max(6, (politeHits ? 8 : 7) + (wordCount >= 8 ? 1 : 0)));
+      const suggested = loc.phrases[Math.min(studentTurnsSoFar, loc.phrases.length - 1)]?.target || studentText;
+
+      return {
+        ok: true,
+        provider: 'local-fallback',
+        reply: loc.fallbackReplies[idx],
+        feedback_positivo: wordCount >= 6
+          ? 'Ottima produzione orale, frase chiara e pertinente al ruolo professionale!'
+          : 'Buon inizio! Prova ad aggiungere qualche dettaglio in più nella risposta.',
+        riformulazione_madrelingua: suggested,
+        consiglio_breve: currentLang === 'en-GB'
+          ? 'Ricorda formule cortesi come "Certainly", "May I..." e "Please".'
+          : 'Usa sempre il trattamento formale "usted" e formule cortesi come "Con mucho gusto" e "Por favor".',
+        punteggio_turno: score,
+        livello_cefr: currentLevel,
+        missione_completata: studentTurnsSoFar >= 2
+      };
+    }
+
+    async function handleSend() {
+      if (isSending) return;
+      const inp = document.getElementById('inp-student-text');
+      const txt = inp.value.trim();
+      if (!txt) { showToast('🎙️ Parla al microfono oppure scrivi la tua risposta!'); return; }
+
+      isSending = true;
+      inp.value = '';
+      document.getElementById('btn-send').disabled = true;
+      appendStudentMessage(txt);
+
+      const res = await requestSpeakingTurn(txt);
+      history.push({ role: 'user', text: txt });
+      history.push({ role: 'guest', text: res.reply });
+      turnScores.push(res.punteggio_turno);
+      latestCefr = res.livello_cefr || currentLevel;
+      updateStats();
+
+      appendCoachCard(res);
+      appendGuestMessage(res.reply);
+      speakGuest(res.reply);
+
+      isSending = false;
+      document.getElementById('btn-send').disabled = false;
+    }
+
+    // DELIVERY TO PMS CONSOLE DOCENTE (audit_log)
+    async function submitSpeakingToDocente() {
+      if (turnScores.length < 2) {
+        showToast('⚠️ Svolgi almeno 2 turni di dialogo orale prima di consegnare!');
+        return;
+      }
+      const classe = document.getElementById('del-classe').value.trim().toUpperCase();
+      const studente = document.getElementById('del-studente').value.trim().toUpperCase();
+      const pin = document.getElementById('del-pin').value.trim();
+      if (!classe || !studente) {
+        showToast('Inserisci Codice Classe e Codice Studente.');
+        return;
+      }
+      const { base } = getActiveScenarioData();
+      const avg = turnScores.reduce((a, b) => a + b, 0) / turnScores.length;
+      const statusEl = document.getElementById('del-status');
+      statusEl.textContent = '⏳ Invio consegna alla Console Docente...';
+
+      try {
+        const r = await fetch('/api/pms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'speaking_lab_submit',
+            codice_classe: classe,
+            codice_studente: studente,
+            student_pin: pin,
+            scenario_nome: base.shortTitle,
+            lingua: currentLang,
+            livello_cefr: latestCefr,
+            turni_parlati: turnScores.length,
+            voto_medio: +avg.toFixed(1),
+            trascrizione: history
+          })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.error || 'Errore consegna');
+        statusEl.textContent = `✅ Consegnato! (${studente} · ${base.shortTitle} · ${avg.toFixed(1)}/10 · ${latestCefr})`;
+        showToast('✅ Prova orale registrata nella Console Docente!');
+      } catch (err) {
+        statusEl.textContent = '❌ ' + err.message;
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    function downloadTranscriptTxt() {
+      const { base, loc } = getActiveScenarioData();
+      const avg = turnScores.length ? (turnScores.reduce((a, b) => a + b, 0) / turnScores.length).toFixed(1) : 'N/D';
+      const lines = [
+        `HOTELSCUOLA PMS — REPORT SPEAKING (${currentLang})`,
+        `Scenario: ${base.shortTitle} (${loc.guestName})`,
+        `Livello CEFR: ${latestCefr} | Turni: ${turnScores.length} | Valutazione media: ${avg}/10`,
+        `Data: ${new Date().toLocaleString('it-IT')}`,
+        '------------------------------------------------------------',
+        ...history.map(m => `${m.role === 'user' ? 'STUDENTE' : loc.guestName.toUpperCase()}: ${m.text}`)
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `speaking_${base.id}_${getLangKey()}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    // EVENTS & INIT
+    document.getElementById('sel-lang').addEventListener('change', (e) => {
+      currentLang = e.target.value;
+      startFreshScenario(true);
+    });
+    document.getElementById('sel-level').addEventListener('change', (e) => {
+      currentLevel = e.target.value;
+      showToast(`🎯 Livello impostato su ${currentLevel}`);
+    });
+    document.getElementById('btn-slow-mode').addEventListener('click', (e) => {
+      slowMode = !slowMode;
+      e.target.textContent = slowMode ? '🐢 Velocità: Lenta (AI)' : '🐢 Velocità: Normale';
+      showToast(slowMode ? '🐢 Voce ospite rallentata per facilitare l\'ascolto' : '🔊 Velocità voce normale');
+    });
+    document.getElementById('btn-replay-guest').addEventListener('click', () => {
+      const lastGuest = [...history].reverse().find(h => h.role === 'guest');
+      if (lastGuest) speakGuest(lastGuest.text);
+    });
+    document.getElementById('btn-reset-dialog').addEventListener('click', () => startFreshScenario(true));
+    document.getElementById('btn-toggle-phrases').addEventListener('click', (e) => {
+      const el = document.getElementById('phrasebook-list');
+      const hidden = el.classList.toggle('hidden');
+      e.target.textContent = hidden ? 'Mostra aiuto' : 'Nascondi';
+    });
+    document.getElementById('btn-send').addEventListener('click', handleSend);
+    document.getElementById('inp-student-text').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); handleSend(); }
+    });
+    document.getElementById('btn-submit-docente').addEventListener('click', submitSpeakingToDocente);
+    document.getElementById('btn-download-txt').addEventListener('click', downloadTranscriptTxt);
+
+    // Pre-fill class/student from PMS session if present + URL query params
+    try {
+      const s = JSON.parse(localStorage.getItem('hotelscuola_session_v1') || '{}');
+      if (s.codice_classe) document.getElementById('del-classe').value = s.codice_classe;
+      if (s.codice_studente) document.getElementById('del-studente').value = s.codice_studente;
+    } catch (e) {}
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('scenario') && SCENARIOS[params.get('scenario')]) {
+      currentScenarioId = params.get('scenario');
+    }
+    if (params.get('lang') === 'en-GB' || params.get('lang') === 'es-ES') {
+      currentLang = params.get('lang');
+      document.getElementById('sel-lang').value = currentLang;
+    }
+
+    initMicToggle();
+    startFreshScenario(false);
+  </script>
+</body>
+</html>
