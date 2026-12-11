@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#365314" />
+  <title>AgriHub · Virtual Tour Builder — Salento, Cultivar Storiche, Sensi &amp; Tradizioni</title>
+  <style>
+    :root {
+      --bg: #faf6ef;
+      --surface: #ffffff;
+      --surface-soft: #f5efe4;
+      --ink: #231811;
+      --muted: #6b5a4e;
+      --olive: #365314;
+      --olive-dark: #253a0d;
+      --olive-soft: #ecfccb;
+      --terra: #9a3412;
+      --terra-soft: #ffedd5;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --sense: #6d28d9;
+      --sense-soft: #ede9fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --danger: #b91c1c;
+      --border: #e5dacb;
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(35, 24, 17, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--ink);
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+
+    /* HERO */
+    .hero {
+      background:
+        linear-gradient(135deg, rgba(35, 24, 17, 0.88) 0%, rgba(54, 83, 20, 0.82) 52%, rgba(154, 52, 18, 0.78) 100%),
+        url('https://hotelscuolaapp.vercel.app/assets/tenuta/tenuta_uliveto.jpg') center/cover no-repeat;
+      color: #fffbeb;
+      padding: 16px 20px 22px;
+      border-bottom: 4px solid #d97706;
+    }
+    .hero-inner { max-width: 1260px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 251, 235, 0.14); backdrop-filter: blur(8px);
+      border: 1px solid rgba(253, 224, 71, 0.45); border-radius: 999px;
+      padding: 6px 14px; font-weight: 800; font-size: 0.84rem; color: #fef3c7;
+    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .hero-row {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 6px; font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.45rem, 2.8vw, 2.15rem); letter-spacing: -0.01em;
+    }
+    .hero p { margin: 0; color: #fef3c7; font-size: 0.92rem; max-width: 720px; }
+    .agri-links-bar {
+      display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px;
+    }
+    .agri-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      text-decoration: none; color: #fffbeb;
+      background: rgba(20, 14, 10, 0.5); border: 1px solid rgba(253, 224, 71, 0.4);
+      transition: background 0.15s, transform 0.12s;
+    }
+    .agri-chip:hover { background: rgba(217, 119, 6, 0.85); transform: translateY(-1px); }
+
+    /* BUTTONS */
+    .btn {
+      font-family: inherit; font-size: 0.83rem; font-weight: 700;
+      padding: 8px 13px; border-radius: 10px; border: 1px solid transparent;
+      cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, filter 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14); color: #fffbeb;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .btn-ghost:hover { background: rgba(217, 119, 6, 0.9); border-color: #fde047; }
+    .btn-olive { background: var(--olive); color: #fff; }
+    .btn-olive:hover { background: var(--olive-dark); }
+    .btn-terra { background: var(--terra); color: #fff; }
+    .btn-terra:hover { background: #7c2d12; }
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff; border-color: #fde047;
+      box-shadow: 0 4px 14px rgba(180, 83, 9, 0.28);
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-soft); border-color: #c8b69d; }
+    .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fca5a5; }
+    .btn-danger:hover { background: #fee2e2; }
+
+    /* STEPPER NAV */
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 18px 54px; }
+    .stepper {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      margin-bottom: 18px;
+    }
+    .step-tab {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 14px; padding: 11px 14px; text-align: left;
+      cursor: pointer; transition: all 0.16s ease;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .step-tab:hover { border-color: #c9b59b; background: #fffdf9; }
+    .step-tab.active {
+      border-color: var(--olive); background: var(--olive-soft);
+      box-shadow: 0 6px 18px rgba(54, 83, 20, 0.12);
+    }
+    .step-num {
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.88rem;
+      background: var(--surface-soft); color: var(--muted); border: 1px solid var(--border);
+    }
+    .step-tab.active .step-num { background: var(--olive); color: #fff; border-color: var(--olive); }
+    .step-title { font-weight: 800; font-size: 0.88rem; color: var(--ink); line-height: 1.2; }
+    .step-sub { font-size: 0.74rem; color: var(--muted); }
+
+    /* CARDS & FORMS */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--surface-soft);
+    }
+    .card-head h2 {
+      margin: 0; font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.22rem; color: var(--ink);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-builder { display: grid; grid-template-columns: 310px 1fr; gap: 16px; align-items: start; }
+    .grid-hotspot { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; align-items: start; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block; font-size: 0.82rem; font-weight: 800;
+      color: var(--ink); margin-bottom: 5px;
+    }
+    .field input[type="text"], .field textarea, .field select {
+      width: 100%; font-family: inherit; font-size: 0.9rem;
+      padding: 9px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: #fffdf9; color: var(--ink);
+      transition: border-color 0.15s;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: none; border-color: var(--olive); background: #fff;
+    }
+    .field textarea { min-height: 86px; resize: vertical; }
+    .hint { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+
+    /* PLATFORM CARDS */
+    .platform-card {
+      border: 2px solid var(--border); border-radius: 14px;
+      padding: 14px; background: #fffdf9; cursor: pointer;
+      transition: all 0.16s ease; display: flex; flex-direction: column; gap: 6px;
+    }
+    .platform-card:hover { border-color: var(--olive); transform: translateY(-2px); }
+    .platform-card.selected {
+      border-color: var(--olive); background: var(--olive-soft);
+      box-shadow: 0 6px 18px rgba(54, 83, 20, 0.14);
+    }
+    .platform-card h3 { margin: 0; font-size: 1rem; display: flex; align-items: center; gap: 7px; }
+    .platform-card p { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .platform-card a {
+      margin-top: auto; padding-top: 6px; font-size: 0.78rem; font-weight: 800;
+      color: var(--olive); text-decoration: none;
+    }
+    .platform-card a:hover { text-decoration: underline; }
+
+    /* THEME BADGES */
+    .theme-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 800;
+    }
+    .th-cultivar { background: var(--olive-soft); color: var(--olive); border: 1px solid #bef264; }
+    .th-sensoriale { background: var(--sense-soft); color: var(--sense); border: 1px solid #c4b5fd; }
+    .th-ricette { background: var(--terra-soft); color: var(--terra); border: 1px solid #fdba74; }
+    .th-tradizioni { background: var(--gold-soft); color: var(--gold); border: 1px solid #fcd34d; }
+
+    .theme-selector { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .theme-opt {
+      padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fff; cursor: pointer; text-align: left; font-size: 0.82rem; font-weight: 700;
+      display: flex; align-items: center; gap: 7px; transition: all 0.14s;
+    }
+    .theme-opt.active { border-color: var(--olive); background: var(--olive-soft); color: var(--olive); }
+
+    /* SCENE LIST */
+    .scene-item {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 9px;
+      background: #fff; margin-bottom: 9px; cursor: pointer;
+      display: flex; gap: 10px; align-items: center; transition: all 0.14s;
+    }
+    .scene-item:hover { border-color: #c7b49b; }
+    .scene-item.active {
+      border-color: var(--olive); background: #f7fee7;
+      box-shadow: 0 4px 12px rgba(54, 83, 20, 0.12);
+    }
+    .scene-thumb {
+      width: 62px; height: 48px; border-radius: 8px; object-fit: cover;
+      background: #e5dacb; flex-shrink: 0; border: 1px solid var(--border);
+    }
+    .scene-meta { flex: 1; min-width: 0; }
+    .scene-meta strong {
+      display: block; font-size: 0.85rem; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .scene-actions { display: flex; flex-direction: column; gap: 3px; }
+    .mini-icon-btn {
+      width: 24px; height: 22px; border-radius: 6px; border: 1px solid var(--border);
+      background: #fff; cursor: pointer; font-size: 0.7rem; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .mini-icon-btn:hover { background: var(--surface-soft); }
+
+    /* PHOTO GALLERY PICKER */
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      margin-top: 8px;
+    }
+    .photo-opt {
+      position: relative; border-radius: 10px; overflow: hidden;
+      border: 2px solid var(--border); cursor: pointer; aspect-ratio: 16/10;
+      background: #231811;
+    }
+    .photo-opt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-opt span {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.82));
+      color: #fff; font-size: 0.68rem; font-weight: 700; padding: 10px 6px 4px;
+      text-align: left;
+    }
+    .photo-opt.active { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.35); }
+
+    /* SENSE CHIPS */
+    .sense-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sense-chip {
+      padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .sense-chip.active { background: var(--sense-soft); border-color: var(--sense); color: var(--sense); }
+
+    /* INTERACTIVE STAGE & HOTSPOTS */
+    .stage-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      border-radius: 16px; overflow: hidden;
+      background: #1c140e; border: 2px solid var(--border);
+      box-shadow: 0 12px 30px rgba(35, 24, 17, 0.16);
+      user-select: none;
+    }
+    .stage-wrap.placing { cursor: crosshair; }
+    .stage-img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.5s ease;
+    }
+    .stage-overlay-grad {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(20,14,10,0.42) 0%, transparent 28%, transparent 62%, rgba(20,14,10,0.78) 100%);
+    }
+    .stage-caption {
+      position: absolute; left: 16px; right: 16px; bottom: 14px;
+      color: #fffbeb; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
+    }
+    .stage-caption h3 {
+      margin: 4px 0 2px; font-family: Georgia, serif;
+      font-size: clamp(1.05rem, 2vw, 1.45rem); text-shadow: 0 2px 8px rgba(0,0,0,0.65);
+    }
+    .stage-caption p {
+      margin: 0; font-size: 0.84rem; color: #fef3c7; max-width: 680px;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.75);
+    }
+
+    /* HOTSPOT PIN */
+    .hs-pin {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255, 251, 235, 0.96); color: var(--ink);
+      border: 3px solid #d97706;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; cursor: pointer; z-index: 5;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.38);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .hs-pin::after {
+      content: ''; position: absolute; inset: -6px; border-radius: 50%;
+      border: 2px solid rgba(253, 224, 71, 0.85);
+      animation: hsPulse 2.1s infinite ease-out;
+      pointer-events: none;
+    }
+    .hs-pin:hover, .hs-pin.active {
+      transform: translate(-50%, -50%) scale(1.16);
+      border-color: var(--olive); background: #ecfccb; z-index: 8;
+    }
+    .hs-label-tag {
+      position: absolute; left: 50%; top: -30px; transform: translateX(-50%);
+      background: rgba(23, 16, 11, 0.88); color: #fffbeb;
+      padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700;
+      white-space: nowrap; pointer-events: none;
+      border: 1px solid rgba(253, 224, 71, 0.45);
+    }
+    @keyframes hsPulse {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+
+    /* ICON PICKER */
+    .icon-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+    .icon-choice {
+      width: 36px; height: 36px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 1.1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-choice.active { border-color: var(--olive); background: var(--olive-soft); }
+
+    /* PREVIEW INTERACTIVE MENU + POPUP */
+    .menu-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .menu-pill {
+      padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--border);
+      background: #fff; color: var(--ink); font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; transition: all 0.14s;
+    }
+    .menu-pill.active { background: var(--olive); color: #fff; border-color: var(--olive); }
+
+    .hs-popup {
+      position: absolute; right: 16px; top: 16px; width: min(350px, calc(100% - 32px));
+      background: rgba(255, 253, 249, 0.97); backdrop-filter: blur(10px);
+      border: 2px solid #d97706; border-radius: 14px; padding: 14px;
+      color: var(--ink); z-index: 15;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      animation: fadePop 0.18s ease-out;
+    }
+    @keyframes fadePop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .hs-popup-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin-bottom: 6px; }
+    .hs-popup h4 { margin: 0; font-size: 1rem; font-family: Georgia, serif; }
+    .hs-popup p { margin: 6px 0 8px; font-size: 0.84rem; line-height: 1.48; }
+    .hs-popup-fact {
+      background: var(--olive-soft); border-left: 3px solid var(--olive);
+      padding: 6px 9px; border-radius: 6px; font-size: 0.78rem; color: var(--olive-dark);
+      margin-bottom: 8px;
+    }
+
+    /* SCRIPT BOX & TELEPROMPTER */
+    .script-box {
+      background: #1c1917; color: #fef3c7; border-radius: 12px;
+      padding: 14px 16px; font-size: 0.86rem; line-height: 1.6;
+      white-space: pre-wrap; max-height: 290px; overflow-y: auto;
+      border: 1px solid #44403c;
+    }
+
+    /* CINEMA / REGIA FULLSCREEN MODAL */
+    .cinema-modal {
+      position: fixed; inset: 0; z-index: 900;
+      background: #110c08; color: #fffbeb;
+      display: flex; flex-direction: column;
+    }
+    .cinema-top {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; padding: 10px 16px;
+      background: rgba(20, 14, 10, 0.92); border-bottom: 1px solid rgba(253, 224, 71, 0.25);
+    }
+    .cinema-body {
+      flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+      padding: 14px; overflow: hidden;
+    }
+    .cinema-stage {
+      width: min(1140px, 100%); max-height: calc(100vh - 185px);
+      aspect-ratio: 16 / 9;
+    }
+    .teleprompter-bar {
+      background: rgba(15, 11, 8, 0.94); border-top: 2px solid #d97706;
+      padding: 10px 20px; text-align: center;
+      font-size: 1.02rem; color: #fef08a; font-weight: 600;
+    }
+    .teleprompter-bar small { display: block; font-size: 0.72rem; color: #a8a29e; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* VR 360 MODAL */
+    .vr-modal {
+      position: fixed; inset: 0; z-index: 950; background: #000;
+      display: flex; flex-direction: column;
+    }
+    .vr-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; background: rgba(20, 14, 10, 0.92); color: #fffbeb;
+      border-bottom: 1px solid #d97706; z-index: 10;
+    }
+    #vr-mount { flex: 1; position: relative; }
+
+    /* PRIVACY BANNER */
+    .privacy-pill {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--teal-soft); border: 1px solid #5eead4; color: #115e59;
+      padding: 9px 13px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 14px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1c1917; color: #fef3c7; border: 1px solid #d97706;
+      padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 0.85rem;
+      z-index: 1200; box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+    }
+
+    @media (max-width: 960px) {
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-3, .grid-builder, .grid-hotspot { grid-template-columns: 1fr; }
+      .photo-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="topbar">
+        <div class="brand-pill">🌿 AgriHub Salento · Virtual Tour Builder</div>
+        <div class="top-actions">
+          <select id="voice-select" class="btn btn-ghost btn-sm" title="Timbro Voce AI Gemini">
+            <option value="Aoede" style="color:#111;">🎙️ Voce AI: Aoede (calda)</option>
+            <option value="Orus" style="color:#111;">🎙️ Voce AI: Orus (narratore)</option>
+            <option value="Leda" style="color:#111;">🎙️ Voce AI: Leda (giovane)</option>
+          </select>
+          <button id="btn-top-cinema" class="btn btn-gold btn-sm">🎬 Regia Video / Presenta</button>
+          <button id="btn-top-export" class="btn btn-ghost btn-sm">🌐 Scarica Tour (.html)</button>
+          <a href="/index.html" class="btn btn-ghost btn-sm">🏨 PMS Home</a>
+        </div>
+      </div>
+      <div class="hero-row">
+        <div>
+          <h1>Crea il tuo Tour Virtuale del Territorio Salentino</h1>
+          <p>
+            Costruisci passo passo un ambiente interattivo con foto, hotspot parlanti, voce neurale AI e modalità Meta Quest VR
+            per promuovere le <strong>cultivar storiche</strong>, i <strong>percorsi sensoriali</strong>, le <strong>ricette Km 0</strong> e le <strong>tradizioni contadine</strong>.
+          </p>
+          <div class="agri-links-bar">
+            <a class="agri-chip" href="https://agrihub-pilota.vercel.app/" target="_blank" rel="noopener">🌱 AgriHub Pilota ↗</a>
+            <a class="agri-chip" href="https://agrihub-inclusione.vercel.app/" target="_blank" rel="noopener">🤝 AgriHub Inclusione ↗</a>
+            <a class="agri-chip" href="https://agrihub-esperienze.vercel.app/" target="_blank" rel="noopener">🧭 AgriHub Esperienze ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="privacy-pill">
+      <span style="font-size:1.2rem;">🛡️</span>
+      <div>
+        <strong>Privacy-by-Design &amp; AI-Safe:</strong> utilizza nomi di squadra o codici pseudonimizzati (es. <em>Team Ulivo 3A</em>) e valorizza
+        <strong>paesaggi, cultivar, mani al lavoro e piatti tipici</strong> evitando volti riconoscibili di minori. Tutto si salva in locale nel browser.
+      </div>
+    </div>
+
+    <!-- STEPPER -->
+    <nav class="stepper" id="stepper">
+      <button class="step-tab active" data-step="1">
+        <span class="step-num">1</span>
+        <div>
+          <div class="step-title">Progetto &amp; AgriHub</div>
+          <div class="step-sub">Piattaforma + Script Video</div>
+        </div>
+      </button>
+      <button class="step-tab" data-step="2">
+        <span class="step-num">2</span>
+        <div>
+          <div class="step-title">Tappe &amp; Foto</div>
+          <div class="step-sub">4 Tematiche Salentine</div>
+        </div>
+      </button>
+      <button class="step-tab" data-step="3">
+        <span class="step-num">3</span>
+        <div>
+          <div class="step-title">Hotspot sulla Foto</div>
+          <div class="step-sub">Clicca &amp; Racconta</div>
+        </div>
+      </button>
+      <button class="step-tab" data-step="4">
+        <span class="step-num">4</span>
+        <div>
+          <div class="step-title">Anteprima, VR &amp; Esporta</div>
+          <div class="step-sub">Video, Meta Quest, HTML</div>
+        </div>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- STEP 1: PROGETTO & PIATTAFORMA AGRIHUB                    -->
+    <!-- ========================================================= -->
+    <section id="step-1" class="step-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>1. Scegli la piattaforma AgriHub da promuovere nel tuo Tour &amp; Video</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-load-demo" class="btn btn-outline btn-sm">🔄 Ripristina Demo Salento (4 tappe)</button>
+            <button id="btn-new-blank" class="btn btn-outline btn-sm">✨ Nuovo Tour Vuoto</button>
+          </div>
+        </div>
+
+        <div class="grid-3" id="platform-cards"></div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div>
+            <div class="field">
+              <label for="inp-tour-title">Titolo del Tour Virtuale</label>
+              <input id="inp-tour-title" type="text" placeholder="Es. Radici del Salento — Viaggio tra Cultivar e Sapori Km 0" />
+            </div>
+            <div class="field">
+              <label for="inp-tour-slogan">Slogan / Apertura del Video Promozionale</label>
+              <input id="inp-tour-slogan" type="text" placeholder="Es. Scopri il Salento autentico con i cinque sensi su AgriHub!" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="inp-tour-team">Team / Classe (GDPR-safe)</label>
+                <input id="inp-tour-team" type="text" placeholder="Es. Team AgriHub · ITE De Viti De Marco" />
+              </div>
+              <div class="field">
+                <label for="inp-tour-place">Territorio / Comune</label>
+                <input id="inp-tour-place" type="text" placeholder="Es. Casarano &amp; Agro Salentino" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <button class="btn btn-olive" onclick="goStep(2)">Avanti: Tappe &amp; Foto →</button>
+              <button class="btn btn-outline" onclick="speakProjectIntro()">🔊 Ascolta Intro con Voce AI</button>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="font-size:0.84rem;font-weight:800;">🎬 Traccia Regia Video Promozionale (60–90 sec)</label>
+              <button id="btn-copy-script" class="btn btn-outline btn-sm">📋 Copia Script</button>
+            </div>
+            <div id="video-script-preview" class="script-box"></div>
+            <div class="hint">Lo script si aggiorna automaticamente man mano che aggiungi tappe e hotspot. Puoi usarlo anche come <strong>Teleprompter</strong> in modalità Regia!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STEP 2: TAPPE & FOTO DEL TERRITORIO                       -->
+    <!-- ========================================================= -->
+    <section id="step-2" class="step-panel hidden">
+      <div class="grid-builder">
+        <!-- LEFT: SCENES LIST -->
+        <div class="card">
+          <div class="card-head">
+            <h2 style="font-size:1.05rem;">📍 Le Tue Tappe (<span id="scene-count">0</span>)</h2>
+            <button id="btn-add-scene" class="btn btn-olive btn-sm">➕ Aggiungi Tappa</button>
+          </div>
+          <div id="scene-list"></div>
+          <div class="hint" style="margin-top:8px;">
+            Consiglio: crea almeno <strong>4 tappe</strong> per coprire tutte le tematiche (Cultivar, Sensi, Ricetta Km 0, Tradizioni).
+          </div>
+        </div>
+
+        <!-- RIGHT: SCENE EDITOR -->
+        <div class="card" id="scene-editor-card">
+          <div class="card-head">
+            <h2>✏️ Modifica Tappa Selezionata</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btn-scene-template-hint" class="btn btn-outline btn-sm">✨ Suggerisci testo guida</button>
+              <button class="btn btn-terra btn-sm" onclick="goStep(3)">Posiziona Hotspot sulla Foto →</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Tematica del Territorio</label>
+            <div class="theme-selector" id="theme-selector">
+              <button type="button" class="theme-opt" data-theme="cultivar">🌿 Cultivar Storiche Salentine</button>
+              <button type="button" class="theme-opt" data-theme="sensoriale">👃 Percorsi Sensoriali</button>
+              <button type="button" class="theme-opt" data-theme="ricette">🍝 Ricette Tipiche Km 0</button>
+              <button type="button" class="theme-opt" data-theme="tradizioni">🏛️ Tradizioni Contadine</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="inp-scene-title">Titolo della Tappa</label>
+              <input id="inp-scene-title" type="text" placeholder="Es. Uliveto Secolare: Cellina di Nardò e Ogliarola" />
+            </div>
+            <div class="field">
+              <label for="inp-scene-place">Luogo / Ambientazione</label>
+              <input id="inp-scene-place" type="text" placeholder="Es. Campagne di Cutrofiano / Masseria didattica" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inp-scene-story">Racconto Narrativo (letto anche dalla Voce AI e mostrato nel Tour)</label>
+            <textarea id="inp-scene-story" placeholder="Descrivi cosa vede, annusa e scopre il visitatore in questa tappa..."></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Percorso Sensoriale Attivato</label>
+              <div class="sense-bar" id="sense-selector">
+                <button type="button" class="sense-chip" data-sense="Vista">👁️ Vista</button>
+                <button type="button" class="sense-chip" data-sense="Olfatto">👃 Olfatto</button>
+                <button type="button" class="sense-chip" data-sense="Gusto">👅 Gusto</button>
+                <button type="button" class="sense-chip" data-sense="Tatto">✋ Tatto</button>
+                <button type="button" class="sense-chip" data-sense="Udito">👂 Udito</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="inp-scene-tags">Cultivar / Ingredienti Km 0 (separati da virgola)</label>
+              <input id="inp-scene-tags" type="text" placeholder="Es. Grano Senatore Cappelli, Ceci neri, Olio EVO" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:10px;padding-top:12px;border-top:1px solid var(--surface-soft);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+              <label style="margin:0;">📷 Immagine della Tappa (Galleria Salento o tua Foto)</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <label class="btn btn-olive btn-sm" style="cursor:pointer;">
+                  📸 Carica la tua foto
+                  <input id="inp-photo-upload" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <div class="hint">Le foto caricate dal tuo PC o smartphone vengono ridimensionate automaticamente e incorporate nel Tour esportato.</div>
+            <div class="photo-grid" id="photo-gallery-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STEP 3: EDITOR HOTSPOT INTERATTIVI                        -->
+    <!-- ========================================================= -->
+    <section id="step-3" class="step-panel hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>3. Posiziona gli Hotspot Interattivi sulla Foto</h2>
+            <div class="hint" style="margin:0;">Scegli la tappa qui sotto e <strong>clicca in qualsiasi punto della fotografia</strong> per aggiungere un punto di interesse parlante!</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="hs-scene-picker" style="padding:7px 10px;border-radius:10px;border:1.5px solid var(--border);font-weight:700;"></select>
+            <button id="btn-toggle-place-mode" class="btn btn-olive btn-sm">➕ Clicca sulla foto per aggiungere: ATTIVO</button>
+            <button class="btn btn-gold btn-sm" onclick="goStep(4)">Anteprima &amp; Esporta →</button>
+          </div>
+        </div>
+
+        <div class="grid-hotspot">
+          <div>
+            <div class="stage-wrap placing" id="editor-stage">
+              <img id="editor-stage-img" class="stage-img" alt="Scena del tour" />
+              <div class="stage-overlay-grad"></div>
+              <div id="editor-pins-layer"></div>
+              <div class="stage-caption">
+                <div>
+                  <span id="editor-stage-badge" class="theme-badge th-cultivar">🌿 Cultivar</span>
+                  <h3 id="editor-stage-title">Titolo Tappa</h3>
+                </div>
+                <span style="font-size:0.76rem;background:rgba(0,0,0,0.62);padding:4px 9px;border-radius:999px;">🎯 Clicca sulla foto per inserire un hotspot</span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px;">
+              <div class="hint" id="hs-count-hint">0 hotspot in questa tappa.</div>
+              <button id="btn-add-hs-center" class="btn btn-outline btn-sm">➕ Aggiungi Hotspot al centro</button>
+            </div>
+          </div>
+
+          <!-- HOTSPOT INSPECTOR -->
+          <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:0.95rem;">📌 Dettaglio Hotspot</strong>
+              <button id="btn-delete-hs" class="btn btn-danger btn-sm hidden">🗑️ Elimina</button>
+            </div>
+
+            <div id="hs-empty-state" style="text-align:center;padding:26px 12px;color:var(--muted);font-size:0.86rem;">
+              👆 Clicca su un punto della fotografia per creare un nuovo hotspot, oppure seleziona un pin già presente per modificarlo.
+            </div>
+
+            <div id="hs-form" class="hidden">
+              <div class="field">
+                <label>Icona del Pin</label>
+                <div class="icon-picker" id="hs-icon-picker"></div>
+              </div>
+              <div class="field">
+                <label for="inp-hs-title">Titolo dell'Hotspot</label>
+                <input id="inp-hs-title" type="text" placeholder="Es. Olivo Cellina di Nardò" />
+              </div>
+              <div class="field">
+                <label for="inp-hs-text">Testo Narrativo / Storytelling</label>
+                <textarea id="inp-hs-text" placeholder="Racconta la storia, il profumo, il segreto contadino o la ricetta..."></textarea>
+              </div>
+              <div class="field">
+                <label for="inp-hs-fact">Curiosità Km 0 / Valore Territoriale (opzionale)</label>
+                <input id="inp-hs-fact" type="text" placeholder="Es. Cultivar autoctona salentina ricca di polifenoli" />
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button id="btn-test-hs-voice" class="btn btn-olive btn-sm">🔊 Prova Voce AI</button>
+                <span id="hs-coords-label" class="hint" style="margin:0;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STEP 4: ANTEPRIMA, REGIA VIDEO, VR 360 & ESPORTA          -->
+    <!-- ========================================================= -->
+    <section id="step-4" class="step-panel hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="preview-tour-heading">4. Anteprima Interattiva del Tour</h2>
+            <div class="hint" id="preview-tour-sub" style="margin:0;">Esplora il menu interattivo, clicca gli hotspot parlanti, lancia la Regia Video o scarica il file autonomo!</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-launch-cinema" class="btn btn-gold">🎬 Regia Video + Teleprompter</button>
+            <button id="btn-launch-vr" class="btn btn-terra">🥽 VR 360° (Meta Quest)</button>
+            <button id="btn-speak-scene" class="btn btn-olive">🔊 Voce AI Tappa</button>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE TERRITORY MENU (like Tenuta Mezzana) -->
+        <div class="menu-pills" id="preview-menu-pills"></div>
+
+        <!-- INTERACTIVE VIEWER STAGE -->
+        <div class="stage-wrap" id="preview-stage">
+          <img id="preview-stage-img" class="stage-img" alt="Anteprima Tour" />
+          <div class="stage-overlay-grad"></div>
+          <div id="preview-pins-layer"></div>
+          <div id="preview-hs-popup" class="hs-popup hidden"></div>
+          <div class="stage-caption">
+            <div>
+              <div id="preview-badges-row" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;"></div>
+              <h3 id="preview-stage-title"></h3>
+              <p id="preview-stage-story"></p>
+            </div>
+            <div style="pointer-events:auto;display:flex;gap:6px;flex-shrink:0;">
+              <button class="btn btn-ghost btn-sm" onclick="stepPreview(-1)">← Prec</button>
+              <button class="btn btn-ghost btn-sm" onclick="stepPreview(1)">Succ →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT & SHARING TOOLKIT -->
+      <div class="grid-2">
+        <div class="card" style="background:linear-gradient(135deg,#f7fee7,#fffbeb);border-color:#bef264;">
+          <div class="card-head" style="border-color:rgba(54,83,20,0.14);">
+            <h2>🌐 Esporta &amp; Condividi il tuo Tour</h2>
+          </div>
+          <p style="font-size:0.86rem;margin-top:0;">
+            Scarica un <strong>file HTML autonomo</strong> pronto da consegnare al docente, aprire in aula o pubblicare su Vercel insieme ad AgriHub! Include foto, hotspot, voce AI, VR 360° e il link diretto alla piattaforma AgriHub scelta.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="btn-export-html" class="btn btn-olive">🌐 Scarica Tour Autonomo (.html)</button>
+            <button id="btn-export-json" class="btn btn-outline">💾 Salva Progetto (.json)</button>
+            <label class="btn btn-outline" style="cursor:pointer;">
+              📂 Carica Progetto (.json)
+              <input id="inp-import-json" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>🎬 Come registrare il Video Promozionale oggi</h2>
+          </div>
+          <ol style="margin:0;padding-left:18px;font-size:0.85rem;line-height:1.6;">
+            <li>Clicca <strong>🎬 Regia Video + Teleprompter</strong> qui sopra per aprire lo schermo pulito.</li>
+            <li>Avvia la registrazione schermo (Windows <kbd>Win+G</kbd>, OBS, Canva o smartphone) oppure clicca <strong>▶️ Auto-Tour con Voce AI</strong>.</li>
+            <li>Mostra le 4 tappe cliccando gli hotspot e chiudi inquadrando il pulsante verso la piattaforma <strong>AgriHub</strong> scelta!</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CINEMA / REGIA VIDEO FULLSCREEN MODAL -->
+  <div id="cinema-modal" class="cinema-modal hidden">
+    <div class="cinema-top">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong id="cinema-brand" style="color:#fde047;">🎬 Regia Video AgriHub</strong>
+        <span id="cinema-step-indicator" style="font-size:0.8rem;opacity:0.85;">Tappa 1 / 4</span>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <button id="btn-cinema-prev" class="btn btn-ghost btn-sm">← Prec</button>
+        <button id="btn-cinema-autoplay" class="btn btn-gold btn-sm">▶️ Avvia Auto-Tour + Voce AI</button>
+        <button id="btn-cinema-next" class="btn btn-ghost btn-sm">Succ →</button>
+        <button id="btn-cinema-toggle-prompter" class="btn btn-ghost btn-sm">📺 Teleprompter: ON</button>
+        <a id="cinema-platform-cta" href="#" target="_blank" rel="noopener" class="btn btn-olive btn-sm">🌱 Apri AgriHub ↗</a>
+        <button id="btn-cinema-close" class="btn btn-danger btn-sm">✕ Chiudi</button>
+      </div>
+    </div>
+    <div class="cinema-body">
+      <div class="stage-wrap cinema-stage" id="cinema-stage">
+        <img id="cinema-stage-img" class="stage-img" alt="Scena Cinema" />
+        <div class="stage-overlay-grad"></div>
+        <div id="cinema-pins-layer"></div>
+        <div id="cinema-hs-popup" class="hs-popup hidden"></div>
+        <div class="stage-caption">
+          <div>
+            <div id="cinema-badges-row" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;"></div>
+            <h3 id="cinema-stage-title"></h3>
+            <p id="cinema-stage-story"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="cinema-teleprompter" class="teleprompter-bar">
+      <small>📺 Teleprompter Regia Video (leggi con calma o premi Auto-Tour Voce AI)</small>
+      <div id="cinema-teleprompter-text"></div>
+    </div>
+  </div>
+
+  <!-- VR 360 META QUEST MODAL -->
+  <div id="vr-modal" class="vr-modal hidden">
+    <div class="vr-bar">
+      <div>
+        <strong>🥽 Modalità VR 360° · Meta Quest / WebXR</strong>
+        <span id="vr-scene-label" style="margin-left:10px;font-size:0.82rem;color:#fde047;"></span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="vrStep(-1)">← Tappa Prec</button>
+        <button class="btn btn-ghost btn-sm" onclick="vrStep(1)">Tappa Succ →</button>
+        <button class="btn btn-olive btn-sm" onclick="speakScene(state.scenes[previewIdx])">🔊 Voce AI</button>
+        <button class="btn btn-danger btn-sm" onclick="closeVR()">✕ Esci VR</button>
+      </div>
+    </div>
+    <div id="vr-mount"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & CURATED SALENTO MEDIA (with offline SVG fallbacks)
+    // =========================================================================
+    const TTS_ENDPOINT = 'https://contascuola-app.vercel.app/api/tts';
+    const STORAGE_KEY = 'agrihub_tour_builder_v1';
+
+    const PLATFORMS = {
+      pilota: {
+        id: 'pilota',
+        icon: '🌱',
+        name: 'AgriHub Pilota',
+        url: 'https://agrihub-pilota.vercel.app/',
+        tagline: 'Innovazione rurale, filiera corta e valorizzazione delle cultivar storiche del Salento.'
+      },
+      inclusione: {
+        id: 'inclusione',
+        icon: '🤝',
+        name: 'AgriHub Inclusione',
+        url: 'https://agrihub-inclusione.vercel.app/',
+        tagline: 'Agricoltura sociale, accessibilità universale e percorsi sensoriali inclusivi nella natura.'
+      },
+      esperienze: {
+        id: 'esperienze',
+        icon: '🧭',
+        name: 'AgriHub Esperienze',
+        url: 'https://agrihub-esperienze.vercel.app/',
+        tagline: 'Turismo esperienziale, laboratori del gusto Km 0, masserie e tradizioni contadine.'
+      }
+    };
+
+    const THEMES = {
+      cultivar: { id: 'cultivar', icon: '🌿', label: 'Cultivar Storiche Salentine', cls: 'th-cultivar' },
+      sensoriale: { id: 'sensoriale', icon: '👃', label: 'Percorsi Sensoriali', cls: 'th-sensoriale' },
+      ricette: { id: 'ricette', icon: '🍝', label: 'Ricette Tipiche Km 0', cls: 'th-ricette' },
+      tradizioni: { id: 'tradizioni', icon: '🏛️', label: 'Tradizioni Contadine', cls: 'th-tradizioni' }
+    };
+
+    const HOTSPOT_ICONS = ['🫒', '🌾', '🍷', '🍅', '👃', '🍝', '🏛️', '♻️', '🤝', '🎵', '🐝', '☀️'];
+
+    const THEME_PROMPTS = {
+      cultivar: 'Qui custodiamo la biodiversità agricola del Salento: varietà antiche resistenti alla siccità come il grano duro Senatore Cappelli, gli ulivi secolari Cellina di Nardò e Ogliarola e il pomodoro fiaschetto, simboli di un territorio vivo e sostenibile.',
+      sensoriale: 'Chiudi gli occhi e lasciati guidare dai sensi: il profumo resinoso del rosmarino e del timo selvatico, il fruscio del vento tra le fronde, il calore della pietra leccese sotto le dita e i sapori intensi dell\'olio extravergine appena franto.',
+      ricette: 'Dalla terra alla tavola a chilometro zero: piatti poveri ma ricchissimi di cultura come Ciceri e Tria, Fave e Cicorie selvatiche e Sagne \'ncannulate, preparati con legumi locali, farine macinate a pietra e verdure raccolte all\'alba.',
+      tradizioni: 'I muretti a secco patrimonio UNESCO, le antiche masserie e i riti stagionali della mietitura, della vendemmia e della raccolta delle olive raccontano la sapienza contadina e il valore della comunità che oggi rivive con AgriHub.'
+    };
+
+    function makeSvgBackdrop(title, c1, c2, c3, emoji) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="55%" stop-color="${c2}"/>
+            <stop offset="100%" stop-color="${c3}"/>
+          </linearGradient>
+        </defs>
+        <rect width="1280" height="720" fill="url(#g)"/>
+        <circle cx="1040" cy="140" r="85" fill="#fde68a" opacity="0.55"/>
+        <path d="M0 470 Q 320 380 640 445 T 1280 420 L 1280 720 L 0 720 Z" fill="rgba(25,18,12,0.34)"/>
+        <path d="M0 540 Q 410 470 860 530 T 1280 500 L 1280 720 L 0 720 Z" fill="rgba(20,14,10,0.48)"/>
+        <text x="640" y="330" text-anchor="middle" font-size="112">${emoji}</text>
+        <text x="640" y="420" text-anchor="middle" fill="#fffbeb" font-family="Georgia,serif" font-size="40" font-weight="bold">${title}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const SALENTO_GALLERY = [
+      {
+        id: 'uliveto',
+        label: 'Uliveto Secolare',
+        url: 'https://hotelscuolaapp.vercel.app/assets/tenuta/tenuta_uliveto.jpg',
+        fallback: makeSvgBackdrop('Uliveto Secolare Salentino', '#365314', '#4d7c0f', '#78350f', '🫒')
+      },
+      {
+        id: 'grano',
+        label: 'Grano Antico',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Campi_coltivati_a_frumento_a_Fombio.JPG/1280px-Campi_coltivati_a_frumento_a_Fombio.JPG',
+        fallback: makeSvgBackdrop('Grano Senatore Cappelli', '#b45309', '#d97706', '#365314', '🌾')
+      },
+      {
+        id: 'vigneto',
+        label: 'Vigneto Salentino',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Vigneto_in_via_Campi.jpg/1280px-Vigneto_in_via_Campi.jpg',
+        fallback: makeSvgBackdrop('Vigneto & Percorso Sensoriale', '#581c87', '#9a3412', '#365314', '🍇')
+      },
+      {
+        id: 'orto',
+        label: 'Orto & Erbe',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Vegetable_garden_1.JPG/1280px-Vegetable_garden_1.JPG',
+        fallback: makeSvgBackdrop('Orto Mediterraneo Km 0', '#166534', '#4d7c0f', '#9a3412', '🌿')
+      },
+      {
+        id: 'ciceri',
+        label: 'Ciceri e Tria Km 0',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Ciceri_e_Tria_2.JPG/1280px-Ciceri_e_Tria_2.JPG',
+        fallback: makeSvgBackdrop('Ciceri e Tria · Ricetta Km 0', '#9a3412', '#c2410c', '#78350f', '🍝')
+      },
+      {
+        id: 'pasta',
+        label: 'Pasta Salentina',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Orecchiette_pugliesi.JPG/1280px-Orecchiette_pugliesi.JPG',
+        fallback: makeSvgBackdrop('Pasta Fatta a Mano Km 0', '#b45309', '#9a3412', '#451a03', '🥟')
+      },
+      {
+        id: 'masseria',
+        label: 'Masseria & Pietra',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Masseria_Cippano.jpg/1280px-Masseria_Cippano.jpg',
+        fallback: makeSvgBackdrop('Masseria & Muretti a Secco', '#78350f', '#b45309', '#365314', '🏛️')
+      },
+      {
+        id: 'illustrazione',
+        label: 'Sfondo Salento SVG',
+        url: makeSvgBackdrop('Salento · Radici e Futuro', '#0f766e', '#365314', '#9a3412', '☀️'),
+        fallback: makeSvgBackdrop('Salento · Radici e Futuro', '#0f766e', '#365314', '#9a3412', '☀️')
+      }
+    ];
+
+    function getFallbackForUrl(url) {
+      const found = SALENTO_GALLERY.find(g => g.url === url);
+      return found ? found.fallback : SALENTO_GALLERY[7].fallback;
+    }
+
+    function createDemoState() {
+      return {
+        platform: 'esperienze',
+        title: 'Salento Autentico — Viaggio tra Cultivar, Sensi e Tradizioni',
+        slogan: 'Vivi il territorio con tutti i sensi: scopri le radici contadine del Salento su AgriHub!',
+        team: 'Team AgriHub · ITE De Viti De Marco',
+        place: 'Agro Salentino (LE)',
+        scenes: [
+          {
+            id: 'sc_1',
+            theme: 'cultivar',
+            title: 'Uliveto Secolare & Grani Antichi',
+            place: 'Campagne del Basso Salento',
+            story: 'Il nostro viaggio parte dalle cultivar storiche che disegnano il paesaggio salentino: l\'olivo Cellina di Nardò, l\'Ogliarola Salentina e il grano duro Senatore Cappelli, custodi di biodiversità e resilienza climatica.',
+            senses: ['Vista', 'Tatto', 'Olfatto'],
+            tags: 'Cellina di Nardò, Ogliarola Salentina, Grano Senatore Cappelli',
+            image: SALENTO_GALLERY[0].url,
+            hotspots: [
+              {
+                id: 'hs_1a', x: 32, y: 46, icon: '🫒',
+                title: 'Olivo Cellina di Nardò',
+                text: 'Cultivar autoctona plurisecolare dai tronchi scultorei: regala un olio extravergine fruttato con note di mandorla e frutti di bosco.',
+                fact: 'Patrimonio botanico e paesaggistico della penisola salentina.'
+              },
+              {
+                id: 'hs_1b', x: 70, y: 60, icon: '🌾',
+                title: 'Grano Duro Senatore Cappelli',
+                text: 'Selezionato nel 1915, ha spighe alte fino a 1,80 metri e una digeribilità naturale superiore: è la base delle nostre paste artigianali.',
+                fact: 'Coltivato senza diserbanti chimici grazie alla sua naturale altezza.'
+              }
+            ]
+          },
+          {
+            id: 'sc_2',
+            theme: 'sensoriale',
+            title: 'Percorso Sensoriale tra Vigna e Macchia',
+            place: 'Sentiero dei Profumi Mediterranei',
+            story: 'Un itinerario inclusivo accessibile a tutti, dove il territorio si esplora attraverso i profumi del timo, del rosmarino e del mosto di Negroamaro, toccando la pietra viva e ascoltando i suoni della campagna.',
+            senses: ['Olfatto', 'Udito', 'Tatto', 'Gusto'],
+            tags: 'Negroamaro, Primitivo, Timo, Rosmarino, Fico Dottato',
+            image: SALENTO_GALLERY[2].url,
+            hotspots: [
+              {
+                id: 'hs_2a', x: 42, y: 52, icon: '👃',
+                title: 'Stazione Olfattiva: Erbe & Vigna',
+                text: 'Strofinando tra le dita una foglia di salvia o timo selvatico si sprigionano oli essenziali che raccontano il sole e il vento di scirocco.',
+                fact: 'Percorso progettato anche per visitatori non vedenti o ipovedenti.'
+              },
+              {
+                id: 'hs_2b', x: 74, y: 42, icon: '🍷',
+                title: 'Vigneto Storico di Negroamaro',
+                text: 'I filari allevati ad alberello pugliese resistono al caldo estivo e danno vita a degustazioni guidate che uniscono storia e territorio.',
+                fact: 'Vitigno simbolo del Salento da oltre duemila anni.'
+              }
+            ]
+          },
+          {
+            id: 'sc_3',
+            theme: 'ricette',
+            title: 'Cucina Km 0: Ciceri e Tria',
+            place: 'Laboratorio del Gusto Contadino',
+            story: 'Dalla farina di grano antico e dai ceci dell\'entroterra nasce il piatto simbolo della festa contadina: pasta fresca bollita unita a una parte fritta croccante in olio EVO, senza sprechi e con ingredienti a metro zero.',
+            senses: ['Gusto', 'Olfatto', 'Vista'],
+            tags: 'Semola Senatore Cappelli, Ceci locali, Olio EVO, Alloro',
+            image: SALENTO_GALLERY[4].url,
+            hotspots: [
+              {
+                id: 'hs_3a', x: 50, y: 48, icon: '🍝',
+                title: 'Il Segreto della Tria Fritta',
+                text: 'Un terzo delle tagliatelle di sola acqua e semola viene fritto nell\'olio extravergine salentino: dona croccantezza e un profumo inconfondibile.',
+                fact: 'Piatto vegetale completo: unisce carboidrati antichi e proteine dei legumi.'
+              },
+              {
+                id: 'hs_3b', x: 24, y: 65, icon: '♻️',
+                title: 'Filiera Corta & Zero Sprechi',
+                text: 'Tutti gli ingredienti percorrono meno di 10 km dal campo alla tavola, sostenendo le piccole aziende agricole locali.',
+                fact: '100% ingredienti salentini tracciati.'
+              }
+            ]
+          },
+          {
+            id: 'sc_4',
+            theme: 'tradizioni',
+            title: 'La Masseria & i Muretti a Secco',
+            place: 'Corte della Masseria Storica',
+            story: 'Le masserie fortificate e i muretti a secco costruiti senza malta custodiscono la memoria collettiva del lavoro rurale: oggi diventano luoghi di accoglienza, didattica innovativa e futuro sostenibile con AgriHub.',
+            senses: ['Vista', 'Tatto', 'Udito'],
+            tags: 'Muretti a Secco UNESCO, Pietra Leccese, Masseria Didattica',
+            image: SALENTO_GALLERY[6].url,
+            hotspots: [
+              {
+                id: 'hs_4a', x: 46, y: 40, icon: '🏛️',
+                title: 'Architettura Rurale in Pietra',
+                text: 'La pietra locale isola naturalmente dal caldo estivo e racconta secoli di maestria artigiana e vita comunitaria.',
+                fact: 'L\'arte dei muretti a secco è Patrimonio Immateriale UNESCO dal 2018.'
+              },
+              {
+                id: 'hs_4b', x: 76, y: 62, icon: '🤝',
+                title: 'Dal Passato ad AgriHub',
+                text: 'Le tradizioni contadine incontrano il digitale: grazie ad AgriHub i giovani promuovono un turismo lento, inclusivo e autentico.',
+                fact: 'Progetto realizzato nel percorso didattico AgriHub.'
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let state = loadState();
+    let currentStep = 1;
+    let activeSceneIdx = 0;
+    let selectedHotspotId = null;
+    let placeMode = true;
+    let previewIdx = 0;
+    let currentAudio = null;
+    let autoPlayTimer = null;
+    let isAutoPlaying = false;
+    let showPrompter = true;
+    let aframeLoaded = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.scenes) && parsed.scenes.length) return parsed;
+        }
+      } catch (e) {}
+      return createDemoState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('⚠️ Spazio browser quasi pieno: riduci il numero di foto caricate o esporta il file .json!');
+      }
+      renderScriptPreview();
+    }
+
+    function uid(prefix) {
+      return prefix + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // =========================================================================
+    // GEMINI 3.8 NEURAL VOICE (with Web Speech fallback)
+    // =========================================================================
+    function stopVoice() {
+      if (currentAudio) {
+        try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {}
+        currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    async function speakText(text, onEnd) {
+      stopVoice();
+      if (!text || !text.trim()) { if (onEnd) onEnd(); return; }
+      const voice = document.getElementById('voice-select').value || 'Aoede';
+      try {
+        const res = await fetch(TTS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: text.slice(0, 650),
+            voice,
+            lang: 'it-IT',
+            style: 'Narratore caloroso, appassionato e naturale che presenta un tour culturale e gastronomico nel Salento.'
+          })
+        });
+        if (!res.ok) throw new Error('TTS HTTP ' + res.status);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        currentAudio = audio;
+        audio.onended = () => {
+          URL.revokeObjectURL(url);
+          if (currentAudio === audio) currentAudio = null;
+          if (onEnd) onEnd();
+        };
+        audio.onerror = () => {
+          URL.revokeObjectURL(url);
+          fallbackWebSpeech(text, onEnd);
+        };
+        await audio.play();
+      } catch (err) {
+        fallbackWebSpeech(text, onEnd);
+      }
+    }
+
+    function fallbackWebSpeech(text, onEnd) {
+      if (!('speechSynthesis' in window)) { if (onEnd) onEnd(); return; }
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'it-IT';
+        u.rate = 0.98;
+        u.onend = () => { if (onEnd) onEnd(); };
+        u.onerror = () => { if (onEnd) onEnd(); };
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        if (onEnd) onEnd();
+      }
+    }
+
+    function speakProjectIntro() {
+      const p = PLATFORMS[state.platform] || PLATFORMS.esperienze;
+      speakText(`${state.title}. ${state.slogan} Un tour virtuale realizzato da ${state.team} per promuovere ${p.name}.`);
+    }
+
+    function speakScene(scene, onEnd) {
+      if (!scene) { if (onEnd) onEnd(); return; }
+      const th = THEMES[scene.theme] || THEMES.cultivar;
+      const hsSummary = (scene.hotspots || []).map(h => `${h.title}: ${h.text}`).join(' ');
+      const full = `${scene.title}. ${th.label}. ${scene.story} ${hsSummary ? 'Punti di interesse: ' + hsSummary : ''}`;
+      speakText(full, onEnd);
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function goStep(step) {
+      currentStep = step;
+      document.querySelectorAll('.step-tab').forEach(b => b.classList.toggle('active', Number(b.dataset.step) === step));
+      document.querySelectorAll('.step-panel').forEach((p, idx) => p.classList.toggle('hidden', idx + 1 !== step));
+      if (step === 1) renderStep1();
+      if (step === 2) renderStep2();
+      if (step === 3) renderStep3();
+      if (step === 4) renderStep4();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // STEP 1: PROJECT & VIDEO SCRIPT
+    // =========================================================================
+    function buildVideoScript() {
+      const p = PLATFORMS[state.platform] || PLATFORMS.esperienze;
+      const lines = [];
+      lines.push(`🎬 [0:00 - 0:12 · APERTURA]`);
+      lines.push(`"${state.slogan || 'Scopri il Salento autentico!'}"`);
+      lines.push(`(Inquadra il titolo "${state.title}" · ${state.place} · ${state.team})`);
+      lines.push('');
+      state.scenes.forEach((sc, i) => {
+        const th = THEMES[sc.theme] || THEMES.cultivar;
+        const secStart = 12 + i * 16;
+        const secEnd = secStart + 16;
+        lines.push(`📍 [0:${String(secStart).padStart(2,'0')} - 0:${String(secEnd).padStart(2,'0')} · TAPPA ${i + 1}: ${sc.title.toUpperCase()}] (${th.icon} ${th.label})`);
+        lines.push(`Voce: "${sc.story}"`);
+        if (sc.hotspots && sc.hotspots.length) {
+          lines.push(`Azione sullo schermo: clicca su ${sc.hotspots.map(h => `${h.icon} ${h.title}`).join(' e ')}.`);
+        }
+        lines.push('');
+      });
+      lines.push(`🚀 [FINALE · CALL TO ACTION]`);
+      lines.push(`"Questo è il territorio che vogliamo raccontare: entra anche tu su ${p.name} (${p.url}) e vivi l'esperienza del Salento!"`);
+      return lines.join('\n');
+    }
+
+    function renderScriptPreview() {
+      const box = document.getElementById('video-script-preview');
+      if (box) box.textContent = buildVideoScript();
+    }
+
+    function renderStep1() {
+      const grid = document.getElementById('platform-cards');
+      grid.innerHTML = Object.values(PLATFORMS).map(p => `
+        <div class="platform-card ${state.platform === p.id ? 'selected' : ''}" data-pid="${p.id}">
+          <h3>${p.icon} ${esc(p.name)}</h3>
+          <p>${esc(p.tagline)}</p>
+          <a href="${p.url}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Apri piattaforma live ↗</a>
+        </div>
+      `).join('');
+      grid.querySelectorAll('.platform-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.platform = card.dataset.pid;
+          saveState();
+          renderStep1();
+          showToast(`✅ Piattaforma selezionata: ${PLATFORMS[state.platform].name}`);
+        });
+      });
+
+      document.getElementById('inp-tour-title').value = state.title || '';
+      document.getElementById('inp-tour-slogan').value = state.slogan || '';
+      document.getElementById('inp-tour-team').value = state.team || '';
+      document.getElementById('inp-tour-place').value = state.place || '';
+      renderScriptPreview();
+    }
+
+    // =========================================================================
+    // STEP 2: SCENES & PHOTOS
+    // =========================================================================
+    function renderSceneList() {
+      const list = document.getElementById('scene-list');
+      document.getElementById('scene-count').textContent = state.scenes.length;
+      if (activeSceneIdx >= state.scenes.length) activeSceneIdx = Math.max(0, state.scenes.length - 1);
+      list.innerHTML = state.scenes.map((sc, idx) => {
+        const th = THEMES[sc.theme] || THEMES.cultivar;
+        const fb = getFallbackForUrl(sc.image);
+        return `
+          <div class="scene-item ${idx === activeSceneIdx ? 'active' : ''}" data-idx="${idx}">
+            <img class="scene-thumb" src="${esc(sc.image)}" onerror="this.onerror=null;this.src='${fb}'" alt="" />
+            <div class="scene-meta">
+              <strong>${idx + 1}. ${esc(sc.title || 'Nuova Tappa')}</strong>
+              <span class="theme-badge ${th.cls}" style="font-size:0.68rem;margin-top:2px;">${th.icon} ${th.label.split(' ')[0]} · ${(sc.hotspots || []).length} pin</span>
+            </div>
+            <div class="scene-actions">
+              <button class="mini-icon-btn" title="Sposta su" onclick="event.stopPropagation();moveScene(${idx},-1)">↑</button>
+              <button class="mini-icon-btn" title="Sposta giù" onclick="event.stopPropagation();moveScene(${idx},1)">↓</button>
+              <button class="mini-icon-btn" title="Elimina" onclick="event.stopPropagation();deleteScene(${idx})">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      list.querySelectorAll('.scene-item').forEach(el => {
+        el.addEventListener('click', () => {
+          activeSceneIdx = Number(el.dataset.idx);
+          selectedHotspotId = null;
+          renderStep2();
+        });
+      });
+    }
+
+    function renderStep2() {
+      renderSceneList();
+      const sc = state.scenes[activeSceneIdx];
+      if (!sc) return;
+
+      document.querySelectorAll('#theme-selector .theme-opt').forEach(b => {
+        b.classList.toggle('active', b.dataset.theme === sc.theme);
+      });
+      document.getElementById('inp-scene-title').value = sc.title || '';
+      document.getElementById('inp-scene-place').value = sc.place || '';
+      document.getElementById('inp-scene-story').value = sc.story || '';
+      document.getElementById('inp-scene-tags').value = sc.tags || '';
+
+      const activeSenses = sc.senses || [];
+      document.querySelectorAll('#sense-selector .sense-chip').forEach(b => {
+        b.classList.toggle('active', activeSenses.includes(b.dataset.sense));
+      });
+
+      // Render Salento Photo Gallery
+      const grid = document.getElementById('photo-gallery-grid');
+      grid.innerHTML = SALENTO_GALLERY.map(g => `
+        <div class="photo-opt ${sc.image === g.url ? 'active' : ''}" data-url="${esc(g.url)}">
+          <img src="${esc(g.url)}" onerror="this.onerror=null;this.src='${g.fallback}'" alt="${esc(g.label)}" />
+          <span>${esc(g.label)}</span>
+        </div>
+      `).join('');
+      grid.querySelectorAll('.photo-opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+          sc.image = opt.dataset.url;
+          saveState();
+          renderStep2();
+          showToast('🖼️ Immagine aggiornata!');
+        });
+      });
+    }
+
+    function moveScene(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.scenes.length) return;
+      const [item] = state.scenes.splice(idx, 1);
+      state.scenes.splice(target, 0, item);
+      activeSceneIdx = target;
+      saveState();
+      renderStep2();
+    }
+
+    function deleteScene(idx) {
+      if (state.scenes.length <= 1) {
+        showToast('⚠️ Il tour deve avere almeno 1 tappa!');
+        return;
+      }
+      if (!confirm('Eliminare questa tappa e i suoi hotspot?')) return;
+      state.scenes.splice(idx, 1);
+      if (activeSceneIdx >= state.scenes.length) activeSceneIdx = state.scenes.length - 1;
+      saveState();
+      renderStep2();
+    }
+
+    // Resize uploaded image via Canvas to keep localStorage & HTML export lean
+    function handlePhotoUpload(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1200;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          state.scenes[activeSceneIdx].image = dataUrl;
+          saveState();
+          renderStep2();
+          showToast('📸 Foto caricata e ottimizzata!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // STEP 3: HOTSPOT VISUAL EDITOR
+    // =========================================================================
+    function renderStep3() {
+      if (activeSceneIdx >= state.scenes.length) activeSceneIdx = 0;
+      const picker = document.getElementById('hs-scene-picker');
+      picker.innerHTML = state.scenes.map((sc, i) => `<option value="${i}" ${i === activeSceneIdx ? 'selected' : ''}>Tappa ${i + 1}: ${esc(sc.title)}</option>`).join('');
+
+      const sc = state.scenes[activeSceneIdx];
+      if (!sc) return;
+      const th = THEMES[sc.theme] || THEMES.cultivar;
+      const fb = getFallbackForUrl(sc.image);
+
+      const imgEl = document.getElementById('editor-stage-img');
+      imgEl.onerror = function() { this.onerror = null; this.src = fb; };
+      imgEl.src = sc.image;
+
+      const badge = document.getElementById('editor-stage-badge');
+      badge.className = 'theme-badge ' + th.cls;
+      badge.textContent = `${th.icon} ${th.label}`;
+      document.getElementById('editor-stage-title').textContent = sc.title || 'Senza titolo';
+
+      const stage = document.getElementById('editor-stage');
+      stage.classList.toggle('placing', placeMode);
+      const toggleBtn = document.getElementById('btn-toggle-place-mode');
+      toggleBtn.textContent = placeMode ? '➕ Clicca sulla foto per aggiungere: ATTIVO' : '✋ Modalità Solo Selezione';
+      toggleBtn.className = placeMode ? 'btn btn-olive btn-sm' : 'btn btn-outline btn-sm';
+
+      const pinsLayer = document.getElementById('editor-pins-layer');
+      const hsList = sc.hotspots || [];
+      document.getElementById('hs-count-hint').textContent = `${hsList.length} hotspot inseriti in questa tappa.`;
+
+      pinsLayer.innerHTML = hsList.map(h => `
+        <button type="button" class="hs-pin ${h.id === selectedHotspotId ? 'active' : ''}" data-hid="${h.id}" style="left:${h.x}%;top:${h.y}%;">
+          <span>${h.icon || '📍'}</span>
+          <span class="hs-label-tag">${esc(h.title || 'Hotspot')}</span>
+        </button>
+      `).join('');
+
+      pinsLayer.querySelectorAll('.hs-pin').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectedHotspotId = btn.dataset.hid;
+          renderStep3();
+        });
+      });
+
+      renderHotspotInspector();
+    }
+
+    function renderHotspotInspector() {
+      const sc = state.scenes[activeSceneIdx];
+      const hs = (sc.hotspots || []).find(h => h.id === selectedHotspotId);
+      const emptyEl = document.getElementById('hs-empty-state');
+      const formEl = document.getElementById('hs-form');
+      const delBtn = document.getElementById('btn-delete-hs');
+
+      if (!hs) {
+        emptyEl.classList.remove('hidden');
+        formEl.classList.add('hidden');
+        delBtn.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      formEl.classList.remove('hidden');
+      delBtn.classList.remove('hidden');
+
+      const iconPicker = document.getElementById('hs-icon-picker');
+      iconPicker.innerHTML = HOTSPOT_ICONS.map(ic => `
+        <button type="button" class="icon-choice ${hs.icon === ic ? 'active' : ''}" data-ic="${ic}">${ic}</button>
+      `).join('');
+      iconPicker.querySelectorAll('.icon-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          hs.icon = btn.dataset.ic;
+          saveState();
+          renderStep3();
+        });
+      });
+
+      document.getElementById('inp-hs-title').value = hs.title || '';
+      document.getElementById('inp-hs-text').value = hs.text || '';
+      document.getElementById('inp-hs-fact').value = hs.fact || '';
+      document.getElementById('hs-coords-label').textContent = `Posizione: ${Math.round(hs.x)}% X · ${Math.round(hs.y)}% Y`;
+    }
+
+    function addHotspotAt(xPct, yPct) {
+      const sc = state.scenes[activeSceneIdx];
+      if (!sc.hotspots) sc.hotspots = [];
+      const defaultIcon = sc.theme === 'ricette' ? '🍝' : sc.theme === 'sensoriale' ? '👃' : sc.theme === 'tradizioni' ? '🏛️' : '🫒';
+      const newHs = {
+        id: uid('hs'),
+        x: Math.max(6, Math.min(94, Math.round(xPct))),
+        y: Math.max(12, Math.min(84, Math.round(yPct))),
+        icon: defaultIcon,
+        title: `Punto ${sc.hotspots.length + 1}`,
+        text: 'Inserisci qui il racconto o la curiosità territoriale per i visitatori...',
+        fact: ''
+      };
+      sc.hotspots.push(newHs);
+      selectedHotspotId = newHs.id;
+      saveState();
+      renderStep3();
+      showToast('📌 Hotspot posizionato! Personalizza titolo e racconto a destra.');
+    }
+
+    // =========================================================================
+    // STEP 4: INTERACTIVE PREVIEW, CINEMA MODE & VR 360
+    // =========================================================================
+    function renderStageInto(prefix, idx) {
+      const sc = state.scenes[idx];
+      if (!sc) return;
+      const th = THEMES[sc.theme] || THEMES.cultivar;
+      const fb = getFallbackForUrl(sc.image);
+
+      const img = document.getElementById(`${prefix}-stage-img`);
+      img.onerror = function() { this.onerror = null; this.src = fb; };
+      img.src = sc.image;
+
+      const badgesRow = document.getElementById(`${prefix}-badges-row`);
+      const senseChips = (sc.senses || []).map(s => `<span class="theme-badge th-sensoriale" style="background:rgba(255,255,255,0.9);">${esc(s)}</span>`).join('');
+      badgesRow.innerHTML = `<span class="theme-badge ${th.cls}">${th.icon} ${th.label}</span>` +
+        (sc.place ? `<span class="theme-badge" style="background:rgba(20,14,10,0.72);color:#fef3c7;border:1px solid rgba(253,224,71,0.4);">📍 ${esc(sc.place)}</span>` : '') +
+        senseChips;
+
+      document.getElementById(`${prefix}-stage-title`).textContent = sc.title || '';
+      document.getElementById(`${prefix}-stage-story`).textContent = sc.story || '';
+
+      const popup = document.getElementById(`${prefix}-hs-popup`);
+      popup.classList.add('hidden');
+
+      const pinsLayer = document.getElementById(`${prefix}-pins-layer`);
+      pinsLayer.innerHTML = (sc.hotspots || []).map(h => `
+        <button type="button" class="hs-pin" data-hid="${h.id}" style="left:${h.x}%;top:${h.y}%;">
+          <span>${h.icon || '📍'}</span>
+          <span class="hs-label-tag">${esc(h.title)}</span>
+        </button>
+      `).join('');
+
+      pinsLayer.querySelectorAll('.hs-pin').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const hs = (sc.hotspots || []).find(item => item.id === btn.dataset.hid);
+          if (!hs) return;
+          openHotspotPopup(prefix, hs);
+        });
+      });
+    }
+
+    function openHotspotPopup(prefix, hs) {
+      const popup = document.getElementById(`${prefix}-hs-popup`);
+      popup.innerHTML = `
+        <div class="hs-popup-head">
+          <h4>${hs.icon || '📍'} ${esc(hs.title)}</h4>
+          <button type="button" class="mini-icon-btn" onclick="document.getElementById('${prefix}-hs-popup').classList.add('hidden')">✕</button>
+        </div>
+        <p>${esc(hs.text)}</p>
+        ${hs.fact ? `<div class="hs-popup-fact">🌿 ${esc(hs.fact)}</div>` : ''}
+        <button type="button" class="btn btn-olive btn-sm" id="${prefix}-popup-speak">🔊 Ascolta con Voce AI</button>
+      `;
+      popup.classList.remove('hidden');
+      document.getElementById(`${prefix}-popup-speak`).addEventListener('click', () => {
+        speakText(`${hs.title}. ${hs.text} ${hs.fact || ''}`);
+      });
+    }
+
+    function renderStep4() {
+      if (previewIdx >= state.scenes.length) previewIdx = 0;
+      const p = PLATFORMS[state.platform] || PLATFORMS.esperienze;
+      document.getElementById('preview-tour-heading').textContent = state.title || 'Anteprima del Tour';
+      document.getElementById('preview-tour-sub').textContent = `${state.team} · ${state.place} · Promozione ${p.name}`;
+
+      const pills = document.getElementById('preview-menu-pills');
+      pills.innerHTML = state.scenes.map((sc, i) => {
+        const th = THEMES[sc.theme] || THEMES.cultivar;
+        return `<button type="button" class="menu-pill ${i === previewIdx ? 'active' : ''}" data-i="${i}">${th.icon} ${i + 1}. ${esc(sc.title)}</button>`;
+      }).join('');
+      pills.querySelectorAll('.menu-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          previewIdx = Number(btn.dataset.i);
+          stopVoice();
+          renderStep4();
+        });
+      });
+
+      renderStageInto('preview', previewIdx);
+    }
+
+    function stepPreview(dir) {
+      previewIdx = (previewIdx + dir + state.scenes.length) % state.scenes.length;
+      stopVoice();
+      renderStep4();
+    }
+
+    // CINEMA / REGIA VIDEO MODE
+    function openCinemaMode() {
+      previewIdx = 0;
+      isAutoPlaying = false;
+      document.getElementById('cinema-modal').classList.remove('hidden');
+      updateCinemaView();
+    }
+
+    function closeCinemaMode() {
+      stopAutoPlay();
+      stopVoice();
+      document.getElementById('cinema-modal').classList.add('hidden');
+    }
+
+    function updateCinemaView() {
+      const p = PLATFORMS[state.platform] || PLATFORMS.esperienze;
+      const sc = state.scenes[previewIdx];
+      document.getElementById('cinema-brand').textContent = `🎬 ${state.title}`;
+      document.getElementById('cinema-step-indicator').textContent = `Tappa ${previewIdx + 1} / ${state.scenes.length}`;
+      const cta = document.getElementById('cinema-platform-cta');
+      cta.href = p.url;
+      cta.textContent = `${p.icon} Apri ${p.name} ↗`;
+
+      renderStageInto('cinema', previewIdx);
+
+      const prompterText = previewIdx === 0
+        ? `[APERTURA] "${state.slogan}" — ${sc.story}`
+        : previewIdx === state.scenes.length - 1
+          ? `${sc.story} — [FINALE] "Scopri il nostro territorio su ${p.name}!"`
+          : sc.story;
+      document.getElementById('cinema-teleprompter-text').textContent = prompterText;
+      document.getElementById('cinema-teleprompter').classList.toggle('hidden', !showPrompter);
+    }
+
+    function stopAutoPlay() {
+      isAutoPlaying = false;
+      clearTimeout(autoPlayTimer);
+      document.getElementById('btn-cinema-autoplay').textContent = '▶️ Avvia Auto-Tour + Voce AI';
+    }
+
+    function runAutoPlayStep() {
+      if (!isAutoPlaying) return;
+      updateCinemaView();
+      const sc = state.scenes[previewIdx];
+      speakScene(sc, () => {
+        if (!isAutoPlaying) return;
+        if (previewIdx < state.scenes.length - 1) {
+          autoPlayTimer = setTimeout(() => {
+            previewIdx++;
+            runAutoPlayStep();
+          }, 1400);
+        } else {
+          stopAutoPlay();
+          showToast('🎬 Auto-Tour completato!');
+        }
+      });
+    }
+
+    // META QUEST WEBXR 360 MODE (lazy-loads A-Frame only on demand)
+    function ensureAFrame(cb) {
+      if (aframeLoaded || window.AFRAME) { aframeLoaded = true; cb(); return; }
+      const s = document.createElement('script');
+      s.src = 'https://aframe.io/releases/1.6.0/aframe.min.js';
+      s.onload = () => { aframeLoaded = true; cb(); };
+      s.onerror = () => showToast('⚠️ Impossibile caricare A-Frame VR (verifica connessione).');
+      document.head.appendChild(s);
+    }
+
+    function openVR() {
+      document.getElementById('vr-modal').classList.remove('hidden');
+      document.getElementById('vr-mount').innerHTML = '<div style="color:#fef3c7;padding:40px;text-align:center;">🥽 Caricamento ambiente WebXR 360° per Meta Quest...</div>';
+      ensureAFrame(() => renderVRScene());
+    }
+
+    function renderVRScene() {
+      const sc = state.scenes[previewIdx] || state.scenes[0];
+      const th = THEMES[sc.theme] || THEMES.cultivar;
+      document.getElementById('vr-scene-label').textContent = `${th.icon} ${sc.title}`;
+      const cards = (sc.hotspots || []).slice(0, 4).map((h, i) => {
+        const angle = (-45 + i * 30) * (Math.PI / 180);
+        const r = 4.2;
+        const x = (Math.sin(angle) * r).toFixed(2);
+        const z = (-Math.cos(angle) * r).toFixed(2);
+        const rotY = (45 - i * 30);
+        const safeT = (h.title || '').replace(/"/g, "'");
+        const safeB = (h.text || '').slice(0, 120).replace(/"/g, "'");
+        return `
+          <a-entity position="${x} 1.65 ${z}" rotation="0 ${rotY} 0">
+            <a-plane width="2.1" height="1.05" color="#1c140e" opacity="0.88" material="shader:flat"></a-plane>
+            <a-text value="${safeT}\n\n${safeB}" align="center" width="1.95" color="#fef3c7" position="0 0 0.02"></a-text>
+          </a-entity>
+        `;
+      }).join('');
+
+      const safeTitle = (sc.title || '').replace(/"/g, "'");
+      const safeImg = sc.image;
+      document.getElementById('vr-mount').innerHTML = `
+        <a-scene embedded vr-mode-ui="enabled: true" style="width:100%;height:100%;">
+          <a-sky src="${safeImg}" rotation="0 -90 0"></a-sky>
+          <a-entity position="0 3.1 -4.4">
+            <a-plane width="4.4" height="0.72" color="#365314" opacity="0.9"></a-plane>
+            <a-text value="${safeTitle}" align="center" width="4.1" color="#fffbeb" position="0 0 0.02"></a-text>
+          </a-entity>
+          ${cards}
+          <a-entity camera look-controls wasd-controls position="0 1.6 0">
+            <a-cursor color="#fde047"></a-cursor>
+          </a-entity>
+        </a-scene>
+      `;
+    }
+
+    function vrStep(dir) {
+      previewIdx = (previewIdx + dir + state.scenes.length) % state.scenes.length;
+      renderVRScene();
+    }
+
+    function closeVR() {
+      stopVoice();
+      document.getElementById('vr-mount').innerHTML = '';
+      document.getElementById('vr-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // STANDALONE HTML TOUR EXPORTER (1-CLICK SHAREABLE STUDENT DELIVERABLE)
+    // =========================================================================
+    function exportStandaloneHTML() {
+      const p = PLATFORMS[state.platform] || PLATFORMS.esperienze;
+      const tourData = JSON.stringify({
+        ...state,
+        platformInfo: p,
+        themes: THEMES
+      }).replace(/</g, '\\u003c');
+
+      const scOpen = '<sc' + 'ript>';
+      const scClose = '</sc' + 'ript>';
+      const html = `<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(state.title)} — Tour Virtuale AgriHub</title>
+  <style>
+    :root{--bg:#faf6ef;--ink:#231811;--olive:#365314;--terra:#9a3412;--border:#e5dacb;}
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+    .hero{background:linear-gradient(135deg,#231811,#365314 55%,#9a3412);color:#fffbeb;padding:18px 20px;border-bottom:4px solid #d97706}
+    .in{max-width:1120px;margin:0 auto}
+    h1{margin:6px 0;font-family:Georgia,serif;font-size:clamp(1.4rem,3vw,2.1rem)}
+    .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(253,224,71,.45);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:700;color:#fef3c7}
+    .wrap{max-width:1120px;margin:0 auto;padding:18px}
+    .menu{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .mbtn{padding:8px 14px;border-radius:999px;border:1.5px solid var(--border);background:#fff;font-weight:700;font-size:.84rem;cursor:pointer}
+    .mbtn.active{background:var(--olive);color:#fff;border-color:var(--olive)}
+    .stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#1c140e;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+    .stage img{width:100%;height:100%;object-fit:cover;display:block}
+    .grad{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,14,10,.35),transparent 30%,transparent 60%,rgba(20,14,10,.82))}
+    .cap{position:absolute;left:18px;right:18px;bottom:16px;color:#fffbeb}
+    .cap h2{margin:4px 0;font-family:Georgia,serif}
+    .cap p{margin:0;font-size:.9rem;color:#fef3c7;max-width:740px}
+    .pin{position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:#fffbeb;border:3px solid #d97706;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+    .pin:hover{transform:translate(-50%,-50%) scale(1.15);border-color:var(--olive)}
+    .tag{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:rgba(20,14,10,.88);color:#fffbeb;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;white-space:nowrap}
+    .pop{position:absolute;right:16px;top:16px;width:min(350px,calc(100% - 32px));background:rgba(255,253,249,.97);border:2px solid #d97706;border-radius:14px;padding:14px;box-shadow:0 14px 36px rgba(0,0,0,.35);z-index:10}
+    .pop.hidden{display:none}
+    .btn{padding:8px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:.84rem}
+    .btn-olive{background:var(--olive);color:#fff}.btn-gold{background:#d97706;color:#fff}
+    .cta{margin-top:18px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  </style>
+</head>
+<body>
+  <header class="hero"><div class="in">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span class="pill">🌿 Tour Virtuale AgriHub · ${esc(state.place)}</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="speakCur()">🔊 Voce AI Tappa</button>
+        <a class="btn btn-olive" href="${p.url}" target="_blank" rel="noopener">${p.icon} Visita ${esc(p.name)} ↗</a>
+      </div>
+    </div>
+    <h1>${esc(state.title)}</h1>
+    <p style="margin:0;color:#fef3c7;">${esc(state.slogan)} — <em>${esc(state.team)}</em></p>
+  </div></header>
+  <main class="wrap">
+    <div id="menu" class="menu"></div>
+    <div class="stage">
+      <img id="s-img" alt="" />
+      <div class="grad"></div>
+      <div id="pins"></div>
+      <div id="pop" class="pop hidden"></div>
+      <div class="cap">
+        <div id="s-meta" style="font-size:.8rem;color:#fde047;font-weight:700;"></div>
+        <h2 id="s-title"></h2>
+        <p id="s-story"></p>
+      </div>
+    </div>
+    <div class="cta">
+      <div>
+        <strong>${p.icon} Scopri di più su ${esc(p.name)}</strong><br/>
+        <span style="font-size:.84rem;color:#6b5a4e;">${esc(p.tagline)}</span>
+      </div>
+      <a class="btn btn-olive" href="${p.url}" target="_blank" rel="noopener">Esplora ${esc(p.name)} ↗</a>
+    </div>
+  </main>
+  ${scOpen}
+    const TOUR = ${tourData};
+    let idx = 0, aud = null;
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    function stopV(){if(aud){try{aud.pause();}catch(e){}aud=null;}if('speechSynthesis'in window)try{speechSynthesis.cancel();}catch(e){}}
+    async function speak(txt){
+      stopV();
+      try{
+        const r = await fetch('${TTS_ENDPOINT}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt.slice(0,650),voice:'Aoede',lang:'it-IT',style:'Narratore caloroso e naturale di un tour culturale salentino.'})});
+        if(!r.ok) throw 0;
+        const u = URL.createObjectURL(await r.blob()); aud = new Audio(u); aud.play();
+      }catch(e){ if('speechSynthesis'in window){const u=new SpeechSynthesisUtterance(txt);u.lang='it-IT';speechSynthesis.speak(u);} }
+    }
+    function speakCur(){const sc=TOUR.scenes[idx]; speak(sc.title+'. '+sc.story);}
+    function render(){
+      const sc = TOUR.scenes[idx];
+      const th = TOUR.themes[sc.theme] || {icon:'🌿',label:'Salento'};
+      document.getElementById('menu').innerHTML = TOUR.scenes.map((s,i)=>'<button class="mbtn '+(i===idx?'active':'')+'" onclick="idx='+i+';stopV();render()">'+(TOUR.themes[s.theme]?.icon||'📍')+' '+(i+1)+'. '+esc(s.title)+'</button>').join('');
+      document.getElementById('s-img').src = sc.image;
+      document.getElementById('s-meta').textContent = th.icon+' '+th.label + (sc.place?' · 📍 '+sc.place:'') + (sc.tags?' · 🌾 '+sc.tags:'');
+      document.getElementById('s-title').textContent = sc.title;
+      document.getElementById('s-story').textContent = sc.story;
+      document.getElementById('pop').classList.add('hidden');
+      document.getElementById('pins').innerHTML = (sc.hotspots||[]).map((h,hi)=>'<button class="pin" style="left:'+h.x+'%;top:'+h.y+'%" onclick="openHs('+hi+')">'+(h.icon||'📍')+'<span class="tag">'+esc(h.title)+'</span></button>').join('');
+    }
+    function openHs(hi){
+      const h = (TOUR.scenes[idx].hotspots||[])[hi]; if(!h) return;
+      const p = document.getElementById('pop');
+      p.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:start;"><strong>'+(h.icon||'📍')+' '+esc(h.title)+'</strong><button onclick="document.getElementById(\\'pop\\').classList.add(\\'hidden\\')" style="border:none;background:none;cursor:pointer;font-size:1rem;">✕</button></div><p style="font-size:.86rem;margin:8px 0;">'+esc(h.text)+'</p>'+(h.fact?'<div style="background:#ecfccb;padding:6px 9px;border-radius:6px;font-size:.78rem;margin-bottom:8px;">🌿 '+esc(h.fact)+'</div>':'')+'<button class="btn btn-olive" onclick="speak(TOUR.scenes[idx].hotspots['+hi+'].title+\\'. \\'+TOUR.scenes[idx].hotspots['+hi+'].text)">🔊 Ascolta</button>';
+      p.classList.remove('hidden');
+    }
+    render();
+  ${scClose}
+</body>
+</html>`;
+
+      const slug = (state.title || 'tour_agrihub').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'tour_agrihub';
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${slug}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast(`🌐 Tour autonomo "${slug}.html" scaricato!`);
+    }
+
+    function exportProjectJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'progetto_tour_agrihub.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast('💾 Progetto salvato (.json)!');
+    }
+
+    function importProjectJSON(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.scenes) || !parsed.scenes.length) throw new Error('Invalid');
+          state = parsed;
+          activeSceneIdx = 0;
+          previewIdx = 0;
+          selectedHotspotId = null;
+          saveState();
+          goStep(currentStep);
+          showToast('📂 Progetto caricato con successo!');
+        } catch (e) {
+          showToast('❌ File JSON non valido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // WIRE ALL EVENTS
+    // =========================================================================
+    document.querySelectorAll('#stepper .step-tab').forEach(btn => {
+      btn.addEventListener('click', () => goStep(Number(btn.dataset.step)));
+    });
+
+    // Step 1 inputs
+    ['inp-tour-title', 'inp-tour-slogan', 'inp-tour-team', 'inp-tour-place'].forEach(id => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        const key = id.replace('inp-tour-', '');
+        state[key] = e.target.value;
+        saveState();
+      });
+    });
+
+    document.getElementById('btn-copy-script').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(buildVideoScript());
+        showToast('📋 Script Regia Video copiato negli appunti!');
+      } catch (e) {
+        showToast('Seleziona e copia il testo dal riquadro scuro.');
+      }
+    });
+
+    document.getElementById('btn-load-demo').addEventListener('click', () => {
+      if (!confirm('Ripristinare il template demo completo del Salento (4 tappe)?')) return;
+      state = createDemoState();
+      activeSceneIdx = 0;
+      previewIdx = 0;
+      selectedHotspotId = null;
+      saveState();
+      renderStep1();
+      showToast('🔄 Template Demo Salento ripristinato!');
+    });
+
+    document.getElementById('btn-new-blank').addEventListener('click', () => {
+      if (!confirm('Creare un nuovo tour vuoto da zero?')) return;
+      state = {
+        platform: state.platform || 'esperienze',
+        title: 'Il Nostro Tour AgriHub',
+        slogan: 'Scopri i sapori, i profumi e le tradizioni del Salento!',
+        team: 'Team Studenti AgriHub',
+        place: 'Salento',
+        scenes: [{
+          id: uid('sc'),
+          theme: 'cultivar',
+          title: 'Tappa 1 · Le Nostre Cultivar Storiche',
+          place: 'Campagna Salentina',
+          story: 'Descrivi qui il punto di partenza del tuo percorso nel territorio...',
+          senses: ['Vista', 'Olfatto'],
+          tags: 'Grano Senatore Cappelli, Olio EVO',
+          image: SALENTO_GALLERY[1].url,
+          hotspots: []
+        }]
+      };
+      activeSceneIdx = 0;
+      previewIdx = 0;
+      selectedHotspotId = null;
+      saveState();
+      goStep(2);
+      showToast('✨ Nuovo tour vuoto pronto!');
+    });
+
+    // Step 2 events
+    document.getElementById('btn-add-scene').addEventListener('click', () => {
+      const themeOrder = ['cultivar', 'sensoriale', 'ricette', 'tradizioni'];
+      const nextTheme = themeOrder[state.scenes.length % themeOrder.length];
+      const imgPick = nextTheme === 'ricette' ? SALENTO_GALLERY[4].url : nextTheme === 'sensoriale' ? SALENTO_GALLERY[2].url : nextTheme === 'tradizioni' ? SALENTO_GALLERY[6].url : SALENTO_GALLERY[1].url;
+      state.scenes.push({
+        id: uid('sc'),
+        theme: nextTheme,
+        title: `Tappa ${state.scenes.length + 1} · ${THEMES[nextTheme].label}`,
+        place: state.place || 'Salento',
+        story: THEME_PROMPTS[nextTheme],
+        senses: ['Vista', 'Olfatto'],
+        tags: '',
+        image: imgPick,
+        hotspots: []
+      });
+      activeSceneIdx = state.scenes.length - 1;
+      saveState();
+      renderStep2();
+      showToast('➕ Nuova tappa aggiunta!');
+    });
+
+    document.querySelectorAll('#theme-selector .theme-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.scenes[activeSceneIdx].theme = btn.dataset.theme;
+        saveState();
+        renderStep2();
+      });
+    });
+
+    document.querySelectorAll('#sense-selector .sense-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sc = state.scenes[activeSceneIdx];
+        if (!sc.senses) sc.senses = [];
+        const s = btn.dataset.sense;
+        const i = sc.senses.indexOf(s);
+        if (i >= 0) sc.senses.splice(i, 1); else sc.senses.push(s);
+        saveState();
+        renderStep2();
+      });
+    });
+
+    ['inp-scene-title', 'inp-scene-place', 'inp-scene-story', 'inp-scene-tags'].forEach(id => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        const key = id.replace('inp-scene-', '');
+        state.scenes[activeSceneIdx][key] = e.target.value;
+        saveState();
+        if (key === 'title') renderSceneList();
+      });
+    });
+
+    document.getElementById('btn-scene-template-hint').addEventListener('click', () => {
+      const sc = state.scenes[activeSceneIdx];
+      sc.story = THEME_PROMPTS[sc.theme] || THEME_PROMPTS.cultivar;
+      saveState();
+      renderStep2();
+      showToast('✨ Testo guida inserito: personalizzalo con le tue parole!');
+    });
+
+    document.getElementById('inp-photo-upload').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handlePhotoUpload(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    // Step 3 events
+    document.getElementById('hs-scene-picker').addEventListener('change', (e) => {
+      activeSceneIdx = Number(e.target.value);
+      selectedHotspotId = null;
+      renderStep3();
+    });
+
+    document.getElementById('btn-toggle-place-mode').addEventListener('click', () => {
+      placeMode = !placeMode;
+      renderStep3();
+    });
+
+    document.getElementById('editor-stage').addEventListener('click', (e) => {
+      if (!placeMode) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+      const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+      addHotspotAt(xPct, yPct);
+    });
+
+    document.getElementById('btn-add-hs-center').addEventListener('click', () => addHotspotAt(50, 50));
+
+    ['inp-hs-title', 'inp-hs-text', 'inp-hs-fact'].forEach(id => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        const sc = state.scenes[activeSceneIdx];
+        const hs = (sc.hotspots || []).find(h => h.id === selectedHotspotId);
+        if (!hs) return;
+        const key = id.replace('inp-hs-', '');
+        hs[key] = e.target.value;
+        saveState();
+        if (key === 'title') {
+          const pinTag = document.querySelector(`#editor-pins-layer [data-hid="${hs.id}"] .hs-label-tag`);
+          if (pinTag) pinTag.textContent = hs.title || 'Hotspot';
+        }
+      });
+    });
+
+    document.getElementById('btn-delete-hs').addEventListener('click', () => {
+      const sc = state.scenes[activeSceneIdx];
+      sc.hotspots = (sc.hotspots || []).filter(h => h.id !== selectedHotspotId);
+      selectedHotspotId = null;
+      saveState();
+      renderStep3();
+      showToast('🗑️ Hotspot rimosso.');
+    });
+
+    document.getElementById('btn-test-hs-voice').addEventListener('click', () => {
+      const sc = state.scenes[activeSceneIdx];
+      const hs = (sc.hotspots || []).find(h => h.id === selectedHotspotId);
+      if (hs) speakText(`${hs.title}. ${hs.text} ${hs.fact || ''}`);
+    });
+
+    // Step 4 & Topbar events
+    document.getElementById('btn-speak-scene').addEventListener('click', () => speakScene(state.scenes[previewIdx]));
+    document.getElementById('btn-launch-cinema').addEventListener('click', openCinemaMode);
+    document.getElementById('btn-top-cinema').addEventListener('click', openCinemaMode);
+    document.getElementById('btn-launch-vr').addEventListener('click', openVR);
+    document.getElementById('btn-export-html').addEventListener('click', exportStandaloneHTML);
+    document.getElementById('btn-top-export').addEventListener('click', exportStandaloneHTML);
+    document.getElementById('btn-export-json').addEventListener('click', exportProjectJSON);
+    document.getElementById('inp-import-json').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) importProjectJSON(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    // Cinema controls
+    document.getElementById('btn-cinema-close').addEventListener('click', closeCinemaMode);
+    document.getElementById('btn-cinema-prev').addEventListener('click', () => {
+      stopAutoPlay(); stopVoice();
+      previewIdx = (previewIdx - 1 + state.scenes.length) % state.scenes.length;
+      updateCinemaView();
+    });
+    document.getElementById('btn-cinema-next').addEventListener('click', () => {
+      stopAutoPlay(); stopVoice();
+      previewIdx = (previewIdx + 1) % state.scenes.length;
+      updateCinemaView();
+    });
+    document.getElementById('btn-cinema-toggle-prompter').addEventListener('click', (e) => {
+      showPrompter = !showPrompter;
+      e.target.textContent = showPrompter ? '📺 Teleprompter: ON' : '📺 Teleprompter: OFF';
+      document.getElementById('cinema-teleprompter').classList.toggle('hidden', !showPrompter);
+    });
+    document.getElementById('btn-cinema-autoplay').addEventListener('click', () => {
+      if (isAutoPlaying) {
+        stopAutoPlay(); stopVoice();
+      } else {
+        isAutoPlaying = true;
+        document.getElementById('btn-cinema-autoplay').textContent = '⏹️ Ferma Auto-Tour';
+        runAutoPlayStep();
+      }
+    });
+
+    // INIT
+    goStep(1);
+  </script>
+</body>
+</html>
