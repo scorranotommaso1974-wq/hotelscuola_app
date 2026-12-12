@@ -3717,6 +3717,111 @@
     $('btn-rda-draft').onclick = () => submitRda(false);
     if ($('btn-rda-clear-scorta')) $('btn-rda-clear-scorta').onclick = clearRdaScortaLink;
 
+    // Ponte Economato PMS <-> Salento SimulaMarket & BancaScuola
+    const SIM_MARKET_API = 'https://salento-simulamarket.vercel.app/api/market';
+    let simMarketCache = { aziende: [], catalogo: [] };
+
+    if ($('btn-sim-eco-load')) {
+      $('btn-sim-eco-load').onclick = async () => {
+        const cls = ($('sim-eco-classe')?.value || 'SALENTO40').trim().toUpperCase();
+        const msg = $('sim-eco-msg');
+        if (msg) msg.textContent = `⏳ Caricamento catalogo SimulaMarket (${cls})...`;
+        try {
+          const r = await fetch(SIM_MARKET_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'load_workspace', codice_classe: cls })
+          });
+          const data = await r.json();
+          if (!r.ok) throw new Error(data.error || 'Errore connessione SimulaMarket');
+          simMarketCache = { aziende: data.aziende || [], catalogo: data.catalogo || [] };
+          const azMap = Object.fromEntries(simMarketCache.aziende.map((a) => [a.id, a]));
+          if (!simMarketCache.catalogo.length) {
+            if (msg) msg.textContent = `⚠️ Nessun prodotto in "${cls}". Su SimulaMarket → Console Docente clicca "🌱 Crea 8 Aziende Demo Salento + UE".`;
+            if ($('sim-eco-body')) $('sim-eco-body').classList.add('hidden');
+            return;
+          }
+          $('sim-eco-prod').innerHTML = simMarketCache.catalogo.map((p) => {
+            const s = azMap[p.azienda_id];
+            return `<option value="${p.id}">${esc(s ? s.ragione_sociale : 'Produttore')} — ${esc(p.titolo)} (€ ${Number(p.prezzo_netto).toFixed(2)} + IVA ${p.aliquota_iva}% / ${esc(p.unita_misura)})</option>`;
+          }).join('');
+
+          const resortName = (state.activeResort?.nome || '').toLowerCase();
+          const hotelsFirst = [...simMarketCache.aziende].sort((a, b) => {
+            const aMatch = resortName && a.ragione_sociale.toLowerCase().includes(resortName.slice(0, 6)) ? -2 : (a.settore === 'HOTEL' ? -1 : 0);
+            const bMatch = resortName && b.ragione_sociale.toLowerCase().includes(resortName.slice(0, 6)) ? -2 : (b.settore === 'HOTEL' ? -1 : 0);
+            return aMatch - bMatch;
+          });
+          $('sim-eco-buyer').innerHTML = hotelsFirst
+            .map((a) => `<option value="${a.id}">${esc(a.ragione_sociale)} [SDI ${esc(a.codice_sdi)}]</option>`)
+            .join('');
+
+          if ($('sim-eco-body')) $('sim-eco-body').classList.remove('hidden');
+          if (msg) msg.textContent = `✅ Caricati ${simMarketCache.catalogo.length} prodotti da ${simMarketCache.aziende.length} aziende (${cls}).`;
+        } catch (err) {
+          if (msg) msg.textContent = '❌ ' + err.message;
+        }
+      };
+    }
+
+    if ($('btn-sim-eco-apply')) {
+      $('btn-sim-eco-apply').onclick = async () => {
+        const prodId = $('sim-eco-prod')?.value;
+        const buyerId = $('sim-eco-buyer')?.value;
+        const qty = Math.max(1, Number($('sim-eco-qty')?.value) || 1);
+        const pag = $('sim-eco-pag')?.value || 'BONIFICO';
+        const emitSdi = Boolean($('sim-eco-emit-sdi')?.checked);
+        const prod = simMarketCache.catalogo.find((p) => p.id === prodId);
+        const seller = prod ? simMarketCache.aziende.find((a) => a.id === prod.azienda_id) : null;
+        const buyer = simMarketCache.aziende.find((a) => a.id === buyerId);
+        if (!prod || !seller) return toast('Seleziona un prodotto dal catalogo SimulaMarket.', 'err');
+
+        const isUe = buyer && seller.paese !== buyer.paese;
+        const aliq = isUe ? 0 : Number(prod.aliquota_iva);
+        const imp = Math.round(qty * Number(prod.prezzo_netto) * 100) / 100;
+        let sdiRef = '';
+
+        if (emitSdi && buyer && buyer.id !== seller.id) {
+          const btn = $('btn-sim-eco-apply');
+          btn.disabled = true;
+          btn.textContent = '⏳ Invio SDI...';
+          try {
+            const cls = ($('sim-eco-classe')?.value || 'SALENTO40').trim().toUpperCase();
+            const r = await fetch(SIM_MARKET_API, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'create_order_and_invoice',
+                codice_classe: cls,
+                emittente_id: seller.id,
+                destinatario_id: buyer.id,
+                modalita_pagamento: pag,
+                righe: [{ descrizione: prod.titolo, qta: qty, prezzo_netto: prod.prezzo_netto, aliquota_iva: aliq }]
+              })
+            });
+            const data = await r.json();
+            if (!r.ok) throw new Error(data.error || 'Errore emissione SDI');
+            sdiRef = ` [SDI ${data.documento.numero_formattato} · ${pag}]`;
+            toast(`📡 Ordine trasmesso su SimulaMarket! Fattura ${data.documento.numero_formattato} emessa.`, 'ok');
+          } catch (err) {
+            toast('Avviso SimulaMarket: ' + err.message, 'err');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '🛒 Compila RdA & Ordina';
+          }
+        }
+
+        if ($('rda-data') && !$('rda-data').value) $('rda-data').value = todayISO(0);
+        if ($('rda-reparto')) $('rda-reparto').value = prod.categoria === 'AGROALIMENTARE' ? 'Cucina & F&B' : 'Front Desk & Amministrazione';
+        if ($('rda-fornitore')) $('rda-fornitore').value = `${seller.ragione_sociale} (P.IVA ${seller.p_iva})`;
+        if ($('rda-desc')) $('rda-desc').value = `${prod.titolo} — Q.tà ${qty} ${prod.unita_misura}${sdiRef}`;
+        if ($('rda-imponibile')) $('rda-imponibile').value = imp.toFixed(2);
+        if ($('rda-iva')) $('rda-iva').value = String([0, 4, 10, 22].includes(aliq) ? aliq : 10);
+        updateRdaPreview();
+        toast(`✅ RdA precompilata (€ ${imp.toFixed(2)} + IVA ${aliq}%). Conferma ora per inviarla in Prima Nota ContaScuola!`, 'ok');
+      };
+    }
+
     // Magazzino Scorte, Par Stock & Punto di Riordino (Alta Stagione)
     if ($('scorte-stagione')) $('scorte-stagione').onchange = renderMagazzinoScorte;
     if ($('scorte-filter-reparto')) $('scorte-filter-reparto').onchange = renderMagazzinoScorte;

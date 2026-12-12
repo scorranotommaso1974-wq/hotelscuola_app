@@ -665,6 +665,54 @@
             <div class="info-banner">
               <strong>Ponte Nativo Ciclo Passivo:</strong> ogni acquisto inviato da Economato compare istantaneamente nella <strong>Prima Nota di ContaScuola</strong> pronto per la registrazione in Partita Doppia!
             </div>
+
+            <!-- PONTE MARKETPLACE SALENTO SIMULAMARKET -->
+            <div style="background:#f0fdfa;border:1.5px solid #5eead4;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <strong style="font-size:0.88rem;color:#115e59;">🏪 Ordina direttamente dai Produttori di Salento SimulaMarket</strong>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input id="sim-eco-classe" type="text" value="SALENTO40" placeholder="Classe Market" style="width:120px;padding:5px 8px;font-size:0.8rem;" />
+                  <button type="button" id="btn-sim-eco-load" class="btn btn-outline btn-sm">🔄 Carica Catalogo</button>
+                </div>
+              </div>
+              <div id="sim-eco-body" class="hidden">
+                <div class="form-grid" style="margin-bottom:8px;">
+                  <div class="field" style="margin:0;">
+                    <label for="sim-eco-prod">Prodotto / Azienda Agricola SimulaMarket</label>
+                    <select id="sim-eco-prod"></select>
+                  </div>
+                  <div class="field" style="margin:0;">
+                    <label for="sim-eco-buyer">Acquirente su SimulaMarket (per Fattura SDI)</label>
+                    <select id="sim-eco-buyer"></select>
+                  </div>
+                </div>
+                <div class="form-grid" style="margin-bottom:8px;">
+                  <div class="field" style="margin:0;">
+                    <label for="sim-eco-qty">Quantità</label>
+                    <input id="sim-eco-qty" type="number" min="1" value="5" />
+                  </div>
+                  <div class="field" style="margin:0;">
+                    <label for="sim-eco-pag">Pagamento concordato (BancaScuola)</label>
+                    <select id="sim-eco-pag">
+                      <option value="BONIFICO">💸 Bonifico SEPA (15 gg)</option>
+                      <option value="RIBA_30">📄 Ri.Ba. 30 gg (Portafoglio Ri.Ba.)</option>
+                      <option value="RIBA_60">📄 Ri.Ba. 60 gg</option>
+                      <option value="SDD">🔁 SDD (ex RID)</option>
+                      <option value="CARTA_POS">💳 Carta Aziendale / POS</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                  <label style="font-size:0.78rem;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input id="sim-eco-emit-sdi" type="checkbox" checked />
+                    <span>Emetti anche Fattura Elettronica SDI progressiva su SimulaMarket</span>
+                  </label>
+                  <button type="button" id="btn-sim-eco-apply" class="btn btn-primary btn-sm">🛒 Compila RdA &amp; Ordina</button>
+                </div>
+              </div>
+              <div id="sim-eco-msg" style="font-size:0.78rem;color:#0f766e;margin-top:4px;">Clicca <strong>🔄 Carica Catalogo</strong> per sfogliare i produttori agricoli, frantoi e partner UE di Salento SimulaMarket.</div>
+            </div>
+
             <form id="form-rda">
               <input id="rda-scorta-id" type="hidden" value="" />
               <input id="rda-scorta-qty" type="hidden" value="" />
@@ -704,6 +752,7 @@
                     <option value="4">4% (Beni prima necessità)</option>
                     <option value="10" selected>10% (Alimentari / Servizi)</option>
                     <option value="22">22% (Aliquota ordinaria)</option>
+                    <option value="0">0% (Intra-UE Art. 41 / Esente)</option>
                   </select>
                 </div>
               </div>
