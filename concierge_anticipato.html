@@ -76,8 +76,6 @@
     .btn-ghost:hover { background: rgba(255,255,255,0.24); }
     .btn-primary { background: var(--brand); color: #fff; }
     .btn-primary:hover { background: var(--brand-dark); }
-    .btn-olive { background: var(--olive); color: #fff; }
-    .btn-olive:hover { filter: brightness(1.1); }
     .btn-calm { background: var(--calm); color: #fff; }
     .btn-calm:hover { filter: brightness(1.1); }
     .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
@@ -106,17 +104,14 @@
     .card-title { margin: 0 0 4px; font-size: 1.12rem; font-weight: 800; }
     .card-sub { margin: 0 0 14px; font-size: 0.84rem; color: var(--muted); }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    @media (max-width: 820px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } }
 
     label.field-label {
       display: block; font-size: 0.82rem; font-weight: 700;
       color: #334155; margin-bottom: 6px;
     }
-    select, input[type="text"], input[type="number"] {
+    select, input[type="text"] {
       width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
       border-radius: 10px; font-size: 0.9rem; font-family: inherit; background: #fff;
     }
@@ -186,13 +181,11 @@
       font-size: 0.76rem; font-weight: 800; background: #fef3c7; color: #92400e;
     }
 
-    /* MAP */
     #salento-map {
       width: 100%; height: 390px; border-radius: 14px;
       border: 1px solid var(--border); z-index: 1; background: #e2e8f0;
     }
 
-    /* TABS */
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .tab-btn {
       padding: 9px 15px; border-radius: 10px; border: 1.5px solid var(--border);
@@ -201,7 +194,6 @@
     .tab-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
     .hidden { display: none !important; }
 
-    /* STOP CARDS */
     .day-header {
       display: flex; align-items: center; justify-content: space-between;
       background: var(--surface-soft); border-left: 4px solid var(--brand);
@@ -232,11 +224,8 @@
       background: var(--calm-bg); border: 1px solid var(--calm-border);
       font-size: 0.8rem; color: #1e3a8a;
     }
-    .sensory-grid {
-      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px;
-    }
+    .sensory-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 
-    /* SOCIAL STORY */
     .story-step {
       display: flex; gap: 12px; align-items: flex-start;
       background: #fff; border: 1.5px solid var(--calm-border);
@@ -248,7 +237,6 @@
       justify-content: center; flex-shrink: 0;
     }
 
-    /* QUOTE TABLE */
     .quote-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     .quote-table th, .quote-table td {
       padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left;
@@ -260,7 +248,6 @@
       background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 14px;
       padding: 15px; margin-bottom: 14px;
     }
-
     .cloud-box {
       background: #f0fdfa; border: 1.5px solid #5eead4; border-radius: 14px;
       padding: 16px; margin-top: 14px;
@@ -289,13 +276,13 @@
       </div>
     </div>
     <div class="topbar-right">
-      <div class="lang-group" role="group" aria-label="Lingua">
+      <div class="lang-group" role="group" aria-label="Language">
         <button class="lang-btn active" data-lang="IT">🇮🇹 IT</button>
         <button class="lang-btn" data-lang="EN">🇬🇧 EN</button>
         <button class="lang-btn" data-lang="ES">🇪🇸 ES</button>
       </div>
-      <a href="/" class="btn btn-ghost btn-sm">← Torna al PMS</a>
-      <button id="btn-print" class="btn btn-ghost btn-sm">🖨️ Stampa Guida</button>
+      <a href="/" class="btn btn-ghost btn-sm" data-i18n="btn_back_pms">← Torna al PMS</a>
+      <button id="btn-print" class="btn btn-ghost btn-sm" data-i18n="btn_print">🖨️ Stampa Guida</button>
     </div>
   </header>
 
@@ -303,60 +290,44 @@
     <section class="hero">
       <div class="hero-eyebrow" data-i18n="hero_eyebrow">✨ Pre-Arrival Concierge · Modello Resort Salento · Comfort &amp; Privacy-by-Design</div>
       <h1 data-i18n="hero_h1">Progetta il soggiorno perfetto prima ancora dell'arrivo</h1>
-      <p data-i18n="hero_p">
-        Seleziona i gusti della famiglia, attiva se desideri la <strong>Modalità Soggiorno Quiete &amp; Comfort Sensoriale</strong> (fasce orarie calme, tavolo in saletta tranquilla al ristorante, Guida Visiva pre-arrivo — <em>senza mai raccogliere dati sanitari né diagnosi, Art. 9 GDPR</em>) e genera un itinerario reale su mappa collegato ad <strong>Agri-Hub Esperienze</strong>, <strong>Agri-Hub Inclusione</strong> e <strong>Tenuta Mezzana</strong>, con Rent-a-Car o Transfer NCC privato.
-      </p>
+      <p data-i18n-html="hero_p"></p>
       <div class="hero-links no-print">
-        <a href="https://agrihub-esperienze.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">🌿 Apri Agri-Hub Esperienze ↗</a>
-        <a href="https://agrihub-inclusione.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">🧩 Apri Agri-Hub Inclusione ↗</a>
-        <a href="/menu_tenuta_vr.html" class="btn btn-ghost btn-sm">🌾 Menu VR Tenuta Mezzana</a>
-        <a href="/speaking_concierge.html" class="btn btn-ghost btn-sm">🎙️ Speaking ES/EN Concierge</a>
+        <a href="https://agrihub-esperienze.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" data-i18n="link_exp">🌿 Apri Agri-Hub Esperienze ↗</a>
+        <a href="https://agrihub-inclusione.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" data-i18n="link_inc">🧩 Apri Agri-Hub Inclusione ↗</a>
+        <a href="/menu_tenuta_vr.html" class="btn btn-ghost btn-sm" data-i18n="link_tenuta">🌾 Menu VR Tenuta Mezzana</a>
+        <a href="/speaking_concierge.html" class="btn btn-ghost btn-sm" data-i18n="link_speaking">🎙️ Speaking ES/EN Concierge</a>
       </div>
     </section>
 
     <!-- STEP 1: PROFILAZIONE PRE-ARRIVO -->
     <section class="card no-print">
       <h2 class="card-title" data-i18n="s1_title">1. Profilazione Ospite &amp; Passioni (Pre-Arrival)</h2>
-      <p class="card-sub" data-i18n="s1_sub">Scegli la struttura di soggiorno, la durata e gli interessi della famiglia: l'itinerario e le distanze su mappa si aggiornano in tempo reale.</p>
+      <p class="card-sub" data-i18n="s1_sub"></p>
 
       <div class="grid-3">
         <div>
-          <label class="field-label" for="sel-base" data-i18n="lbl_base">🏨 Struttura di partenza (Base)</label>
-          <select id="sel-base">
-            <option value="ugento">Resort Costa Ionica — Ugento / Torre San Giovanni</option>
-            <option value="mancaversa">Hotel I Delfini — Marina di Mancaversa</option>
-            <option value="mezzana">Agriturismo Tenuta Mezzana — Cutrofiano</option>
-            <option value="taviano">Dimora Storica — Taviano (Centro Agri-Hub)</option>
-          </select>
+          <label class="field-label" for="sel-base" data-i18n="lbl_base"></label>
+          <select id="sel-base"></select>
         </div>
         <div>
-          <label class="field-label" for="sel-group" data-i18n="lbl_group">👨‍👩‍👧‍👦 Chi viaggia</label>
-          <select id="sel-group">
-            <option value="famiglia">Famiglia con bambini / ragazzi</option>
-            <option value="coppia">Coppia (Slow &amp; Gourmet)</option>
-            <option value="amici">Gruppo di amici</option>
-            <option value="senior">Gruppo Senior / Accessibile</option>
-          </select>
+          <label class="field-label" for="sel-group" data-i18n="lbl_group"></label>
+          <select id="sel-group"></select>
         </div>
         <div>
-          <label class="field-label" for="sel-days" data-i18n="lbl_days">📅 Durata soggiorno</label>
-          <select id="sel-days">
-            <option value="2">Weekend breve (2 giorni)</option>
-            <option value="4" selected>Mini-Vacanza Salento (4 giorni)</option>
-            <option value="6">Settimana Completa (6 giorni)</option>
-          </select>
+          <label class="field-label" for="sel-days" data-i18n="lbl_days"></label>
+          <select id="sel-days"></select>
         </div>
       </div>
 
       <div style="margin-top:14px;">
-        <label class="field-label" data-i18n="lbl_passions">💛 Gusti e passioni della famiglia (seleziona uno o più temi)</label>
+        <label class="field-label" data-i18n="lbl_passions"></label>
         <div class="chip-grid" id="passion-chips">
-          <button type="button" class="chip selected" data-tag="sensoriale">🌿 Percorsi Sensoriali &amp; Natura Calma</button>
-          <button type="button" class="chip selected" data-tag="gourmet">🌾 Masserie, Olio EVO &amp; Cucina Km 0</button>
-          <button type="button" class="chip selected" data-tag="fiori">🌸 Cultivar Storiche &amp; Fiori di Taviano</button>
-          <button type="button" class="chip" data-tag="raccolta">🧺 Raccolta in Campo &amp; Presidi Slow Food</button>
-          <button type="button" class="chip selected" data-tag="mare">🏖️ Calette Calme &amp; Sentieri verso lo Ionio</button>
-          <button type="button" class="chip" data-tag="vino">🍷 Vigneti ad Alberello &amp; Apicoltura</button>
+          <button type="button" class="chip selected" data-tag="sensoriale" data-i18n="tag_sensoriale"></button>
+          <button type="button" class="chip selected" data-tag="gourmet" data-i18n="tag_gourmet"></button>
+          <button type="button" class="chip selected" data-tag="fiori" data-i18n="tag_fiori"></button>
+          <button type="button" class="chip" data-tag="raccolta" data-i18n="tag_raccolta"></button>
+          <button type="button" class="chip selected" data-tag="mare" data-i18n="tag_mare"></button>
+          <button type="button" class="chip" data-tag="vino" data-i18n="tag_vino"></button>
         </div>
       </div>
 
@@ -364,44 +335,38 @@
       <div class="calm-box active" id="calm-box">
         <div class="calm-toggle-row" id="calm-toggle-row">
           <div style="flex:1;min-width:240px;">
-            <div style="font-weight:800;font-size:0.96rem;color:#1e3a8a;" data-i18n="calm_title">
-              🌿 Modalità Soggiorno Quiete &amp; Comfort Sensoriale (Bassi Stimoli)
-            </div>
-            <div style="font-size:0.81rem;color:#334155;margin-top:2px;" data-i18n="calm_desc">
-              Preferenze di ospitalità pensate per chiunque desideri calma, prevedibilità e ambienti poco affollati: fasce orarie protette 08:00–10:30, scheda ambientale pre-arrivo, tavolo in saletta tranquilla al ristorante e Guida Visiva passo-passo.
-            </div>
+            <div style="font-weight:800;font-size:0.96rem;color:#1e3a8a;" data-i18n="calm_title"></div>
+            <div style="font-size:0.81rem;color:#334155;margin-top:2px;" data-i18n="calm_desc"></div>
           </div>
           <div class="switch-pill" id="calm-switch" role="switch" aria-checked="true" tabindex="0"></div>
         </div>
 
-        <div style="margin-top:10px;padding:9px 12px;border-radius:10px;background:#ffffff;border:1px solid #bfdbfe;font-size:0.78rem;color:#1e3a8a;">
-          🔒 <strong>Privacy-by-Design (Art. 5 &amp; Art. 9 GDPR):</strong> l'hotel <strong>non richiede mai diagnosi, certificazioni né dati sanitari</strong>. Questa sezione raccoglie esclusivamente <strong>preferenze di comfort e accoglienza</strong> (spazi tranquilli, orari calmi, anteprima del programma), valide per qualsiasi ospite o famiglia.
-        </div>
+        <div style="margin-top:10px;padding:9px 12px;border-radius:10px;background:#ffffff;border:1px solid #bfdbfe;font-size:0.78rem;color:#1e3a8a;" data-i18n-html="gdpr_notice"></div>
 
         <div class="calm-checks" id="calm-checks">
           <label class="calm-check">
-            <input type="checkbox" class="care-opt" value="Tavolo riservato in saletta tranquilla / meno affollata al ristorante" checked />
-            <span><strong>🍽️ Tavolo in saletta tranquilla</strong><br /><span style="color:#64748b;">Lontano dal passaggio cucina e da tavoli rumorosi</span></span>
+            <input type="checkbox" class="care-opt" data-care-key="quiet_table" checked />
+            <span data-i18n-html="care_quiet_table"></span>
           </label>
           <label class="calm-check">
-            <input type="checkbox" class="care-opt" value="Menu inviato in anticipo con opzione piatti semplici / ingredienti separati" checked />
-            <span><strong>📋 Menu conosciuto in anticipo</strong><br /><span style="color:#64748b;">Elenco piatti semplici per cenare in totale serenità</span></span>
+            <input type="checkbox" class="care-opt" data-care-key="advance_menu" checked />
+            <span data-i18n-html="care_advance_menu"></span>
           </label>
           <label class="calm-check">
-            <input type="checkbox" class="care-opt" value="Fasce orarie calme (Quiet Hours 08:00-10:30) senza ressa né caldo" checked />
-            <span><strong>🔇 Fasce orarie calme (08:00–10:30)</strong><br /><span style="color:#64748b;">Visite prima del picco sonoro e dell'affollamento</span></span>
+            <input type="checkbox" class="care-opt" data-care-key="quiet_hours" checked />
+            <span data-i18n-html="care_quiet_hours"></span>
           </label>
           <label class="calm-check">
-            <input type="checkbox" class="care-opt" value="Spostamenti esclusivamente privati (zero navette di gruppo / zero attese)" checked />
-            <span><strong>🚘 Solo spostamenti privati</strong><br /><span style="color:#64748b;">Stesso autista NCC o auto dedicata, niente attese in gruppo</span></span>
+            <input type="checkbox" class="care-opt" data-care-key="private_transfers" checked />
+            <span data-i18n-html="care_private_transfers"></span>
           </label>
           <label class="calm-check">
-            <input type="checkbox" class="care-opt" value="Check-in rapido in camera / Zero fila alla reception" checked />
-            <span><strong>🔑 Check-in diretto senza fila</strong><br /><span style="color:#64748b;">Accoglienza discreta in saletta riservata o in camera</span></span>
+            <input type="checkbox" class="care-opt" data-care-key="direct_checkin" checked />
+            <span data-i18n-html="care_direct_checkin"></span>
           </label>
           <label class="calm-check">
-            <input type="checkbox" class="care-opt" value="Kit Comfort & Quiete in camera (cuffie antirumore su richiesta + programma visivo)" checked />
-            <span><strong>🎧 Kit Comfort &amp; Quiete in camera</strong><br /><span style="color:#64748b;">Cuffie antirumore su richiesta + programma visivo stampato</span></span>
+            <input type="checkbox" class="care-opt" data-care-key="comfort_kit" checked />
+            <span data-i18n-html="care_comfort_kit"></span>
           </label>
         </div>
       </div>
@@ -409,34 +374,34 @@
 
     <!-- STEP 2: MOBILITA & SERVIZI CONCIERGE -->
     <section class="card no-print">
-      <h2 class="card-title" data-i18n="s2_title">2. Mobilità Dedicata &amp; Servizi Extra Concierge (→ Maincourante)</h2>
-      <p class="card-sub" data-i18n="s2_sub">Scegli come raggiungere le tappe: il sistema calcola automaticamente il preventivo dei servizi ancillari collegabili al conto camera del PMS.</p>
+      <h2 class="card-title" data-i18n="s2_title"></h2>
+      <p class="card-sub" data-i18n="s2_sub"></p>
 
       <div class="grid-3" id="mob-grid">
         <div class="mob-card" data-mob="own" data-price="0">
-          <div style="font-weight:800;">🚗 Auto Propria</div>
-          <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">Itinerari con parcheggi comodi vicini agli ingressi e navigazione diretta Google Maps.</div>
-          <span class="mob-price">€ 0 · Incluso</span>
+          <div style="font-weight:800;" data-i18n="mob_own_title"></div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;" data-i18n="mob_own_desc"></div>
+          <span class="mob-price" data-i18n="mob_own_price"></span>
         </div>
         <div class="mob-card" data-mob="rent_suv" data-price="68">
-          <div style="font-weight:800;">🚙 Rent-a-Car Familiare (SUV / Station)</div>
-          <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">Consegna diretta in hotel, seggiolino/climatizzazione bi-zona, copertura Kasko inclusa.</div>
-          <span class="mob-price">€ 68 / giorno</span>
+          <div style="font-weight:800;" data-i18n="mob_rent_title"></div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;" data-i18n="mob_rent_desc"></div>
+          <span class="mob-price" data-i18n="mob_rent_price"></span>
         </div>
         <div class="mob-card selected" data-mob="ncc_private" data-price="95">
-          <div style="font-weight:800;">🚐 Transfer NCC Privato Dedicato</div>
-          <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">Stesso autista porta-a-porta per i tour, zero attese, pausa flessibile in qualsiasi momento. <strong>Ideale per massimo comfort e quiete</strong>.</div>
-          <span class="mob-price">€ 95 / giornata tour</span>
+          <div style="font-weight:800;" data-i18n="mob_ncc_title"></div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;" data-i18n-html="mob_ncc_desc"></div>
+          <span class="mob-price" data-i18n="mob_ncc_price"></span>
         </div>
       </div>
 
       <div style="margin-top:12px;">
-        <label class="field-label">✨ Servizi Extra Concierge opzionali</label>
+        <label class="field-label" data-i18n="lbl_extras"></label>
         <div class="chip-grid" id="extra-chips">
-          <button type="button" class="chip selected" data-extra="airport" data-cost="120" data-iva="10">✈️ Transfer Privato A/R Brindisi (€ 120)</button>
-          <button type="button" class="chip selected" data-extra="agropia" data-cost="35" data-iva="22">🌵 Lab Privato Agropia / Sensoriale Famiglia (€ 35)</button>
-          <button type="button" class="chip" data-extra="degustazione" data-cost="60" data-iva="10">🌾 Pranzo Km 0 Tenuta Mezzana — Saletta Quieta (€ 60)</button>
-          <button type="button" class="chip" data-extra="ebike" data-cost="48" data-iva="22">🚲 Noleggio 2 E-Bike con seggiolino (€ 48)</button>
+          <button type="button" class="chip selected" data-extra="airport" data-cost="120" data-iva="10" data-i18n="ex_airport"></button>
+          <button type="button" class="chip selected" data-extra="agropia" data-cost="35" data-iva="22" data-i18n="ex_agropia"></button>
+          <button type="button" class="chip" data-extra="degustazione" data-cost="60" data-iva="10" data-i18n="ex_mezzana"></button>
+          <button type="button" class="chip" data-extra="ebike" data-cost="48" data-iva="22" data-i18n="ex_ebike"></button>
         </div>
       </div>
     </section>
@@ -445,54 +410,45 @@
     <section class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
         <div>
-          <h2 class="card-title" id="plan-heading">🗺️ Il Tuo Itinerario Personalizzato nel Salento</h2>
-          <div style="font-size:0.83rem;color:var(--muted);" id="plan-subheading">Generato in tempo reale dai percorsi di Agri-Hub Esperienze, Agri-Hub Inclusione e Tenuta Mezzana.</div>
+          <h2 class="card-title" id="plan-heading"></h2>
+          <div style="font-size:0.83rem;color:var(--muted);" id="plan-subheading"></div>
         </div>
         <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btn-speak-plan" class="btn btn-calm btn-sm">🔊 Ascolta Riassunto Calmo</button>
-          <button id="btn-stop-voice" class="btn btn-outline btn-sm">⏹️ Stop Voce</button>
+          <button id="btn-speak-plan" class="btn btn-calm btn-sm" data-i18n="btn_speak_plan"></button>
+          <button id="btn-stop-voice" class="btn btn-outline btn-sm" data-i18n="btn_stop_voice"></button>
         </div>
       </div>
 
       <div id="salento-map"></div>
-      <div style="font-size:0.76rem;color:var(--muted);margin:6px 0 14px;" id="map-caption">
-        📍 Clicca sui pin numerati sulla mappa per vedere i dettagli della tappa e aprire subito il percorso reale su Google Maps.
-      </div>
+      <div style="font-size:0.76rem;color:var(--muted);margin:6px 0 14px;" data-i18n="map_caption"></div>
 
       <div class="tabs no-print">
-        <button class="tab-btn active" data-tab="itinerario">📅 Itinerario &amp; Schede Ambientali</button>
-        <button class="tab-btn" data-tab="storia">📖 Guida Visiva Passo-Passo (Pre-Arrivo)</button>
-        <button class="tab-btn" data-tab="pms">🏨 Memo Reception/Sala &amp; Preventivo Maincourante</button>
+        <button class="tab-btn active" data-tab="itinerario" data-i18n="tab_itinerario"></button>
+        <button class="tab-btn" data-tab="storia" data-i18n="tab_storia"></button>
+        <button class="tab-btn" data-tab="pms" data-i18n="tab_pms"></button>
       </div>
 
-      <!-- TAB 1: ITINERARIO -->
       <div id="tab-itinerario"></div>
-
-      <!-- TAB 2: GUIDA VISIVA -->
       <div id="tab-storia" class="hidden"></div>
-
-      <!-- TAB 3: MEMO OPERATIVO & PREVENTIVO PMS -->
       <div id="tab-pms" class="hidden"></div>
     </section>
 
     <!-- STEP 4: SALVATAGGIO CLOUD DOCENTE -->
     <section class="card no-print">
-      <h2 class="card-title">🎓 Consegna Piano Concierge al Cloud Docente (HotelScuola PMS)</h2>
-      <p class="card-sub">
-        Sei uno studente di 3ª Turismo? Salva questo piano personalizzato nella Console Docente (verranno registrate solo preferenze di comfort, le tappe Agri-Hub e il valore dei servizi extra per la Maincourante — zero dati sensibili Art. 9 GDPR).
-      </p>
+      <h2 class="card-title" data-i18n="s4_title"></h2>
+      <p class="card-sub" data-i18n="s4_sub"></p>
       <div class="cloud-box">
         <div class="grid-3">
           <div>
-            <label class="field-label" for="inp-cls">Codice Classe</label>
+            <label class="field-label" for="inp-cls" data-i18n="lbl_cls"></label>
             <input id="inp-cls" type="text" placeholder="Es. DEVITI-3A" />
           </div>
           <div>
-            <label class="field-label" for="inp-stud">Codice Studente</label>
+            <label class="field-label" for="inp-stud" data-i18n="lbl_stud"></label>
             <input id="inp-stud" type="text" placeholder="Es. 3A-07" />
           </div>
           <div style="display:flex;align-items:flex-end;">
-            <button id="btn-save-cloud" class="btn btn-primary" style="width:100%;">🚀 Invia Piano al Cloud Docente</button>
+            <button id="btn-save-cloud" class="btn btn-primary" style="width:100%;" data-i18n="btn_save_cloud"></button>
           </div>
         </div>
         <div id="cloud-fb" class="fb hidden"></div>
@@ -506,16 +462,93 @@
     let currentLang = 'IT';
     let calmMode = true;
     let selectedMob = 'ncc_private';
+    let selectedBaseKey = 'ugento';
+    let selectedGroupKey = 'famiglia';
+    let selectedDaysVal = '4';
     let mapInstance = null;
     let mapLayerGroup = null;
     let activeAudio = null;
     const ttsCache = new Map();
 
     const BASES = {
-      ugento: { name: 'Resort Costa Ionica (Ugento / Torre San Giovanni)', lat: 39.888, lng: 18.116 },
-      mancaversa: { name: 'Hotel I Delfini (Marina di Mancaversa)', lat: 39.972, lng: 18.048 },
-      mezzana: { name: 'Agriturismo Tenuta Mezzana (Cutrofiano)', lat: 39.961, lng: 18.203 },
-      taviano: { name: 'Dimora Storica (Taviano — Hub Salento)', lat: 39.983, lng: 18.087 }
+      ugento: {
+        lat: 39.888, lng: 18.116,
+        name: {
+          IT: 'Resort Costa Ionica — Ugento / Torre San Giovanni',
+          EN: 'Ionian Coast Resort — Ugento / Torre San Giovanni',
+          ES: 'Resort Costa Jónica — Ugento / Torre San Giovanni'
+        }
+      },
+      mancaversa: {
+        lat: 39.972, lng: 18.048,
+        name: {
+          IT: 'Hotel I Delfini — Marina di Mancaversa',
+          EN: 'Hotel I Delfini — Marina di Mancaversa',
+          ES: 'Hotel I Delfini — Marina di Mancaversa'
+        }
+      },
+      mezzana: {
+        lat: 39.961, lng: 18.203,
+        name: {
+          IT: 'Agriturismo Tenuta Mezzana — Cutrofiano',
+          EN: 'Tenuta Mezzana Farmhouse — Cutrofiano',
+          ES: 'Agroturismo Tenuta Mezzana — Cutrofiano'
+        }
+      },
+      taviano: {
+        lat: 39.983, lng: 18.087,
+        name: {
+          IT: 'Dimora Storica — Taviano (Centro Agri-Hub)',
+          EN: 'Historic Residence — Taviano (Agri-Hub Center)',
+          ES: 'Residencia Histórica — Taviano (Centro Agri-Hub)'
+        }
+      }
+    };
+
+    const GROUP_OPTIONS = {
+      famiglia: { IT: 'Famiglia con bambini / ragazzi', EN: 'Family with children / teens', ES: 'Familia con niños / jóvenes' },
+      coppia:   { IT: 'Coppia (Slow & Gourmet)', EN: 'Couple (Slow & Gourmet)', ES: 'Pareja (Slow & Gourmet)' },
+      amici:    { IT: 'Gruppo di amici', EN: 'Group of friends', ES: 'Grupo de amigos' },
+      senior:   { IT: 'Gruppo Senior / Accessibile', EN: 'Senior / Accessible Group', ES: 'Grupo Senior / Accesible' }
+    };
+
+    const DAY_OPTIONS = {
+      '2': { IT: 'Weekend breve (2 giorni)', EN: 'Short Weekend (2 days)', ES: 'Fin de semana corto (2 días)' },
+      '4': { IT: 'Mini-Vacanza Salento (4 giorni)', EN: 'Salento Mini-Break (4 days)', ES: 'Mini-Vacaciones Salento (4 días)' },
+      '6': { IT: 'Settimana Completa (6 giorni)', EN: 'Full Week (6 days)', ES: 'Semana Completa (6 días)' }
+    };
+
+    const CARE_LABELS = {
+      quiet_table: {
+        IT: 'Tavolo riservato in saletta tranquilla / meno affollata al ristorante',
+        EN: 'Reserved table in a quieter, less crowded dining room',
+        ES: 'Mesa reservada en una sala tranquila y menos concurrida del restaurante'
+      },
+      advance_menu: {
+        IT: 'Menu inviato in anticipo con opzione piatti semplici / ingredienti separati',
+        EN: 'Advance menu preview with simple dishes / separated ingredients option',
+        ES: 'Menú enviado con antelación con opción de platos sencillos / ingredientes separados'
+      },
+      quiet_hours: {
+        IT: 'Fasce orarie calme (Quiet Hours 08:00–10:30) senza ressa né caldo',
+        EN: 'Quiet Hours (08:00–10:30) avoiding peak heat and crowds',
+        ES: 'Franjas tranquilas (Quiet Hours 08:00–10:30) sin calor ni aglomeraciones'
+      },
+      private_transfers: {
+        IT: 'Spostamenti esclusivamente privati (zero navette di gruppo / zero attese)',
+        EN: 'Private transfers only (no crowded group shuttles or waiting queues)',
+        ES: 'Traslados exclusivamente privados (sin autobuses de grupo ni esperas)'
+      },
+      direct_checkin: {
+        IT: 'Check-in diretto senza fila in saletta riservata o in camera',
+        EN: 'Queue-free direct check-in in a quiet lounge or straight to room',
+        ES: 'Check-in directo sin colas en sala reservada o en la habitación'
+      },
+      comfort_kit: {
+        IT: 'Kit Comfort & Quiete in camera (cuffie antirumore su richiesta + programma visivo)',
+        EN: 'In-room Comfort & Quiet Kit (noise-reducing headphones on request + printed visual guide)',
+        ES: 'Kit Confort y Calma en la habitación (auriculares antirruido bajo petición + guía visual)'
+      }
     };
 
     const CATALOGO_TAPPE = [
@@ -525,10 +558,10 @@
         tags: ['sensoriale', 'fiori'],
         calmScore: 10,
         lat: 39.970, lng: 18.080,
-        durata: '2 ore · 1,5 km pianeggiante',
+        durata: { IT: '2 ore · 1,5 km pianeggiante', EN: '2 hrs · 1.5 km flat path', ES: '2 h · 1,5 km llano' },
         foto: 'https://tevlgufdcqshlbvwfhey.supabase.co/storage/v1/object/public/agri.assets/20260404_130240.jpg',
         url: 'https://agrihub-esperienze.vercel.app/vie',
-        urlLabel: 'Agri-Hub Esperienze · Via dei Sensi',
+        urlLabel: { IT: 'Agri-Hub Esperienze · Via dei Sensi', EN: 'Agri-Hub Esperienze · Sensory Trail', ES: 'Agri-Hub Esperienze · Ruta de los Sentidos' },
         title: {
           IT: 'Via dei Sensi — Percorso Accessibile & Giardino Sensoriale',
           EN: 'The Sensory Trail — Accessible Path & Sensory Garden',
@@ -537,15 +570,27 @@
         desc: {
           IT: 'Percorso breve, pianeggiante e senza barriere tra stazioni dedicate al tatto (terra rossa, foglie di salvia e rosmarino), profumi mediterranei e ascolto lento del vento tra gli ulivi. Ponte diretto con Agri-Hub Inclusione.',
           EN: 'Short, flat, barrier-free route featuring tactile stations (red earth, sage and rosemary), Mediterranean aromas, and calm soundscapes. Directly linked to Agri-Hub Inclusione.',
-          ES: 'Recorrido corto, llano y sin barreras con estaciones táctiles, aromas mediterráneos y escucha tranquila del viento entre olivos. Conectado con Agri-Hub Inclusione.'
+          ES: 'Recorrido corto, llano y sin barreras con estaciones táctiles (tierra roja, salvia y romero), aromas mediterráneos y escucha tranquila del viento entre olivos. Conectado con Agri-Hub Inclusione.'
         },
         sensory: {
-          rumore: 'Molto Basso (natura calma)',
-          luce: 'Ombra naturale / mattina dolce',
-          folla: 'Bassissima · Piccolo gruppo o solo famiglia',
-          fascia: '08:00 – 10:30 (prima del caldo e delle cicale)',
-          quiete: 'Panchine all’ombra del pergolato ogni 300 m',
-          routine: '5 passi prevedibili: osservo → tocco la terra → annuso le erbe → ascolto → pausa calma.'
+          IT: {
+            rumore: 'Molto Basso (natura calma)', luce: 'Ombra naturale / mattina dolce',
+            folla: 'Bassissima · Piccolo gruppo o solo famiglia', fascia: '08:00 – 10:30 (prima del caldo e delle cicale)',
+            quiete: 'Panchine all’ombra del pergolato ogni 300 m',
+            routine: '5 passi prevedibili: osservo → tocco la terra → annuso le erbe → ascolto → pausa calma.'
+          },
+          EN: {
+            rumore: 'Very Low (calm nature)', luce: 'Natural shade / soft morning light',
+            folla: 'Very Low · Private family or small group', fascia: '08:00 – 10:30 (before peak heat & cicadas)',
+            quiete: 'Shaded pergola benches every 300 m',
+            routine: '5 predictable steps: observe → touch soil → smell herbs → listen → calm rest.'
+          },
+          ES: {
+            rumore: 'Muy Bajo (naturaleza tranquila)', luce: 'Sombra natural / luz suave de mañana',
+            folla: 'Muy Baja · Solo familia o grupo reducido', fascia: '08:00 – 10:30 (antes del calor y las cigarras)',
+            quiete: 'Bancos a la sombra de la pérgola cada 300 m',
+            routine: '5 pasos previsibles: observo → toco la tierra → huelo hierbas → escucho → pausa.'
+          }
         }
       },
       {
@@ -554,27 +599,39 @@
         tags: ['sensoriale', 'gourmet', 'raccolta'],
         calmScore: 10,
         lat: 39.981, lng: 18.088,
-        durata: '2 ore · Laboratorio protetto',
+        durata: { IT: '2 ore · Laboratorio protetto', EN: '2 hrs · Quiet structured workshop', ES: '2 h · Taller tranquilo' },
         foto: 'https://tevlgufdcqshlbvwfhey.supabase.co/storage/v1/object/public/agri.assets/fico%20d%20india%20in%20fiore.jpg',
         url: 'https://agrihub-inclusione.vercel.app/agropia',
-        urlLabel: 'Agri-Hub Inclusione · Filiera Agropia',
+        urlLabel: { IT: 'Agri-Hub Inclusione · Filiera Agropia', EN: 'Agri-Hub Inclusione · Agropia Workshop', ES: 'Agri-Hub Inclusione · Taller Agropia' },
         title: {
-          IT: 'Agropia — Laboratorio Inclusivo del Fico d’India & Routine Ordinata',
-          EN: 'Agropia — Inclusive Prickly Pear & Calm Craft Workshop',
-          ES: 'Agropia — Taller Inclusivo del Higo Chumbo y Rutina Tranquila'
+          IT: 'Agropia — Laboratorio del Fico d’India & Routine Ordinata',
+          EN: 'Agropia — Prickly Pear Craft & Structured Calm Workshop',
+          ES: 'Agropia — Taller del Higo Chumbo y Rutina Tranquila'
         },
         desc: {
-          IT: 'Laboratorio agricolo-sociale a Taviano basato sui punti di forza: etichettatura precisa con QR Code, creazione di saponi naturali alle pale di Opuntia e assaggio della marmellata artigianale in ambiente strutturato e accogliente.',
-          EN: 'Inclusive farm workshop in Taviano built around strengths: QR passport labelling, natural soap craft, and artisanal jam tasting in a structured, welcoming space.',
-          ES: 'Taller agro-social en Taviano en un entorno tranquilo y estructurado: etiquetado con código QR, jabón natural artesanal y degustación de mermelada.'
+          IT: 'Laboratorio agricolo-sociale a Taviano: etichettatura precisa con QR Code, creazione di saponi naturali alle pale di Opuntia e assaggio della marmellata artigianale in un ambiente climatizzato, ordinato e accogliente.',
+          EN: 'Social-agricultural workshop in Taviano: QR passport labelling, natural Opuntia soap craft, and artisanal jam tasting in a quiet, air-conditioned, structured space.',
+          ES: 'Taller agro-social en Taviano: etiquetado preciso con código QR, jabón natural de Opuntia y degustación de mermelada artesanal en un entorno climatizado y tranquilo.'
         },
         sensory: {
-          rumore: 'Basso (ambiente interno climatizzato e ordinato)',
-          luce: 'Diffusa, zero abbagliamento',
-          folla: 'Riservato su appuntamento alla singola famiglia',
-          fascia: '09:30 – 11:30',
-          quiete: 'Angolo lettura/pausa adiacente al laboratorio',
-          routine: 'Attività chiare a sequenza visiva: guanti → scelta vasetto → etichetta QR → pausa.'
+          IT: {
+            rumore: 'Basso (ambiente interno climatizzato e ordinato)', luce: 'Diffusa, zero abbagliamento',
+            folla: 'Riservato su appuntamento alla singola famiglia', fascia: '09:30 – 11:30',
+            quiete: 'Angolo lettura/pausa adiacente al laboratorio',
+            routine: 'Attività chiare a sequenza visiva: guanti → scelta vasetto → etichetta QR → pausa.'
+          },
+          EN: {
+            rumore: 'Low (quiet air-conditioned indoor space)', luce: 'Soft diffused lighting, no glare',
+            folla: 'Private family booking by appointment', fascia: '09:30 – 11:30',
+            quiete: 'Dedicated quiet rest corner next to the workshop',
+            routine: 'Clear visual sequence: gloves → pick jar → apply QR label → rest break.'
+          },
+          ES: {
+            rumore: 'Bajo (interior climatizado y ordenado)', luce: 'Luz difusa sin deslumbramiento',
+            folla: 'Reserva privada para una sola familia', fascia: '09:30 – 11:30',
+            quiete: 'Rincón de lectura y pausa junto al taller',
+            routine: 'Secuencia visual clara: guantes → elegir tarro → etiqueta QR → descanso.'
+          }
         }
       },
       {
@@ -583,27 +640,39 @@
         tags: ['gourmet', 'sensoriale'],
         calmScore: 9,
         lat: 39.961, lng: 18.203,
-        durata: '2h 30 · Orto + Pranzo Km 0',
+        durata: { IT: '2h 30 · Orto + Pranzo Km 0', EN: '2h 30 · Garden + Zero-Km Lunch', ES: '2h 30 · Huerto + Comida Km 0' },
         foto: 'https://tevlgufdcqshlbvwfhey.supabase.co/storage/v1/object/public/agri.assets/20260404_132223.jpg',
         url: '/menu_tenuta_vr.html',
-        urlLabel: 'Menu VR Interattivo · Tenuta Mezzana',
+        urlLabel: { IT: 'Menu VR Interattivo · Tenuta Mezzana', EN: 'Interactive VR Menu · Tenuta Mezzana', ES: 'Menú VR Interactivo · Tenuta Mezzana' },
         title: {
           IT: 'Tenuta Mezzana (Cutrofiano) — Cucina Contadina Km 0 & Saletta Quiete',
-          EN: 'Tenuta Mezzana (Cutrofiano) — Zero-Km Farm Kitchen & Quiet Dining Room',
+          EN: 'Tenuta Mezzana (Cutrofiano) — Zero-Km Farm Kitchen & Quiet Room',
           ES: 'Tenuta Mezzana (Cutrofiano) — Cocina Km 0 y Comedor Tranquilo'
         },
         desc: {
-          IT: 'Agriturismo autentico con grano, olio, vino e verdure di produzione propria (tria con ceci, fave e cicorie, ortaggi del campo). Su richiesta del Concierge: tavolo riservato in saletta silenziosa e anteprima visiva del menu prima di arrivare.',
-          EN: 'Authentic farmhouse serving home-grown wheat, olive oil, wine, and vegetables. Via Pre-Arrival Concierge: private quiet-room table and advance visual menu preview.',
-          ES: 'Agroturismo auténtico con trigo, aceite, vino y verduras propias. Con el Concierge Anticipado: mesa en sala tranquila y menú visual enviado con antelación.'
+          IT: 'Agriturismo autentico con grano, olio, vino e verdure di produzione propria (tria con ceci, fave e cicorie, ortaggi del campo). Con il Concierge: tavolo riservato in saletta silenziosa e anteprima del menu prima di arrivare.',
+          EN: 'Authentic farmhouse serving home-grown wheat, olive oil, wine, and vegetables. Via Concierge: private quiet-room table and advance menu preview before arrival.',
+          ES: 'Agroturismo auténtico con trigo, aceite, vino y verduras propias. Con el Concierge: mesa reservada en sala silenciosa y avance del menú antes de llegar.'
         },
         sensory: {
-          rumore: 'Basso nella saletta riservata o pergolato esterno',
-          luce: 'Naturale morbida',
-          folla: 'Tavolo d’angolo riservato lontano dal passaggio',
-          fascia: '12:15 (primo turno calmo) o 19:15 a cena',
-          quiete: 'Giardino tra gli ulivi subito fuori dalla sala',
-          routine: 'Menu concordato prima · piatti semplici anche separati su richiesta · nessuna attesa.'
+          IT: {
+            rumore: 'Basso nella saletta riservata o pergolato esterno', luce: 'Naturale morbida',
+            folla: 'Tavolo d’angolo riservato lontano dal passaggio', fascia: '12:15 (primo turno calmo) o 19:15 a cena',
+            quiete: 'Giardino tra gli ulivi subito fuori dalla sala',
+            routine: 'Menu concordato prima · piatti semplici anche separati su richiesta · nessuna attesa.'
+          },
+          EN: {
+            rumore: 'Low inside the quiet room or shaded garden pergola', luce: 'Soft natural daylight',
+            folla: 'Corner table reserved away from foot traffic', fascia: '12:15 (early calm seating) or 19:15 dinner',
+            quiete: 'Olive garden right outside the dining room',
+            routine: 'Menu agreed in advance · simple dishes/separate items available · zero waiting.'
+          },
+          ES: {
+            rumore: 'Bajo en la sala reservada o pérgola exterior', luce: 'Luz natural suave',
+            folla: 'Mesa de esquina reservada lejos del paso', fascia: '12:15 (primer turno tranquilo) o 19:15 cena',
+            quiete: 'Jardín entre olivos justo fuera del comedor',
+            routine: 'Menú acordado antes · platos sencillos o separados bajo petición · sin esperas.'
+          }
         }
       },
       {
@@ -612,27 +681,39 @@
         tags: ['sensoriale', 'mare'],
         calmScore: 9,
         lat: 39.974, lng: 18.072,
-        durata: '2 ore · 3 km facili',
+        durata: { IT: '2 ore · 3 km facili', EN: '2 hrs · 3 km easy walk', ES: '2 h · 3 km fácil' },
         foto: 'https://tevlgufdcqshlbvwfhey.supabase.co/storage/v1/object/public/agri.assets/20260404_130240.jpg',
         url: 'https://agrihub-esperienze.vercel.app/vie',
-        urlLabel: 'Agri-Hub Esperienze · Ecoterapia',
+        urlLabel: { IT: 'Agri-Hub Esperienze · Ecoterapia', EN: 'Agri-Hub Esperienze · Ecotherapy', ES: 'Agri-Hub Esperienze · Ecoterapia' },
         title: {
           IT: 'Via dei Sentieri & Ecoterapia — Muretti UNESCO fino a Mancaversa',
-          EN: 'Ancient Country Lanes & Ecotherapy — Dry-Stone Walls to the Sea',
-          ES: 'Senderos y Ecoterapia — Muros de Piedra UNESCO hacia el Mar'
+          EN: 'Ancient Country Lanes & Ecotherapy — UNESCO Walls to the Sea',
+          ES: 'Senderos y Ecoterapia — Muros UNESCO hasta Mancaversa'
         },
         desc: {
           IT: 'Cammino lento lungo le antiche trazzere messapiche tra muretti a secco Patrimonio UNESCO e fichi secolari, fino all’orizzonte azzurro del mare Ionio a Marina di Mancaversa.',
           EN: 'Slow walk along historic dry-stone lanes (UNESCO heritage) and ancient fig trees opening onto the Ionian sea horizon at Marina di Mancaversa.',
-          ES: 'Paseo lento por antiguos caminos rurales entre muros de piedra seca (Patrimonio UNESCO) hasta el horizonte del mar Jónico en Mancaversa.'
+          ES: 'Paseo lento por antiguos caminos rurales entre muros de piedra seca (Patrimonio UNESCO) hasta el horizonte del mar Jónico en Marina di Mancaversa.'
         },
         sensory: {
-          rumore: 'Molto Basso (strade rurali senza traffico)',
-          luce: 'Sole morbido del mattino o tramonto',
-          folla: 'Bassissima',
-          fascia: '08:00 – 10:00 oppure 17:30 – 19:15',
-          quiete: 'Sosta all’ombra del Fico Secolare con vista mare',
-          routine: 'Percorso lineare con punto di rientro comodo per il transfer privato.'
+          IT: {
+            rumore: 'Molto Basso (strade rurali senza traffico)', luce: 'Sole morbido del mattino o tramonto',
+            folla: 'Bassissima', fascia: '08:00 – 10:00 oppure 17:30 – 19:15',
+            quiete: 'Sosta all’ombra del Fico Secolare con vista mare',
+            routine: 'Percorso lineare con punto di rientro comodo per il transfer privato.'
+          },
+          EN: {
+            rumore: 'Very Low (traffic-free country lanes)', luce: 'Gentle morning or golden-hour sunlight',
+            folla: 'Very Low', fascia: '08:00 – 10:00 or 17:30 – 19:15',
+            quiete: 'Shaded rest stop beneath the Ancient Fig Tree',
+            routine: 'Linear route with easy pick-up point for your private car or chauffeur.'
+          },
+          ES: {
+            rumore: 'Muy Bajo (caminos rurales sin tráfico)', luce: 'Sol suave de mañana o atardecer',
+            folla: 'Muy Baja', fascia: '08:00 – 10:00 o 17:30 – 19:15',
+            quiete: 'Descanso a la sombra de la Higuera Centenaria',
+            routine: 'Recorrido lineal con punto cómodo de recogida para el coche o transfer privado.'
+          }
         }
       },
       {
@@ -641,10 +722,10 @@
         tags: ['fiori', 'sensoriale'],
         calmScore: 9,
         lat: 39.984, lng: 18.084,
-        durata: '2h 30 · 4 km',
+        durata: { IT: '2h 30 · 4 km', EN: '2h 30 · 4 km', ES: '2h 30 · 4 km' },
         foto: 'https://tevlgufdcqshlbvwfhey.supabase.co/storage/v1/object/public/agri.assets/20260329_083223.jpg',
         url: 'https://agrihub-esperienze.vercel.app/vie',
-        urlLabel: 'Agri-Hub Esperienze · Via del Garofano',
+        urlLabel: { IT: 'Agri-Hub Esperienze · Via del Garofano', EN: 'Agri-Hub Esperienze · Carnation Trail', ES: 'Agri-Hub Esperienze · Ruta del Clavel' },
         title: {
           IT: 'Via del Garofano — Serre Fiorite all’Alba & Saponi Artigianali',
           EN: 'The Carnation Trail — Sunrise Greenhouses & Handmade Soaps',
@@ -653,15 +734,27 @@
         desc: {
           IT: 'Il simbolo identitario di Taviano: passeggiata mattutina tra filari colorati di garofani nelle serre familiari e creazione di piccoli mazzi e saponi profumati naturali.',
           EN: 'Taviano’s signature heritage: calm morning visit to family carnation greenhouses and artisanal floral soap workshop.',
-          ES: 'El símbolo de Taviano: visita matutina tranquila a invernaderos familiares de claveles y taller de jabones naturales.'
+          ES: 'El símbolo de Taviano: visita matutina tranquila a invernaderos familiares de claveles y taller de jabones florales naturales.'
         },
         sensory: {
-          rumore: 'Basso nelle serre al mattino presto',
-          luce: 'Filtrata dalla copertura della serra',
-          folla: 'Piccolo gruppo (max 10) o visita privata',
-          fascia: '07:30 – 09:30',
-          quiete: 'Cortile ombreggiato dell’azienda floricola',
-          routine: 'Ingresso calmo → osservazione colori → taglio 5 fiori guidato → saluto.'
+          IT: {
+            rumore: 'Basso nelle serre al mattino presto', luce: 'Filtrata dalla copertura della serra',
+            folla: 'Piccolo gruppo (max 10) o visita privata', fascia: '07:30 – 09:30',
+            quiete: 'Cortile ombreggiato dell’azienda floricola',
+            routine: 'Ingresso calmo → osservazione colori → taglio 5 fiori guidato → saluto.'
+          },
+          EN: {
+            rumore: 'Low inside greenhouses at early morning', luce: 'Softly filtered greenhouse light',
+            folla: 'Small group (max 10) or private family visit', fascia: '07:30 – 09:30',
+            quiete: 'Shaded farm courtyard',
+            routine: 'Calm arrival → colour walk → guided 5-stem bouquet → farewell.'
+          },
+          ES: {
+            rumore: 'Bajo en los invernaderos a primera hora', luce: 'Luz filtrada y suave',
+            folla: 'Grupo pequeño (máx. 10) o visita privada', fascia: '07:30 – 09:30',
+            quiete: 'Patio sombreado de la finca',
+            routine: 'Entrada tranquila → paseo entre colores → ramo guiado de 5 flores → despedida.'
+          }
         }
       },
       {
@@ -670,10 +763,10 @@
         tags: ['mare', 'sensoriale'],
         calmScore: 8,
         lat: 39.935, lng: 18.105,
-        durata: '3 ore · Mare calmo & Pineta',
+        durata: { IT: '3 ore · Mare calmo & Pineta', EN: '3 hrs · Calm Sea & Pinewood', ES: '3 h · Mar tranquilo y Pinar' },
         foto: 'https://tevlgufdcqshlbvwfhey.supabase.co/storage/v1/object/public/agri.assets/frutteto_360.jpg',
         url: 'https://agrihub-esperienze.vercel.app/',
-        urlLabel: 'Costa Ionica · Parco Naturale Ugento',
+        urlLabel: { IT: 'Costa Ionica · Parco Naturale Ugento', EN: 'Ionian Coast · Ugento Nature Park', ES: 'Costa Jónica · Parque Natural Ugento' },
         title: {
           IT: 'Pineta Naturale di Ugento & Calette Tranquille dello Ionio',
           EN: 'Ugento Coastal Pinewood & Calm Ionian Coves',
@@ -685,12 +778,24 @@
           ES: 'Pinar costero sombreado y aguas cristalinas poco profundas, lejos de chiringuitos con música alta.'
         },
         sensory: {
-          rumore: 'Basso (solo onde e vento nella pineta)',
-          luce: 'Ampia pineta ombrosa per riposare dal sole',
-          folla: 'Ridotta nelle fasce mattutine e tardo pomeriggio',
-          fascia: '08:15 – 11:00 o 17:00 – 19:30',
-          quiete: 'Area pineta fresca a 40 metri dalla riva',
-          routine: 'Accesso diretto senza lunghe camminate · ombrellone laterale dedicato.'
+          IT: {
+            rumore: 'Basso (solo onde e vento nella pineta)', luce: 'Ampia pineta ombrosa per riposare dal sole',
+            folla: 'Ridotta nelle fasce mattutine e tardo pomeriggio', fascia: '08:15 – 11:00 o 17:00 – 19:30',
+            quiete: 'Area pineta fresca a 40 metri dalla riva',
+            routine: 'Accesso diretto senza lunghe camminate · ombrellone laterale dedicato.'
+          },
+          EN: {
+            rumore: 'Low (gentle waves and pine breeze only)', luce: 'Wide shaded pinewood behind the beach',
+            folla: 'Low in early morning and late afternoon', fascia: '08:15 – 11:00 or 17:00 – 19:30',
+            quiete: 'Cool pinewood area 40 m from the shore',
+            routine: 'Direct access with short walking distance · quiet side umbrella spot.'
+          },
+          ES: {
+            rumore: 'Bajo (solo olas y brisa en el pinar)', luce: 'Amplio pinar con sombra para descansar del sol',
+            folla: 'Reducida por la mañana y al atardecer', fascia: '08:15 – 11:00 o 17:00 – 19:30',
+            quiete: 'Zona fresca de pinar a 40 m de la orilla',
+            routine: 'Acceso directo sin largas caminatas · sombrilla lateral tranquila.'
+          }
         }
       },
       {
@@ -699,10 +804,10 @@
         tags: ['gourmet', 'fiori'],
         calmScore: 7,
         lat: 39.976, lng: 18.092,
-        durata: '3 ore · Uliveto + Frantoio',
+        durata: { IT: '3 ore · Uliveto + Frantoio', EN: '3 hrs · Olive Grove + Mill', ES: '3 h · Olivar + Almazara' },
         foto: 'https://tevlgufdcqshlbvwfhey.supabase.co/storage/v1/object/public/agri.assets/pero%20selvatico.jpg',
         url: 'https://agrihub-esperienze.vercel.app/vie',
-        urlLabel: 'Agri-Hub Esperienze · Via dell’Olio EVO',
+        urlLabel: { IT: 'Agri-Hub Esperienze · Via dell’Olio EVO', EN: 'Agri-Hub Esperienze · Olive Oil Trail', ES: 'Agri-Hub Esperienze · Ruta del AOVE' },
         title: {
           IT: 'Via dell’Olio EVO DOP Terre d’Otranto — Uliveti & Degustazione',
           EN: 'Extra Virgin Olive Oil PDO Trail — Groves & Guided Tasting',
@@ -710,16 +815,28 @@
         },
         desc: {
           IT: 'Passeggiata tra gli uliveti resilienti tra Taviano e Ugento e assaggio guidato di olio EVO DOP su pane caldo salentino con QR di tracciabilità.',
-          EN: 'Walk through resilient olive groves between Taviano and Ugento followed by PDO olive oil tasting on warm local bread.',
-          ES: 'Paseo entre olivares entre Taviano y Ugento y degustación de aceite AOVE DOP sobre pan caliente.'
+          EN: 'Walk through resilient olive groves between Taviano and Ugento followed by PDO olive oil tasting on warm local bread with QR traceability.',
+          ES: 'Paseo entre olivares entre Taviano y Ugento y degustación de aceite AOVE DOP sobre pan caliente salentino con trazabilidad QR.'
         },
         sensory: {
-          rumore: 'Basso in uliveto · Moderato nel frantoio (visitabile a macchine ferme su richiesta!)',
-          luce: 'Piena in campo, fresca in sala degustazione',
-          folla: 'Bassa su prenotazione privata',
-          fascia: '09:00 – 11:30',
-          quiete: 'Sala assaggio interna climatizzata',
-          routine: 'Avviso anticipato se i macchinari del frantoio sono accesi (cuffie utili o visita a impianti fermi).'
+          IT: {
+            rumore: 'Basso in uliveto · Moderato nel frantoio (visitabile a macchine ferme su richiesta)', luce: 'Piena in campo, fresca in sala degustazione',
+            folla: 'Bassa su prenotazione privata', fascia: '09:00 – 11:30',
+            quiete: 'Sala assaggio interna climatizzata',
+            routine: 'Avviso anticipato se i macchinari sono accesi (visita a impianti fermi su richiesta).'
+          },
+          EN: {
+            rumore: 'Low in the grove · Moderate in mill (machines-off visit available on request)', luce: 'Bright outdoors, cool inside tasting room',
+            folla: 'Low with private booking', fascia: '09:00 – 11:30',
+            quiete: 'Air-conditioned indoor tasting room',
+            routine: 'Advance notice if press machinery is running (quiet off-hours tour on request).'
+          },
+          ES: {
+            rumore: 'Bajo en el olivar · Moderado en almazara (visita con máquinas paradas bajo petición)', luce: 'Luz natural en campo, fresca en sala de cata',
+            folla: 'Baja con reserva privada', fascia: '09:00 – 11:30',
+            quiete: 'Sala de cata interior climatizada',
+            routine: 'Aviso previo si hay maquinaria en marcha (posible visita silenciosa).'
+          }
         }
       },
       {
@@ -728,10 +845,10 @@
         tags: ['raccolta', 'gourmet', 'fiori'],
         calmScore: 8,
         lat: 39.978, lng: 18.068,
-        durata: '3 ore · Raccolta in campo',
+        durata: { IT: '3 ore · Raccolta in campo', EN: '3 hrs · Field Harvest', ES: '3 h · Cosecha en el campo' },
         foto: 'https://tevlgufdcqshlbvwfhey.supabase.co/storage/v1/object/public/immagini-ricette/download%20(23).jpg',
         url: 'https://agrihub-esperienze.vercel.app/raccolto',
-        urlLabel: 'Agri-Hub Esperienze · Giornate di Raccolta',
+        urlLabel: { IT: 'Agri-Hub Esperienze · Giornate di Raccolta', EN: 'Agri-Hub Esperienze · Harvest Days', ES: 'Agri-Hub Esperienze · Días de Cosecha' },
         title: {
           IT: 'Raccolta Cultivar Storiche & Presidi Slow Food (Az. Custodi Taviano)',
           EN: 'Heirloom Harvest & Slow Food Custodians (Taviano Farms)',
@@ -740,15 +857,27 @@
         desc: {
           IT: 'Raccolta guidata mattutina di Patata Sieglinde, Pomodoro Fiaschetto, Melanzana Viola o Anguria Gialla Salentina direttamente con le famiglie agricole custodi di Taviano.',
           EN: 'Morning guided harvest of Sieglinde potatoes, Fiaschetto tomatoes, purple eggplants or yellow Salento watermelons with local custodian families.',
-          ES: 'Cosecha matutina guiada de patata Sieglinde, tomate Fiaschetto o sandía amarilla salentina con agricultores locales.'
+          ES: 'Cosecha matutina guiada de patata Sieglinde, tomate Fiaschetto, berenjena morada o sandía amarilla salentina con familias agricultoras locales.'
         },
         sensory: {
-          rumore: 'Basso (campagna aperta al mattino)',
-          luce: 'Sole mattutino — consigliati cappellino e occhiali',
-          folla: 'Spazi molto ampi all’aperto',
-          fascia: '07:30 – 10:00',
-          quiete: 'Zona ristoro ombreggiata con acqua fresca',
-          routine: 'Attività manuale concreta (secchiello + filare dedicato alla famiglia).'
+          IT: {
+            rumore: 'Basso (campagna aperta al mattino)', luce: 'Sole mattutino — consigliati cappellino e occhiali',
+            folla: 'Spazi molto ampi all’aperto', fascia: '07:30 – 10:00',
+            quiete: 'Zona ristoro ombreggiata con acqua fresca',
+            routine: 'Attività manuale concreta (secchiello + filare dedicato alla famiglia).'
+          },
+          EN: {
+            rumore: 'Low (open morning countryside)', luce: 'Morning sun — hat & sunglasses recommended',
+            folla: 'Wide open spaces outdoors', fascia: '07:30 – 10:00',
+            quiete: 'Shaded refreshment area with cool water',
+            routine: 'Hands-on calm activity (basket + dedicated family row).'
+          },
+          ES: {
+            rumore: 'Bajo (campo abierto por la mañana)', luce: 'Sol matutino — se recomienda gorra y gafas',
+            folla: 'Espacios abiertos muy amplios', fascia: '07:30 – 10:00',
+            quiete: 'Zona de descanso a la sombra con agua fresca',
+            routine: 'Actividad manual sencilla (cesta y fila dedicada para la familia).'
+          }
         }
       },
       {
@@ -757,10 +886,10 @@
         tags: ['vino', 'gourmet', 'raccolta'],
         calmScore: 7,
         lat: 39.995, lng: 18.090,
-        durata: '2h 30 · Apiario & 5 Mieli',
+        durata: { IT: '2h 30 · Apiario & 5 Mieli', EN: '2h 30 · Apiary & 5 Honeys', ES: '2h 30 · Colmenar y 5 Mieles' },
         foto: 'https://tevlgufdcqshlbvwfhey.supabase.co/storage/v1/object/public/agri.assets/frutteto_360.jpg',
         url: 'https://agrihub-esperienze.vercel.app/vie',
-        urlLabel: 'Agri-Hub Esperienze · Via del Miele',
+        urlLabel: { IT: 'Agri-Hub Esperienze · Via del Miele', EN: 'Agri-Hub Esperienze · Honey Trail', ES: 'Agri-Hub Esperienze · Ruta de la Miel' },
         title: {
           IT: 'Via del Miele & delle Api — Apiario Didattico & Degustazione',
           EN: 'Honey & Pollinators Trail — Educational Apiary & Tasting',
@@ -769,15 +898,27 @@
         desc: {
           IT: 'Osservazione in totale sicurezza dell’apiario biologico (anche da distanza protetta) e assaggio di 5 mieli salentini di macchia mediterranea e agrumi.',
           EN: 'Safe observation of organic beehives (protected distance available) and tasting of 5 Salento wildflower and citrus honeys.',
-          ES: 'Observación segura de colmenas ecológicas y degustación de 5 mieles tradicionales salentinas.'
+          ES: 'Observación segura de colmenas ecológicas (también a distancia protegida) y degustación de 5 mieles salentinas de cítricos y flora mediterránea.'
         },
         sensory: {
-          rumore: 'Leggero ronzio naturale (possibile restare solo in sala degustazione)',
-          luce: 'Ombreggiata',
-          folla: 'Bassa su prenotazione',
-          fascia: '09:30 – 11:30',
-          quiete: 'Veranda coperta con vista macchia mediterranea',
-          routine: 'Tappa flessibile: se il ronzio dà fastidio, si salta l’apiario e si fa solo la degustazione guidata.'
+          IT: {
+            rumore: 'Leggero ronzio naturale (possibile restare solo in sala degustazione)', luce: 'Ombreggiata',
+            folla: 'Bassa su prenotazione', fascia: '09:30 – 11:30',
+            quiete: 'Veranda coperta con vista macchia mediterranea',
+            routine: 'Tappa flessibile: si può scegliere di fare solo la degustazione guidata in veranda.'
+          },
+          EN: {
+            rumore: 'Soft natural hum (tasting-room-only option available)', luce: 'Shaded veranda',
+            folla: 'Low by appointment', fascia: '09:30 – 11:30',
+            quiete: 'Covered veranda overlooking Mediterranean scrub',
+            routine: 'Flexible stop: guests can skip hives and enjoy only the guided honey tasting.'
+          },
+          ES: {
+            rumore: 'Suave zumbido natural (opción de quedarse solo en la sala de cata)', luce: 'Terraza sombreada',
+            folla: 'Baja con cita previa', fascia: '09:30 – 11:30',
+            quiete: 'Porche cubierto con vistas al paisaje mediterráneo',
+            routine: 'Parada flexible: se puede elegir solo la cata guiada de mieles.'
+          }
         }
       },
       {
@@ -786,10 +927,10 @@
         tags: ['vino', 'gourmet'],
         calmScore: 6,
         lat: 39.991, lng: 18.076,
-        durata: '3 ore · Vigneti & Cantina',
+        durata: { IT: '3 ore · Vigneti & Cantina', EN: '3 hrs · Vineyards & Cellar', ES: '3 h · Viñedos y Bodega' },
         foto: 'https://tevlgufdcqshlbvwfhey.supabase.co/storage/v1/object/public/agri.assets/20260411_192009.jpg',
         url: 'https://agrihub-esperienze.vercel.app/vie',
-        urlLabel: 'Agri-Hub Esperienze · Via del Negramaro',
+        urlLabel: { IT: 'Agri-Hub Esperienze · Via del Negramaro', EN: 'Agri-Hub Esperienze · Negramaro Trail', ES: 'Agri-Hub Esperienze · Ruta del Negramaro' },
         title: {
           IT: 'Via del Negramaro — Vigneti ad Alberello & Cantina Salentina',
           EN: 'Negramaro Wine Trail — Bush-Trained Vineyards & Cellar',
@@ -801,12 +942,24 @@
           ES: 'Paseo entre viñedos tradicionales y cata en bodega con taralli artesanales (y mosto de uva local para jóvenes).'
         },
         sensory: {
-          rumore: 'Basso nei vigneti · Moderato in cantina nei weekend',
-          luce: 'Fresca e soffusa in cantina',
-          folla: 'Consigliato turno mattutino o privato',
-          fascia: '10:30 – 12:30',
-          quiete: 'Cortile esterno tra le viti',
-          routine: 'Succo d’uva e taralli semplici preparati in anticipo per i ragazzi.'
+          IT: {
+            rumore: 'Basso nei vigneti · Moderato in cantina nei weekend', luce: 'Fresca e soffusa in cantina',
+            folla: 'Consigliato turno mattutino o privato', fascia: '10:30 – 12:30',
+            quiete: 'Cortile esterno tra le viti',
+            routine: 'Succo d’uva e taralli semplici preparati in anticipo per i ragazzi.'
+          },
+          EN: {
+            rumore: 'Low in vineyards · Moderate in cellar on weekends', luce: 'Cool dim cellar light',
+            folla: 'Morning or private slot recommended', fascia: '10:30 – 12:30',
+            quiete: 'Quiet outdoor courtyard among the vines',
+            routine: 'Fresh grape juice and plain taralli prepared in advance for young guests.'
+          },
+          ES: {
+            rumore: 'Bajo en viñedos · Moderado en bodega fines de semana', luce: 'Fresca y tenue en bodega',
+            folla: 'Recomendado turno de mañana o privado', fascia: '10:30 – 12:30',
+            quiete: 'Patio exterior tranquilo entre las vides',
+            routine: 'Mosto de uva y taralli sencillos preparados con antelación.'
+          }
         }
       }
     ];
@@ -815,43 +968,282 @@
       IT: {
         top_title: 'Concierge Anticipato & Comfort Sensoriale',
         top_sub: 'HotelScuola PMS × Agri-Hub Esperienze × Agri-Hub Inclusione',
+        btn_back_pms: '← Torna al PMS',
+        btn_print: '🖨️ Stampa Guida',
         hero_eyebrow: '✨ Pre-Arrival Concierge · Modello Resort Salento · Comfort & Privacy-by-Design',
         hero_h1: 'Progetta il soggiorno perfetto prima ancora dell’arrivo',
+        hero_p: 'Seleziona i gusti della famiglia, attiva se desideri la <strong>Modalità Soggiorno Quiete &amp; Comfort Sensoriale</strong> (fasce orarie calme, tavolo in saletta tranquilla al ristorante, Guida Visiva pre-arrivo — <em>senza mai raccogliere dati sanitari né diagnosi, Art. 9 GDPR</em>) e genera un itinerario reale su mappa collegato ad <strong>Agri-Hub Esperienze</strong>, <strong>Agri-Hub Inclusione</strong> e <strong>Tenuta Mezzana</strong>, con Rent-a-Car o Transfer NCC privato.',
+        link_exp: '🌿 Apri Agri-Hub Esperienze ↗',
+        link_inc: '🧩 Apri Agri-Hub Inclusione ↗',
+        link_tenuta: '🌾 Menu VR Tenuta Mezzana',
+        link_speaking: '🎙️ Speaking ES/EN Concierge',
         s1_title: '1. Profilazione Ospite & Passioni (Pre-Arrival)',
         s1_sub: 'Scegli struttura di partenza, durata e interessi della famiglia: itinerario, mappa e scheda ambientale si aggiornano in tempo reale.',
+        lbl_base: '🏨 Struttura di partenza (Base)',
+        lbl_group: '👨‍👩‍👧‍👦 Chi viaggia',
+        lbl_days: '📅 Durata soggiorno',
+        lbl_passions: '💛 Gusti e passioni della famiglia (seleziona uno o più temi)',
+        tag_sensoriale: '🌿 Percorsi Sensoriali & Natura Calma',
+        tag_gourmet: '🌾 Masserie, Olio EVO & Cucina Km 0',
+        tag_fiori: '🌸 Cultivar Storiche & Fiori di Taviano',
+        tag_raccolta: '🧺 Raccolta in Campo & Presidi Slow Food',
+        tag_mare: '🏖️ Calette Calme & Sentieri verso lo Ionio',
+        tag_vino: '🍷 Vigneti ad Alberello & Apicoltura',
+        calm_title: '🌿 Modalità Soggiorno Quiete & Comfort Sensoriale (Bassi Stimoli)',
+        calm_desc: 'Preferenze di ospitalità pensate per chiunque desideri calma, prevedibilità e ambienti poco affollati: fasce orarie protette 08:00–10:30, scheda ambientale pre-arrivo, tavolo in saletta tranquilla al ristorante e Guida Visiva passo-passo.',
+        gdpr_notice: '🔒 <strong>Privacy-by-Design (Art. 5 &amp; Art. 9 GDPR):</strong> l’hotel <strong>non richiede mai diagnosi, certificazioni né dati sanitari</strong>. Questa sezione raccoglie esclusivamente <strong>preferenze di comfort e accoglienza</strong> (spazi tranquilli, orari calmi, anteprima del programma), valide per qualsiasi ospite o famiglia.',
+        care_quiet_table: '<strong>🍽️ Tavolo in saletta tranquilla</strong><br /><span style="color:#64748b;">Lontano dal passaggio cucina e da tavoli rumorosi</span>',
+        care_advance_menu: '<strong>📋 Menu conosciuto in anticipo</strong><br /><span style="color:#64748b;">Elenco piatti semplici per cenare in totale serenità</span>',
+        care_quiet_hours: '<strong>🔇 Fasce orarie calme (08:00–10:30)</strong><br /><span style="color:#64748b;">Visite prima del picco sonoro e dell’affollamento</span>',
+        care_private_transfers: '<strong>🚘 Solo spostamenti privati</strong><br /><span style="color:#64748b;">Stesso autista NCC o auto dedicata, niente attese in gruppo</span>',
+        care_direct_checkin: '<strong>🔑 Check-in diretto senza fila</strong><br /><span style="color:#64748b;">Accoglienza discreta in saletta riservata o in camera</span>',
+        care_comfort_kit: '<strong>🎧 Kit Comfort &amp; Quiete in camera</strong><br /><span style="color:#64748b;">Cuffie antirumore su richiesta + programma visivo stampato</span>',
         s2_title: '2. Mobilità Dedicata & Servizi Extra Concierge (→ Maincourante)',
-        s2_sub: 'Scegli Rent-a-Car o Transfer NCC privato: il preventivo dei servizi ancillari è pronto per il conto camera del PMS.',
+        s2_sub: 'Scegli come raggiungere le tappe: il sistema calcola automaticamente il preventivo dei servizi ancillari collegabili al conto camera del PMS.',
+        mob_own_title: '🚗 Auto Propria',
+        mob_own_desc: 'Itinerari con parcheggi comodi vicini agli ingressi e navigazione diretta Google Maps.',
+        mob_own_price: '€ 0 · Incluso',
+        mob_rent_title: '🚙 Rent-a-Car Familiare (SUV / Station)',
+        mob_rent_desc: 'Consegna diretta in hotel, seggiolino/climatizzazione bi-zona, copertura Kasko inclusa.',
+        mob_rent_price: '€ 68 / giorno',
+        mob_ncc_title: '🚐 Transfer NCC Privato Dedicato',
+        mob_ncc_desc: 'Stesso autista porta-a-porta per i tour, zero attese, pausa flessibile in qualsiasi momento. <strong>Ideale per massimo comfort e quiete</strong>.',
+        mob_ncc_price: '€ 95 / giornata tour',
+        lbl_extras: '✨ Servizi Extra Concierge opzionali',
+        ex_airport: '✈️ Transfer Privato A/R Brindisi (€ 120)',
+        ex_agropia: '🌵 Lab Privato Agropia / Sensoriale Famiglia (€ 35)',
+        ex_mezzana: '🌾 Pranzo Km 0 Tenuta Mezzana — Saletta Quieta (€ 60)',
+        ex_ebike: '🚲 Noleggio 2 E-Bike con seggiolino (€ 48)',
+        btn_speak_plan: '🔊 Ascolta Riassunto Calmo',
+        btn_stop_voice: '⏹️ Stop Voce',
+        map_caption: '📍 Clicca sui pin numerati sulla mappa per vedere i dettagli della tappa e aprire subito il percorso reale su Google Maps.',
+        tab_itinerario: '📅 Itinerario & Schede Ambientali',
+        tab_storia: '📖 Guida Visiva Passo-Passo (Pre-Arrivo)',
+        tab_pms: '🏨 Memo Reception/Sala & Preventivo Maincourante',
+        s4_title: '🎓 Consegna Piano Concierge al Cloud Docente (HotelScuola PMS)',
+        s4_sub: 'Sei uno studente di 3ª Turismo? Salva questo piano personalizzato nella Console Docente (verranno registrate solo preferenze di comfort, le tappe Agri-Hub e il valore dei servizi extra per la Maincourante — zero dati sensibili Art. 9 GDPR).',
+        lbl_cls: 'Codice Classe',
+        lbl_stud: 'Codice Studente',
+        btn_save_cloud: '🚀 Invia Piano al Cloud Docente',
         day: 'Giorno',
+        stop: 'Tappa',
         maps_btn: '📍 Percorso su Google Maps ↗',
-        listen_btn: '🔊 Ascolta anteprima calma'
+        listen_btn: '🔊 Ascolta anteprima calma',
+        plan_h_calm: (d, n) => `🌿 Itinerario Soggiorno Quiete & Sensoriale (${d} gg · ${n} tappe)`,
+        plan_h_std: (d, n) => `🗺️ Itinerario Personalizzato nel Salento (${d} gg · ${n} tappe)`,
+        plan_sub: (b, m, t) => `Base: ${b} · Mobilità: ${m} · Extra Concierge: € ${t}`,
+        base_popup: 'Base di partenza del soggiorno',
+        sens_title: '🌿 Scheda Ambientale & Comfort Pre-Arrivo (Bassi Stimoli)',
+        sens_noise: 'Rumore', sens_light: 'Luce', sens_crowd: 'Affollamento', sens_quiet: 'Zona Quiete', sens_routine: 'Ritmo e prevedibilità',
+        vis_title: '📖 Guida Visiva Passo-Passo (Anteprima Pre-Arrivo)',
+        vis_sub: 'Da leggere o ascoltare insieme in famiglia nei giorni prima della partenza per rendere ogni momento chiaro, prevedibile e sereno.',
+        vis_listen: '🔊 Ascolta tutta la Guida Visiva',
+        memo_title: '🏨 Memo Operativo Interno (Reception · Concierge · Maître di Sala)',
+        memo_prof: 'Profilo Ospite', memo_dur: 'Durata', memo_days_u: 'giorni', memo_lang: 'Lingua preferita', memo_base: 'Base',
+        memo_prefs: '🌿 Preferenze di Comfort & Quiete richieste dall’ospite (da attivare prima del Check-in):',
+        memo_std: 'Profilo accoglienza standard (puoi attivare la Modalità Soggiorno Quiete nel Passo 1 per includere le preferenze di comfort e saletta riservata).',
+        memo_gdpr: '🔒 <strong>Regola GDPR per Reception &amp; Sala (Art. 5 e Art. 9):</strong> il personale alberghiero <u>non deve mai chiedere né annotare diagnosi o motivi sanitari</u>. Si registrano e si applicano con discrezione esclusivamente le <em>preferenze operative di soggiorno</em> scelte liberamente dal cliente.',
+        quote_title: '💶 Preventivo Servizi Extra Concierge (Pronto per Maincourante & Fattura PMS)',
+        q_srv: 'Servizio Extra / Mobilità', q_iva: 'Aliquota IVA', q_imp: 'Imponibile', q_tax: 'IVA', q_tot: 'Totale Lordo',
+        q_inc: 'Incluso ❤️', q_free: 'Gratuito (Cura Ospite)', q_sum: 'TOTALE RICAVI ANCILLARI CONCIERGE (MAINCOURANTE)',
+        q_free_row: '🍽️ Tavolo Saletta Quiete + Menu Pre-Arrivo + Kit Comfort Camera',
+        q_note: '💡 <strong>Nota Didattica 3ª Turismo:</strong> questo preventivo mostra come il Concierge Anticipato trasformi la cura autentica dell’ospite in <em>ricavi extra ad alto margine</em> (Transfer NCC, Rent-a-Car, esperienze Km 0) da addebitare in camera nella Maincourante e contabilizzare in Partita Doppia su ContaScuola!',
+        rent_days: (d) => `(${d} giorni)`,
+        ncc_days: (d) => `(${d} giornate tour dedicate)`,
+        own_inc: '(percorsi & mappe inclusi)'
       },
       EN: {
         top_title: 'Pre-Arrival Concierge & Sensory Comfort',
         top_sub: 'HotelScuola PMS × Agri-Hub Esperienze × Agri-Hub Inclusione',
+        btn_back_pms: '← Back to PMS',
+        btn_print: '🖨️ Print Guide',
         hero_eyebrow: '✨ Pre-Arrival Concierge · Salento Resort Model · Comfort & Privacy-by-Design',
         hero_h1: 'Design the perfect family stay before you even arrive',
+        hero_p: 'Select your family interests, enable <strong>Quiet &amp; Sensory Comfort Stay Mode</strong> if you prefer calm spaces (quiet hours, reserved peaceful dining room table, step-by-step Pre-Arrival Visual Guide — <em>zero health data or diagnoses ever collected, GDPR Art. 9</em>), and generate a live Salento map linked to <strong>Agri-Hub Esperienze</strong>, <strong>Agri-Hub Inclusione</strong> and <strong>Tenuta Mezzana</strong>, with Rent-a-Car or private chauffeur Transfer.',
+        link_exp: '🌿 Open Agri-Hub Esperienze ↗',
+        link_inc: '🧩 Open Agri-Hub Inclusione ↗',
+        link_tenuta: '🌾 Tenuta Mezzana VR Menu',
+        link_speaking: '🎙️ ES/EN Concierge Speaking',
         s1_title: '1. Guest Profiling & Passions (Pre-Arrival)',
-        s1_sub: 'Select your base resort, length of stay, and interests: itinerary, interactive map, and calm comfort guide update live.',
+        s1_sub: 'Choose your base resort, length of stay, and interests: itinerary, interactive map, and comfort guide update live.',
+        lbl_base: '🏨 Base Accommodation',
+        lbl_group: '👨‍👩‍👧‍👦 Travelling Party',
+        lbl_days: '📅 Length of Stay',
+        lbl_passions: '💛 Family interests & passions (select one or more)',
+        tag_sensoriale: '🌿 Sensory Trails & Calm Nature',
+        tag_gourmet: '🌾 Farmhouses, EVO Olive Oil & Zero-Km Food',
+        tag_fiori: '🌸 Heritage Cultivars & Taviano Flowers',
+        tag_raccolta: '🧺 Field Harvest & Slow Food Presidia',
+        tag_mare: '🏖️ Calm Coves & Ionian Coast Paths',
+        tag_vino: '🍷 Bush Vineyards & Organic Beekeeping',
+        calm_title: '🌿 Quiet & Sensory Comfort Stay Mode (Low-Stimuli)',
+        calm_desc: 'Universal hospitality preferences for anyone seeking calm, predictability, and less crowded spaces: 08:00–10:30 quiet hours, pre-arrival environmental notes, peaceful dining table, and Visual Guide.',
+        gdpr_notice: '🔒 <strong>Privacy-by-Design (GDPR Art. 5 &amp; Art. 9):</strong> the hotel <strong>never asks for medical diagnoses, certificates, or health data</strong>. This section collects solely <strong>stay comfort preferences</strong> (quiet spaces, calm hours, visual preview) open to any guest or family.',
+        care_quiet_table: '<strong>🍽️ Quiet dining room table</strong><br /><span style="color:#64748b;">Away from kitchen traffic and noisy tables</span>',
+        care_advance_menu: '<strong>📋 Advance menu preview</strong><br /><span style="color:#64748b;">Simple dishes / separate ingredients option for stress-free dining</span>',
+        care_quiet_hours: '<strong>🔇 Quiet Hours (08:00–10:30)</strong><br /><span style="color:#64748b;">Visits before peak heat, sound, and crowds</span>',
+        care_private_transfers: '<strong>🚘 Private transfers only</strong><br /><span style="color:#64748b;">Dedicated chauffeur or private car, zero group queues</span>',
+        care_direct_checkin: '<strong>🔑 Queue-free direct check-in</strong><br /><span style="color:#64748b;">Discreet welcome in a quiet lounge or straight to room</span>',
+        care_comfort_kit: '<strong>🎧 In-room Comfort &amp; Quiet Kit</strong><br /><span style="color:#64748b;">Noise-reducing headphones on request + printed visual schedule</span>',
         s2_title: '2. Dedicated Mobility & Extra Concierge Services (→ Guest Folio)',
-        s2_sub: 'Choose family Rent-a-Car or private chauffeur Transfer NCC with instant ancillary revenue quote.',
+        s2_sub: 'Choose how to reach each stop: the system calculates your ancillary services quote ready for the PMS room folio.',
+        mob_own_title: '🚗 Own Car',
+        mob_own_desc: 'Itineraries with easy parking close to entrances and direct Google Maps directions.',
+        mob_own_price: '€ 0 · Included',
+        mob_rent_title: '🚙 Family Rent-a-Car (SUV / Wagon)',
+        mob_rent_desc: 'Delivered directly to the hotel, child seat / dual-zone A/C, full insurance included.',
+        mob_rent_price: '€ 68 / day',
+        mob_ncc_title: '🚐 Dedicated Private Chauffeur (NCC)',
+        mob_ncc_desc: 'Same door-to-door driver for tours, zero waiting, flexible rest stops anytime. <strong>Ideal for maximum calm &amp; comfort</strong>.',
+        mob_ncc_price: '€ 95 / tour day',
+        lbl_extras: '✨ Optional Extra Concierge Services',
+        ex_airport: '✈️ Private Brindisi Airport Round-Trip Transfer (€ 120)',
+        ex_agropia: '🌵 Private Family Agropia / Sensory Workshop (€ 35)',
+        ex_mezzana: '🌾 Zero-Km Lunch at Tenuta Mezzana — Quiet Room (€ 60)',
+        ex_ebike: '🚲 2 E-Bikes Rental with child seat (€ 48)',
+        btn_speak_plan: '🔊 Listen to Calm Summary',
+        btn_stop_voice: '⏹️ Stop Voice',
+        map_caption: '📍 Click numbered pins on the map to inspect each stop and open real driving directions on Google Maps.',
+        tab_itinerario: '📅 Itinerary & Comfort Notes',
+        tab_storia: '📖 Step-by-Step Visual Guide (Pre-Arrival)',
+        tab_pms: '🏨 Reception/Dining Memo & Folio Quote',
+        s4_title: '🎓 Submit Concierge Plan to Teacher Cloud (HotelScuola PMS)',
+        s4_sub: 'Tourism student? Save this bespoke plan to the Teacher Console (only non-medical comfort preferences, Agri-Hub stops, and ancillary revenue are logged — GDPR Art. 9 compliant).',
+        lbl_cls: 'Class Code',
+        lbl_stud: 'Student Code',
+        btn_save_cloud: '🚀 Send Plan to Teacher Cloud',
         day: 'Day',
+        stop: 'Stop',
         maps_btn: '📍 Directions on Google Maps ↗',
-        listen_btn: '🔊 Calm audio preview'
+        listen_btn: '🔊 Calm audio preview',
+        plan_h_calm: (d, n) => `🌿 Quiet & Sensory Comfort Itinerary (${d} days · ${n} stops)`,
+        plan_h_std: (d, n) => `🗺️ Bespoke Salento Itinerary (${d} days · ${n} stops)`,
+        plan_sub: (b, m, t) => `Base: ${b} · Mobility: ${m} · Concierge Extras: € ${t}`,
+        base_popup: 'Starting accommodation',
+        sens_title: '🌿 Pre-Arrival Environmental & Comfort Guide (Low-Stimuli)',
+        sens_noise: 'Noise', sens_light: 'Light', sens_crowd: 'Crowds', sens_quiet: 'Quiet Zone', sens_routine: 'Predictable rhythm',
+        vis_title: '📖 Step-by-Step Visual Guide (Pre-Arrival Preview)',
+        vis_sub: 'Read or listen together as a family before travelling so every moment feels clear, predictable, and relaxed.',
+        vis_listen: '🔊 Listen to full Visual Guide',
+        memo_title: '🏨 Internal Operations Memo (Front Desk · Concierge · Restaurant Maître)',
+        memo_prof: 'Guest Profile', memo_dur: 'Stay', memo_days_u: 'days', memo_lang: 'Preferred Language', memo_base: 'Base',
+        memo_prefs: '🌿 Guest Comfort & Quiet Preferences (to activate before Check-in):',
+        memo_std: 'Standard hospitality profile (enable Quiet Comfort Mode in Step 1 to add peaceful dining and calm-hour preferences).',
+        memo_gdpr: '🔒 <strong>GDPR Rule for Front Desk &amp; Dining Staff (Art. 5 &amp; Art. 9):</strong> staff must <u>never ask for or record medical diagnoses or health reasons</u>. Only freely chosen <em>operational stay preferences</em> are logged and discreetly fulfilled.',
+        quote_title: '💶 Concierge Ancillary Services Quote (Ready for PMS Guest Folio & Invoice)',
+        q_srv: 'Extra Service / Mobility', q_iva: 'VAT Rate', q_imp: 'Net Amount', q_tax: 'VAT', q_tot: 'Gross Total',
+        q_inc: 'Included ❤️', q_free: 'Complimentary (Guest Care)', q_sum: 'TOTAL CONCIERGE ANCILLARY REVENUE (FOLIO)',
+        q_free_row: '🍽️ Quiet Dining Room Table + Advance Menu + In-Room Comfort Kit',
+        q_note: '💡 <strong>Tourism Lab Note:</strong> this quote shows how Pre-Arrival Concierge turns genuine hospitality into <em>high-margin ancillary revenue</em> (private NCC, Rent-a-Car, Zero-Km experiences) posted to the PMS Folio and double-entry accounting on ContaScuola!',
+        rent_days: (d) => `(${d} days)`,
+        ncc_days: (d) => `(${d} dedicated tour days)`,
+        own_inc: '(routes & maps included)'
       },
       ES: {
         top_title: 'Concierge Anticipado y Confort Sensorial',
         top_sub: 'HotelScuola PMS × Agri-Hub Esperienze × Agri-Hub Inclusione',
+        btn_back_pms: '← Volver al PMS',
+        btn_print: '🖨️ Imprimir Guía',
         hero_eyebrow: '✨ Pre-Arrival Concierge · Modelo Resort Salento · Confort & Privacy-by-Design',
         hero_h1: 'Diseña la estancia perfecta antes de llegar al hotel',
+        hero_p: 'Elige los gustos de tu familia, activa si lo deseas el <strong>Modo Estancia Tranquila y Confort Sensorial</strong> (horarios tranquilos, mesa en sala menos concurrida del restaurante, Guía Visual previa — <em>sin recoger nunca diagnósticos ni datos médicos, Art. 9 RGPD</em>) y genera un itinerario real en mapa conectado con <strong>Agri-Hub Esperienze</strong>, <strong>Agri-Hub Inclusione</strong> y <strong>Tenuta Mezzana</strong>, con Rent-a-Car o Transfer privado.',
+        link_exp: '🌿 Abrir Agri-Hub Esperienze ↗',
+        link_inc: '🧩 Abrir Agri-Hub Inclusione ↗',
+        link_tenuta: '🌾 Menú VR Tenuta Mezzana',
+        link_speaking: '🎙️ Speaking ES/EN Concierge',
         s1_title: '1. Perfil del Huésped y Preferencias (Pre-Arrival)',
-        s1_sub: 'Elige tu alojamiento base, duración y gustos familiares: el itinerario, el mapa y la ficha de confort se actualizan al instante.',
-        s2_title: '2. Movilidad Dedicada y Servicios Extra (→ Maincourante)',
-        s2_sub: 'Elige Rent-a-Car familiar o Transfer privado NCC con presupuesto automático para el PMS.',
+        s1_sub: 'Elige alojamiento base, duración e intereses familiares: itinerario, mapa interactivo y ficha ambiental se actualizan al instante.',
+        lbl_base: '🏨 Alojamiento de salida (Base)',
+        lbl_group: '👨‍👩‍👧‍👦 Quién viaja',
+        lbl_days: '📅 Duración de la estancia',
+        lbl_passions: '💛 Gustos y pasiones de la familia (elige uno o más temas)',
+        tag_sensoriale: '🌿 Rutas Sensoriales y Naturaleza Tranquila',
+        tag_gourmet: '🌾 Masías, Aceite AOVE y Cocina Km 0',
+        tag_fiori: '🌸 Cultivos Históricos y Flores de Taviano',
+        tag_raccolta: '🧺 Cosecha en Campo y Slow Food',
+        tag_mare: '🏖️ Calas Tranquilas y Senderos al Jónico',
+        tag_vino: '🍷 Viñedos Tradicionales y Apicultura',
+        calm_title: '🌿 Modo Estancia Tranquila y Confort Sensorial (Bajos Estímulos)',
+        calm_desc: 'Preferencias universales de hospitalidad para quienes desean calma, previsibilidad y espacios poco concurridos: horarios tranquilos 08:00–10:30, ficha ambiental previa, mesa en comedor tranquilo y Guía Visual paso a paso.',
+        gdpr_notice: '🔒 <strong>Privacidad desde el Diseño (Art. 5 y Art. 9 RGPD):</strong> el hotel <strong>nunca solicita diagnósticos, certificados ni datos sanitarios</strong>. Esta sección recoge únicamente <strong>preferencias de confort y acogida</strong> (espacios tranquilos, horarios suaves, avance del programa) para cualquier huésped o familia.',
+        care_quiet_table: '<strong>🍽️ Mesa en sala tranquila</strong><br /><span style="color:#64748b;">Lejos del paso de cocina y de mesas ruidosas</span>',
+        care_advance_menu: '<strong>📋 Menú conocido con antelación</strong><br /><span style="color:#64748b;">Opción de platos sencillos e ingredientes separados para cenar sin estrés</span>',
+        care_quiet_hours: '<strong>🔇 Franjas tranquilas (08:00–10:30)</strong><br /><span style="color:#64748b;">Visitas antes del calor, el ruido y las aglomeraciones</span>',
+        care_private_transfers: '<strong>🚘 Solo traslados privados</strong><br /><span style="color:#64748b;">Mismo chófer privado o coche dedicado, cero esperas en grupo</span>',
+        care_direct_checkin: '<strong>🔑 Check-in directo sin colas</strong><br /><span style="color:#64748b;">Bienvenida discreta en sala reservada o en la habitación</span>',
+        care_comfort_kit: '<strong>🎧 Kit Confort y Calma en habitación</strong><br /><span style="color:#64748b;">Auriculares antirruido bajo petición + programa visual impreso</span>',
+        s2_title: '2. Movilidad Dedicada y Servicios Extra Concierge (→ Maincourante)',
+        s2_sub: 'Elige cómo desplazarte: el sistema calcula automáticamente el presupuesto de servicios extra listos para la cuenta de habitación del PMS.',
+        mob_own_title: '🚗 Coche Propio',
+        mob_own_desc: 'Itinerarios con aparcamiento cómodo cerca de los accesos y navegación directa en Google Maps.',
+        mob_own_price: '€ 0 · Incluido',
+        mob_rent_title: '🚙 Rent-a-Car Familiar (SUV / Familiar)',
+        mob_rent_desc: 'Entrega directa en el hotel, sillita infantil / climatización bizona, seguro a todo riesgo incluido.',
+        mob_rent_price: '€ 68 / día',
+        mob_ncc_title: '🚐 Transfer Privado NCC Dedicado',
+        mob_ncc_desc: 'Mismo chófer puerta a puerta para las excursiones, sin esperas, pausas flexibles en todo momento. <strong>Ideal para máximo confort y calma</strong>.',
+        mob_ncc_price: '€ 95 / jornada tour',
+        lbl_extras: '✨ Servicios Extra Concierge opcionales',
+        ex_airport: '✈️ Transfer Privado I/V Aeropuerto Brindisi (€ 120)',
+        ex_agropia: '🌵 Taller Privado Agropia / Sensorial Familia (€ 35)',
+        ex_mezzana: '🌾 Comida Km 0 Tenuta Mezzana — Sala Tranquila (€ 60)',
+        ex_ebike: '🚲 Alquiler 2 E-Bikes con sillita (€ 48)',
+        btn_speak_plan: '🔊 Escuchar Resumen Tranquilo',
+        btn_stop_voice: '⏹️ Detener Voz',
+        map_caption: '📍 Haz clic en los pines numerados del mapa para ver los detalles de cada parada y abrir la ruta real en Google Maps.',
+        tab_itinerario: '📅 Itinerario y Fichas Ambientales',
+        tab_storia: '📖 Guía Visual Paso a Paso (Pre-Arrival)',
+        tab_pms: '🏨 Nota Recepción/Sala y Presupuesto Maincourante',
+        s4_title: '🎓 Enviar Plan Concierge a la Nube Docente (HotelScuola PMS)',
+        s4_sub: '¿Eres estudiante de Turismo? Guarda este plan en la Consola Docente (solo se registran preferencias de confort, paradas Agri-Hub y valor económico de extras — cero datos médicos Art. 9 RGPD).',
+        lbl_cls: 'Código Clase',
+        lbl_stud: 'Código Estudiante',
+        btn_save_cloud: '🚀 Enviar Plan a la Nube Docente',
         day: 'Día',
+        stop: 'Parada',
         maps_btn: '📍 Cómo llegar en Google Maps ↗',
-        listen_btn: '🔊 Escuchar avance tranquilo'
+        listen_btn: '🔊 Escuchar avance tranquilo',
+        plan_h_calm: (d, n) => `🌿 Itinerario Estancia Tranquila y Sensorial (${d} días · ${n} paradas)`,
+        plan_h_std: (d, n) => `🗺️ Itinerario Personalizado en Salento (${d} días · ${n} paradas)`,
+        plan_sub: (b, m, t) => `Base: ${b} · Movilidad: ${m} · Extras Concierge: € ${t}`,
+        base_popup: 'Alojamiento de salida',
+        sens_title: '🌿 Ficha Ambiental y Confort Pre-Arrival (Bajos Estímulos)',
+        sens_noise: 'Ruido', sens_light: 'Luz', sens_crowd: 'Afluencia', sens_quiet: 'Zona Calma', sens_routine: 'Ritmo previsible',
+        vis_title: '📖 Guía Visual Paso a Paso (Avance Pre-Arrival)',
+        vis_sub: 'Para leer o escuchar juntos en familia antes del viaje y hacer cada momento claro, previsible y sereno.',
+        vis_listen: '🔊 Escuchar toda la Guía Visual',
+        memo_title: '🏨 Nota Operativa Interna (Recepción · Concierge · Maître de Sala)',
+        memo_prof: 'Perfil Huésped', memo_dur: 'Duración', memo_days_u: 'días', memo_lang: 'Idioma preferido', memo_base: 'Base',
+        memo_prefs: '🌿 Preferencias de Confort y Calma solicitadas por el huésped (activar antes del Check-in):',
+        memo_std: 'Perfil estándar (activa el Modo Estancia Tranquila en el Paso 1 para incluir preferencias de sala tranquila y horarios suaves).',
+        memo_gdpr: '🔒 <strong>Regla RGPD para Recepción y Sala (Art. 5 y Art. 9):</strong> el personal del hotel <u>nunca debe pedir ni anotar diagnósticos ni motivos sanitarios</u>. Solo se registran y aplican con discreción las <em>preferencias operativas de estancia</em> elegidas libremente por el cliente.',
+        quote_title: '💶 Presupuesto Servicios Extra Concierge (Listo para Maincourante y Factura PMS)',
+        q_srv: 'Servicio Extra / Movilidad', q_iva: 'Tipo IVA', q_imp: 'Base Imponible', q_tax: 'IVA', q_tot: 'Total Bruto',
+        q_inc: 'Incluido ❤️', q_free: 'Cortesía (Atención Huésped)', q_sum: 'TOTAL INGRESOS EXTRA CONCIERGE (MAINCOURANTE)',
+        q_free_row: '🍽️ Mesa en Sala Tranquila + Menú Previo + Kit Confort Habitación',
+        q_note: '💡 <strong>Nota Didáctica Turismo:</strong> este presupuesto demuestra cómo el Concierge Anticipado convierte la hospitalidad cuidada en <em>ingresos extra de alto margen</em> (Transfer privado, Rent-a-Car, experiencias Km 0) para cargar en la Maincourante y contabilizar en ContaScuola.',
+        rent_days: (d) => `(${d} días)`,
+        ncc_days: (d) => `(${d} jornadas tour dedicadas)`,
+        own_inc: '(rutas y mapas incluidos)'
       }
     };
+
+    function populateSelects() {
+      const selBase = document.getElementById('sel-base');
+      selBase.innerHTML = Object.entries(BASES)
+        .map(([k, v]) => `<option value="${k}" ${k === selectedBaseKey ? 'selected' : ''}>${v.name[currentLang]}</option>`)
+        .join('');
+
+      const selGroup = document.getElementById('sel-group');
+      selGroup.innerHTML = Object.entries(GROUP_OPTIONS)
+        .map(([k, v]) => `<option value="${k}" ${k === selectedGroupKey ? 'selected' : ''}>${v[currentLang]}</option>`)
+        .join('');
+
+      const selDays = document.getElementById('sel-days');
+      selDays.innerHTML = Object.entries(DAY_OPTIONS)
+        .map(([k, v]) => `<option value="${k}" ${k === selectedDaysVal ? 'selected' : ''}>${v[currentLang]}</option>`)
+        .join('');
+    }
 
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
@@ -868,7 +1260,8 @@
 
     function getSelectedCareOptions() {
       if (!calmMode) return [];
-      return Array.from(document.querySelectorAll('.care-opt:checked')).map((el) => el.value);
+      return Array.from(document.querySelectorAll('.care-opt:checked'))
+        .map((el) => CARE_LABELS[el.dataset.careKey]?.[currentLang] || el.dataset.careKey);
     }
 
     function getSelectedExtras() {
@@ -881,10 +1274,9 @@
     }
 
     function buildItinerary() {
-      const days = Number(document.getElementById('sel-days').value) || 4;
+      const days = Number(selectedDaysVal) || 4;
       const passions = getSelectedPassions();
-      const baseKey = document.getElementById('sel-base').value;
-      const base = BASES[baseKey] || BASES.ugento;
+      const base = BASES[selectedBaseKey] || BASES.ugento;
 
       const scored = CATALOGO_TAPPE.map((t) => {
         let score = 0;
@@ -901,23 +1293,23 @@
       }).sort((a, b) => b.score - a.score);
 
       const maxStops = Math.min(CATALOGO_TAPPE.length, days === 2 ? 3 : days === 4 ? 5 : 7);
-      const chosen = scored.slice(0, maxStops);
-      return { base, days, stops: chosen };
+      return { base, days, stops: scored.slice(0, maxStops) };
     }
 
     function buildQuote(days, stopsCount) {
+      const tr = I18N[currentLang];
       const items = [];
       const mobCard = document.querySelector(`.mob-card[data-mob="${selectedMob}"]`);
       const mobUnit = mobCard ? Number(mobCard.dataset.price) || 0 : 0;
-      const mobLabel = mobCard ? mobCard.querySelector('div').textContent.trim() : 'Auto Propria';
+      const mobLabel = mobCard ? mobCard.querySelector('div').textContent.trim() : tr.mob_own_title;
 
       if (selectedMob === 'rent_suv') {
-        items.push({ voce: `${mobLabel} (${days} giorni)`, iva: 22, totale: mobUnit * days });
+        items.push({ voce: `${mobLabel} ${tr.rent_days(days)}`, iva: 22, totale: mobUnit * days });
       } else if (selectedMob === 'ncc_private') {
         const tourDays = Math.max(1, Math.min(days, Math.ceil(stopsCount / 2)));
-        items.push({ voce: `${mobLabel} (${tourDays} giornate tour dedicate)`, iva: 10, totale: mobUnit * tourDays });
+        items.push({ voce: `${mobLabel} ${tr.ncc_days(tourDays)}`, iva: 10, totale: mobUnit * tourDays });
       } else {
-        items.push({ voce: `${mobLabel} (percorsi & mappe inclusi)`, iva: 10, totale: 0 });
+        items.push({ voce: `${mobLabel} ${tr.own_inc}`, iva: 10, totale: 0 });
       }
 
       getSelectedExtras().forEach((ex) => {
@@ -925,12 +1317,10 @@
       });
 
       if (calmMode) {
-        items.push({ voce: '🍽️ Tavolo Saletta Quiete + Menu Pre-Arrivo + Kit Sensoriale Camera', iva: 10, totale: 0, freeCare: true });
+        items.push({ voce: tr.q_free_row, iva: 10, totale: 0, freeCare: true });
       }
 
-      let grandTotal = 0;
-      let totalImponibile = 0;
-      let totalIva = 0;
+      let grandTotal = 0, totalImponibile = 0, totalIva = 0;
       items.forEach((it) => {
         const imp = it.totale / (1 + it.iva / 100);
         it.imponibile = imp;
@@ -943,16 +1333,15 @@
     }
 
     function renderMap(base, stops) {
+      const tr = I18N[currentLang];
       const mapEl = document.getElementById('salento-map');
       if (typeof L === 'undefined') {
-        mapEl.innerHTML = '<div style="padding:30px;text-align:center;color:#475569;">🗺️ Mappa offline: usa i pulsanti <strong>Percorso su Google Maps</strong> su ciascuna tappa qui sotto.</div>';
+        mapEl.innerHTML = `<div style="padding:30px;text-align:center;color:#475569;">🗺️ ${tr.maps_btn}</div>`;
         return;
       }
       if (!mapInstance) {
         mapInstance = L.map('salento-map', { scrollWheelZoom: false }).setView([base.lat, base.lng], 11);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap'
-        }).addTo(mapInstance);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(mapInstance);
         mapLayerGroup = L.layerGroup().addTo(mapInstance);
       }
       mapLayerGroup.clearLayers();
@@ -964,7 +1353,7 @@
         iconSize: [34, 34], iconAnchor: [17, 17]
       });
       L.marker([base.lat, base.lng], { icon: baseIcon })
-        .bindPopup(`<strong>🏨 ${base.name}</strong><br/><span style="font-size:12px;">Base di partenza del soggiorno</span>`)
+        .bindPopup(`<strong>🏨 ${base.name[currentLang]}</strong><br/><span style="font-size:12px;">${tr.base_popup}</span>`)
         .addTo(mapLayerGroup);
 
       stops.forEach((st, idx) => {
@@ -976,23 +1365,31 @@
           iconSize: [30, 30], iconAnchor: [15, 15]
         });
         const gmaps = `https://www.google.com/maps/dir/?api=1&origin=${base.lat},${base.lng}&destination=${st.lat},${st.lng}&travelmode=driving`;
+        const sens = st.sensory[currentLang];
         L.marker([st.lat, st.lng], { icon })
-          .bindPopup(`<strong>${idx + 1}. ${st.title[currentLang]}</strong><br/><span style="font-size:12px;">~${st.roadKm} km (${st.mins} min) · ${st.sensory.fascia}</span><br/><a href="${gmaps}" target="_blank" rel="noopener" style="font-weight:700;color:#0f766e;">📍 Apri su Google Maps ↗</a>`)
+          .bindPopup(`<strong>${idx + 1}. ${st.title[currentLang]}</strong><br/><span style="font-size:12px;">~${st.roadKm} km (${st.mins} min) · ${sens.fascia}</span><br/><a href="${gmaps}" target="_blank" rel="noopener" style="font-weight:700;color:#0f766e;">${tr.maps_btn}</a>`)
           .addTo(mapLayerGroup);
       });
 
       L.polyline(coords, { color: calmMode ? '#1d4ed8' : '#0f766e', weight: 3, dashArray: '6, 8', opacity: 0.78 }).addTo(mapLayerGroup);
-      try {
-        mapInstance.fitBounds(L.latLngBounds(coords).pad(0.22));
-      } catch (_) {}
+      try { mapInstance.fitBounds(L.latLngBounds(coords).pad(0.22)); } catch (_) {}
     }
 
     function renderAll() {
       const tr = I18N[currentLang];
+      document.documentElement.lang = currentLang.toLowerCase();
+      document.title = `${tr.top_title} — HotelScuola PMS`;
+
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const k = el.getAttribute('data-i18n');
-        if (tr[k]) el.textContent = tr[k];
+        if (typeof tr[k] === 'string') el.textContent = tr[k];
       });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const k = el.getAttribute('data-i18n-html');
+        if (typeof tr[k] === 'string') el.innerHTML = tr[k];
+      });
+
+      populateSelects();
 
       const { base, days, stops } = buildItinerary();
       const quote = buildQuote(days, stops.length);
@@ -1000,10 +1397,10 @@
       renderMap(base, stops);
 
       document.getElementById('plan-heading').textContent = calmMode
-        ? `🌿 Itinerario Soggiorno Quiete & Sensoriale (${days} gg · ${stops.length} tappe)`
-        : `🗺️ Itinerario Personalizzato nel Salento (${days} gg · ${stops.length} tappe)`;
+        ? tr.plan_h_calm(days, stops.length)
+        : tr.plan_h_std(days, stops.length);
       document.getElementById('plan-subheading').textContent =
-        `Base: ${base.name} · Mobilità: ${quote.mobLabel} · Extra Concierge: € ${quote.grandTotal.toFixed(2)}`;
+        tr.plan_sub(base.name[currentLang], quote.mobLabel, quote.grandTotal.toFixed(2));
 
       // TAB 1: ITINERARIO
       let itHtml = '';
@@ -1013,11 +1410,12 @@
         const badgeTxt = st.source === 'inclusione' ? '🧩 Agri-Hub Inclusione' : st.source === 'tenuta' ? '🌾 Tenuta Mezzana Km 0' : '🌿 Agri-Hub Esperienze';
         const gmaps = `https://www.google.com/maps/dir/?api=1&origin=${base.lat},${base.lng}&destination=${st.lat},${st.lng}&travelmode=driving`;
         const isExt = st.url.startsWith('http');
+        const sens = st.sensory[currentLang];
 
         itHtml += `
           <div class="day-header">
-            <span>${tr.day} ${dayNum} · Tappa ${idx + 1}</span>
-            <span style="font-size:0.78rem;color:var(--muted);">⏰ ${st.sensory.fascia}</span>
+            <span>${tr.day} ${dayNum} · ${tr.stop} ${idx + 1}</span>
+            <span style="font-size:0.78rem;color:var(--muted);">⏰ ${sens.fascia}</span>
           </div>
           <div class="stop-card">
             <img class="stop-thumb" src="${st.foto}" alt="${st.title[currentLang]}" onerror="this.style.display='none'" />
@@ -1025,25 +1423,25 @@
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
                 <span class="badge ${badgeCls}">${badgeTxt}</span>
                 <span class="badge badge-dist">🚗 ~${st.roadKm} km · ${st.mins} min</span>
-                <span class="badge badge-dist">⏱️ ${st.durata}</span>
+                <span class="badge badge-dist">⏱️ ${st.durata[currentLang]}</span>
               </div>
               <h3 style="margin:0 0 5px;font-size:1.02rem;">${st.title[currentLang]}</h3>
               <p style="margin:0;font-size:0.86rem;color:#334155;">${st.desc[currentLang]}</p>
               ${calmMode ? `
                 <div class="sensory-strip">
-                  <strong>🌿 Scheda Ambientale &amp; Comfort Pre-Arrivo (Bassi Stimoli)</strong>
+                  <strong>${tr.sens_title}</strong>
                   <div class="sensory-grid">
-                    <span>🔇 <strong>Rumore:</strong> ${st.sensory.rumore}</span>
-                    <span>☀️ <strong>Luce:</strong> ${st.sensory.luce}</span>
-                    <span>👥 <strong>Affollamento:</strong> ${st.sensory.folla}</span>
-                    <span>🛋️ <strong>Zona Quiete:</strong> ${st.sensory.quiete}</span>
+                    <span>🔇 <strong>${tr.sens_noise}:</strong> ${sens.rumore}</span>
+                    <span>☀️ <strong>${tr.sens_light}:</strong> ${sens.luce}</span>
+                    <span>👥 <strong>${tr.sens_crowd}:</strong> ${sens.folla}</span>
+                    <span>🛋️ <strong>${tr.sens_quiet}:</strong> ${sens.quiete}</span>
                   </div>
-                  <div style="margin-top:4px;">📋 <strong>Ritmo e prevedibilità:</strong> ${st.sensory.routine}</div>
+                  <div style="margin-top:4px;">📋 <strong>${tr.sens_routine}:</strong> ${sens.routine}</div>
                 </div>
               ` : ''}
               <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
                 <a href="${gmaps}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">${tr.maps_btn}</a>
-                <a href="${st.url}" ${isExt ? 'target="_blank" rel="noopener"' : ''} class="btn btn-outline btn-sm">🔗 ${st.urlLabel} ${isExt ? '↗' : ''}</a>
+                <a href="${st.url}" ${isExt ? 'target="_blank" rel="noopener"' : ''} class="btn btn-outline btn-sm">🔗 ${st.urlLabel[currentLang]} ${isExt ? '↗' : ''}</a>
                 <button type="button" class="btn btn-outline btn-sm" onclick="speakStop('${st.id}')">${tr.listen_btn}</button>
               </div>
             </div>
@@ -1054,14 +1452,15 @@
 
       // TAB 2: GUIDA VISIVA PASSO-PASSO PRE-ARRIVO
       const firstStop = stops[0];
+      const baseName = base.name[currentLang];
       const storySteps = [
         {
           t: currentLang === 'EN' ? 'Arriving calmly at our Resort' : currentLang === 'ES' ? 'Llegada tranquila al Resort' : 'Arrivo sereno al nostro Resort',
           d: currentLang === 'EN'
-            ? `We arrive at ${base.name}. No crowded reception queue: a kind staff member welcomes us quietly and hands us our room key and printed visual schedule.`
+            ? `We arrive at ${baseName}. No crowded reception queue: a kind staff member welcomes us quietly and hands us our room key and printed visual schedule.`
             : currentLang === 'ES'
-            ? `Llegamos a ${base.name}. Sin colas en recepción: una persona amable nos acompaña con calma a nuestra habitación con el programa visual.`
-            : `Arriviamo a ${base.name}. Non dobbiamo fare nessuna fila alla reception: una persona gentile ci accoglie in uno spazio calmo, ci consegna le chiavi e il nostro programma illustrato.`
+            ? `Llegamos a ${baseName}. Sin colas en recepción: una persona amable nos acompaña con calma a nuestra habitación con el programa visual.`
+            : `Arriviamo a ${baseName}. Non dobbiamo fare nessuna fila alla reception: una persona gentile ci accoglie in uno spazio calmo, ci consegna le chiavi e il nostro programma illustrato.`
         },
         {
           t: currentLang === 'EN' ? 'Quiet table at dinner — zero rush' : currentLang === 'ES' ? 'Mesa en sala tranquila para cenar' : 'A cena ci aspetta un tavolo tranquillo tutto per noi',
@@ -1080,17 +1479,17 @@
             : 'Al mattino presto, quando l’aria è fresca e silenziosa, partiamo solo con la nostra famiglia (senza pullman affollati). Se vogliamo fare una pausa o tornare in hotel, possiamo farlo in qualsiasi momento.'
         },
         {
-          t: firstStop ? firstStop.title[currentLang] : 'Prima Tappa Sensoriale',
+          t: firstStop ? firstStop.title[currentLang] : (currentLang === 'EN' ? 'First Sensory Stop' : currentLang === 'ES' ? 'Primera Parada Sensorial' : 'Prima Tappa Sensoriale'),
           d: firstStop
-            ? `${firstStop.desc[currentLang]} ${firstStop.sensory.routine} Zona quiete pronta: ${firstStop.sensory.quiete}.`
-            : 'Esploriamo la natura con calma passo dopo passo.'
+            ? `${firstStop.desc[currentLang]} ${firstStop.sensory[currentLang].routine} ${tr.sens_quiet}: ${firstStop.sensory[currentLang].quiete}.`
+            : ''
         },
         {
-          t: currentLang === 'EN' ? 'If I feel tired, I always have a quiet space' : currentLang === 'ES' ? 'Si me siento cansado, siempre hay un espacio tranquilo' : 'Se mi sento stanco ho sempre il mio spazio di pausa',
+          t: currentLang === 'EN' ? 'If anyone feels tired, there is always a quiet space' : currentLang === 'ES' ? 'Si alguien se siente cansado, siempre hay un espacio tranquilo' : 'Se qualcuno si sente stanco c’è sempre uno spazio di pausa',
           d: currentLang === 'EN'
-            ? 'In every stop there is a shaded bench or quiet room just for us. Wearing headphones or resting for 10 minutes is always welcome.'
+            ? 'At every stop there is a shaded bench or quiet room ready for us. Wearing headphones or resting for 10 minutes is always welcome: the holiday follows our rhythm.'
             : currentLang === 'ES'
-            ? 'En cada parada hay un banco a la sombra o una sala tranquila para nosotros. Ponerse auriculares o descansar siempre está bien.'
+            ? 'En cada parada hay un banco a la sombra o una sala tranquila para nosotros. Ponerse auriculares o descansar 10 minutos siempre está bien: las vacaciones siguen nuestro ritmo.'
             : 'In ogni tappa c’è una panchina all’ombra o una saletta calma. Mettere le cuffie, bere un bicchiere d’acqua o fermarsi 10 minuti è sempre benvenuto: la vacanza segue il nostro ritmo!'
         }
       ];
@@ -1098,10 +1497,10 @@
       let stHtml = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
-            <h3 style="margin:0;color:#1e3a8a;">📖 Guida Visiva Passo-Passo (Anteprima Pre-Arrivo)</h3>
-            <div style="font-size:0.82rem;color:var(--muted);">Da leggere o ascoltare insieme in famiglia nei giorni prima della partenza per rendere ogni momento chiaro, prevedibile e sereno.</div>
+            <h3 style="margin:0;color:#1e3a8a;">${tr.vis_title}</h3>
+            <div style="font-size:0.82rem;color:var(--muted);">${tr.vis_sub}</div>
           </div>
-          <button type="button" class="btn btn-calm btn-sm no-print" onclick="speakSocialStory()">🔊 Ascolta tutta la Guida Visiva</button>
+          <button type="button" class="btn btn-calm btn-sm no-print" onclick="speakSocialStory()">${tr.vis_listen}</button>
         </div>
       `;
       storySteps.forEach((s, i) => {
@@ -1116,51 +1515,52 @@
         `;
       });
       document.getElementById('tab-storia').innerHTML = stHtml;
-      window.__lastSocialStory = storySteps.map((s, i) => `Passo ${i + 1}. ${s.t}. ${s.d}`).join(' ');
+      const stepWord = currentLang === 'EN' ? 'Step' : currentLang === 'ES' ? 'Paso' : 'Passo';
+      window.__lastSocialStory = storySteps.map((s, i) => `${stepWord} ${i + 1}. ${s.t}. ${s.d}`).join(' ');
 
-      // TAB 3: MEMO OPERATIVO RECEPTION/SALA & PREVENTIVO MAINCOURANTE
-      const grpTxt = document.getElementById('sel-group').selectedOptions[0].textContent;
-      let pmsHtml = `
+      // TAB 3: MEMO OPERATIVO & PREVENTIVO MAINCOURANTE
+      const grpTxt = GROUP_OPTIONS[selectedGroupKey][currentLang];
+      document.getElementById('tab-pms').innerHTML = `
         <div class="memo-box">
-          <h3 style="margin:0 0 6px;font-size:1rem;color:#92400e;">🏨 Memo Operativo Interno (Reception · Concierge · Maître di Sala)</h3>
+          <h3 style="margin:0 0 6px;font-size:1rem;color:#92400e;">${tr.memo_title}</h3>
           <div style="font-size:0.84rem;color:#451a03;margin-bottom:8px;">
-            <strong>Profilo Ospite:</strong> ${grpTxt} · <strong>Durata:</strong> ${days} giorni · <strong>Lingua preferita:</strong> ${currentLang} · <strong>Base:</strong> ${base.name}
+            <strong>${tr.memo_prof}:</strong> ${grpTxt} · <strong>${tr.memo_dur}:</strong> ${days} ${tr.memo_days_u} · <strong>${tr.memo_lang}:</strong> ${currentLang} · <strong>${tr.memo_base}:</strong> ${baseName}
           </div>
           ${careOpts.length ? `
-            <div style="font-size:0.83rem;font-weight:700;color:#1e3a8a;margin-bottom:4px;">🌿 Preferenze di Comfort &amp; Quiete richieste dall'ospite (da attivare prima del Check-in):</div>
+            <div style="font-size:0.83rem;font-weight:700;color:#1e3a8a;margin-bottom:4px;">${tr.memo_prefs}</div>
             <ul style="margin:0;padding-left:18px;font-size:0.83rem;color:#1e293b;">
               ${careOpts.map((c) => `<li>${c}</li>`).join('')}
             </ul>
-          ` : '<div style="font-size:0.83rem;color:#475569;">Profilo accoglienza standard (puoi attivare la Modalità Soggiorno Quiete nel Passo 1 per includere le preferenze di comfort e saletta riservata).</div>'}
+          ` : `<div style="font-size:0.83rem;color:#475569;">${tr.memo_std}</div>`}
           <div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:#ffffff;border:1px solid #fcd34d;font-size:0.78rem;color:#78350f;">
-            🔒 <strong>Regola GDPR per Reception &amp; Sala (Art. 5 e Art. 9):</strong> il personale alberghiero <u>non deve mai chiedere né annotare diagnosi o motivi sanitari</u>. Si registrano e si applicano con discrezione esclusivamente le <em>preferenze operative di soggiorno</em> scelte liberamente dal cliente.
+            ${tr.memo_gdpr}
           </div>
         </div>
 
-        <h3 style="margin:0 0 8px;font-size:0.98rem;">💶 Preventivo Servizi Extra Concierge (Pronto per Maincourante &amp; Fattura PMS)</h3>
+        <h3 style="margin:0 0 8px;font-size:0.98rem;">${tr.quote_title}</h3>
         <div style="overflow-x:auto;">
           <table class="quote-table">
             <thead>
               <tr>
-                <th>Servizio Extra / Mobilità</th>
-                <th>Aliquota IVA</th>
-                <th>Imponibile</th>
-                <th>IVA</th>
-                <th>Totale Lordo</th>
+                <th>${tr.q_srv}</th>
+                <th>${tr.q_iva}</th>
+                <th>${tr.q_imp}</th>
+                <th>${tr.q_tax}</th>
+                <th>${tr.q_tot}</th>
               </tr>
             </thead>
             <tbody>
               ${quote.items.map((it) => `
                 <tr>
                   <td>${it.voce}</td>
-                  <td>${it.freeCare ? 'Incluso ❤️' : it.iva + '%'}</td>
+                  <td>${it.freeCare ? tr.q_inc : it.iva + '%'}</td>
                   <td>€ ${it.imponibile.toFixed(2)}</td>
                   <td>€ ${it.ivaAmt.toFixed(2)}</td>
-                  <td><strong>${it.freeCare ? 'Gratuito (Cura Ospite)' : '€ ' + it.totale.toFixed(2)}</strong></td>
+                  <td><strong>${it.freeCare ? tr.q_free : '€ ' + it.totale.toFixed(2)}</strong></td>
                 </tr>
               `).join('')}
               <tr class="quote-total">
-                <td colspan="2">TOTALE RICAVI ANCILLARI CONCIERGE (MAINCOURANTE)</td>
+                <td colspan="2">${tr.q_sum}</td>
                 <td>€ ${quote.totalImponibile.toFixed(2)}</td>
                 <td>€ ${quote.totalIva.toFixed(2)}</td>
                 <td>€ ${quote.grandTotal.toFixed(2)}</td>
@@ -1168,11 +1568,8 @@
             </tbody>
           </table>
         </div>
-        <div style="margin-top:10px;font-size:0.8rem;color:var(--muted);">
-          💡 <strong>Nota Didattica 3ª Turismo:</strong> questo preventivo mostra come il Concierge Anticipato trasformi la cura autentica dell’ospite in <em>ricavi extra ad alto margine</em> (Transfer NCC, Rent-a-Car, esperienze Km 0) da addebitare in camera nella Maincourante e contabilizzare in Partita Doppia su ContaScuola!
-        </div>
+        <div style="margin-top:10px;font-size:0.8rem;color:var(--muted);">${tr.q_note}</div>
       `;
-      document.getElementById('tab-pms').innerHTML = pmsHtml;
     }
 
     function stopVoice() {
@@ -1183,7 +1580,7 @@
     async function speakNatural(text) {
       stopVoice();
       const langCode = currentLang === 'EN' ? 'en-GB' : currentLang === 'ES' ? 'es-ES' : 'it-IT';
-      const voiceName = currentLang === 'EN' ? 'Kore' : currentLang === 'ES' ? 'Aoede' : 'Aoede';
+      const voiceName = currentLang === 'EN' ? 'Kore' : 'Aoede';
       const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 700);
       if (!clean) return;
       const cacheKey = `${langCode}|${clean}`;
@@ -1230,8 +1627,15 @@
     window.speakStop = function (id) {
       const st = CATALOGO_TAPPE.find((x) => x.id === id);
       if (!st) return;
-      const msg = `${st.title[currentLang]}. ${st.desc[currentLang]} ${calmMode ? 'Fascia oraria calma consigliata: ' + st.sensory.fascia + '. Zona quiete: ' + st.sensory.quiete + '.' : ''}`;
-      speakNatural(msg);
+      const sens = st.sensory[currentLang];
+      const extra = calmMode
+        ? (currentLang === 'EN'
+            ? ` Best quiet hours: ${sens.fascia}. Quiet zone: ${sens.quiete}.`
+            : currentLang === 'ES'
+            ? ` Horario tranquilo recomendado: ${sens.fascia}. Zona calma: ${sens.quiete}.`
+            : ` Fascia oraria calma consigliata: ${sens.fascia}. Zona quiete: ${sens.quiete}.`)
+        : '';
+      speakNatural(`${st.title[currentLang]}. ${st.desc[currentLang]}${extra}`);
     };
 
     window.speakSocialStory = function () {
@@ -1244,19 +1648,17 @@
         document.querySelectorAll('.lang-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         currentLang = btn.dataset.lang;
+        stopVoice();
         renderAll();
       });
     });
 
-    ['sel-base', 'sel-group', 'sel-days'].forEach((id) => {
-      document.getElementById(id).addEventListener('change', renderAll);
-    });
+    document.getElementById('sel-base').addEventListener('change', (e) => { selectedBaseKey = e.target.value; renderAll(); });
+    document.getElementById('sel-group').addEventListener('change', (e) => { selectedGroupKey = e.target.value; renderAll(); });
+    document.getElementById('sel-days').addEventListener('change', (e) => { selectedDaysVal = e.target.value; renderAll(); });
 
     document.querySelectorAll('#passion-chips .chip, #extra-chips .chip').forEach((ch) => {
-      ch.addEventListener('click', () => {
-        ch.classList.toggle('selected');
-        renderAll();
-      });
+      ch.addEventListener('click', () => { ch.classList.toggle('selected'); renderAll(); });
     });
 
     document.querySelectorAll('.mob-card').forEach((card) => {
@@ -1294,16 +1696,15 @@
       const { base, days, stops } = buildItinerary();
       const names = stops.slice(0, 3).map((s) => s.title[currentLang]).join(', ');
       const txt = currentLang === 'EN'
-        ? `Welcome! Your ${days}-day Salento itinerary starts from ${base.name}. Selected calm experiences include: ${names}.`
+        ? `Welcome! Your ${days}-day Salento itinerary starts from ${base.name.EN}. Selected experiences include: ${names}.`
         : currentLang === 'ES'
-        ? `Bienvenido. Tu itinerario de ${days} días en Salento empieza en ${base.name}. Experiencias seleccionadas: ${names}.`
-        : `Benvenuti! Il vostro itinerario personalizzato di ${days} giorni nel Salento parte da ${base.name}. Tra le tappe scelte per la vostra famiglia ci sono: ${names}.`;
+        ? `Bienvenido. Tu itinerario de ${days} días en Salento empieza en ${base.name.ES}. Experiencias seleccionadas: ${names}.`
+        : `Benvenuti! Il vostro itinerario personalizzato di ${days} giorni nel Salento parte da ${base.name.IT}. Tra le tappe scelte per la vostra famiglia ci sono: ${names}.`;
       speakNatural(txt);
     });
     document.getElementById('btn-stop-voice').addEventListener('click', stopVoice);
     document.getElementById('btn-print').addEventListener('click', () => window.print());
 
-    // Precompila codice classe/studente se già presenti nel localStorage del PMS
     try {
       const savedCls = localStorage.getItem('pms_codice_classe') || localStorage.getItem('hs_codice_classe') || '';
       const savedStud = localStorage.getItem('pms_codice_studente') || localStorage.getItem('hs_codice_studente') || '';
@@ -1318,7 +1719,11 @@
       fb.classList.remove('hidden');
       if (!cls || !stud) {
         fb.className = 'fb fb-err';
-        fb.textContent = '⚠️ Inserisci Codice Classe e Codice Studente (es. DEVITI-3A e 3A-07).';
+        fb.textContent = currentLang === 'EN'
+          ? '⚠️ Enter Class Code and Student Code (e.g. DEVITI-3A and 3A-07).'
+          : currentLang === 'ES'
+          ? '⚠️ Introduce el Código Clase y el Código Estudiante (ej. DEVITI-3A y 3A-07).'
+          : '⚠️ Inserisci Codice Classe e Codice Studente (es. DEVITI-3A e 3A-07).';
         return;
       }
       const { base, days, stops } = buildItinerary();
@@ -1326,7 +1731,9 @@
       fb.className = 'fb';
       fb.style.background = '#e0f2fe';
       fb.style.color = '#075985';
-      fb.textContent = '⏳ Salvataggio piano Concierge sul Cloud Docente...';
+      fb.textContent = currentLang === 'EN' ? '⏳ Saving Concierge plan to Teacher Cloud...'
+        : currentLang === 'ES' ? '⏳ Guardando plan Concierge en la Nube Docente...'
+        : '⏳ Salvataggio piano Concierge sul Cloud Docente...';
       try {
         const res = await fetch('/api/pms', {
           method: 'POST',
@@ -1335,8 +1742,8 @@
             action: 'concierge_plan_submit',
             codice_classe: cls,
             codice_studente: stud,
-            struttura: base.name,
-            gruppo: document.getElementById('sel-group').selectedOptions[0].textContent,
+            struttura: base.name.IT,
+            gruppo: GROUP_OPTIONS[selectedGroupKey].IT,
             giorni: days,
             modalita_quiete: calmMode,
             lingua: currentLang,
@@ -1348,14 +1755,18 @@
           })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Errore salvataggio');
+        if (!res.ok) throw new Error(data.error || 'Error');
         fb.style.background = ''; fb.style.color = '';
         fb.className = 'fb fb-ok';
-        fb.innerHTML = `✅ Piano Concierge Anticipato salvato sul Cloud per <strong>${stud} (${cls})</strong> [Ricevuta #${data.id}]! Totale Extra Maincourante: <strong>€ ${quote.grandTotal.toFixed(2)}</strong> · Visibile ora nella Console Docente.`;
+        fb.innerHTML = currentLang === 'EN'
+          ? `✅ Pre-Arrival Concierge plan saved to Cloud for <strong>${stud} (${cls})</strong> [Receipt #${data.id}]! Folio Extras: <strong>€ ${quote.grandTotal.toFixed(2)}</strong>.`
+          : currentLang === 'ES'
+          ? `✅ Plan Concierge guardado en la Nube para <strong>${stud} (${cls})</strong> [Recibo #${data.id}]! Extras Maincourante: <strong>€ ${quote.grandTotal.toFixed(2)}</strong>.`
+          : `✅ Piano Concierge Anticipato salvato sul Cloud per <strong>${stud} (${cls})</strong> [Ricevuta #${data.id}]! Totale Extra Maincourante: <strong>€ ${quote.grandTotal.toFixed(2)}</strong> · Visibile ora nella Console Docente.`;
       } catch (err) {
         fb.style.background = ''; fb.style.color = '';
         fb.className = 'fb fb-err';
-        fb.textContent = '❌ Errore invio: ' + err.message;
+        fb.textContent = '❌ ' + err.message;
       }
     });
 
