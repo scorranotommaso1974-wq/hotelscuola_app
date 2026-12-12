@@ -2475,6 +2475,61 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, id: planId, totale_extra: totaleExtra });
     }
 
+    // ------------------------------------------------------------------------
+    // 23. LABORATORIO ECONOMATO, MENU RISTORANTE, SIMULAMARKET & PARTITA DOPPIA
+    // ------------------------------------------------------------------------
+    if (action === 'economato_lab_submit') {
+      if (!codiceClasse || !codiceStudente) {
+        return res.status(400).json({ error: 'Inserisci Codice Classe e Codice Studente.' });
+      }
+      const struttura = String(body.struttura || 'Ristorante HotelSalento').slice(0, 90);
+      const coperti = Math.max(1, Math.min(500, Number(body.coperti) || 40));
+      const menuTitolo = String(body.menu_titolo || 'Menu Salentino Km 0').slice(0, 140);
+      const totPassiva = Number(body.totale_passiva) || 0;
+      const totAttiva = Number(body.totale_attiva) || 0;
+      const margine = Number(body.margine_netto) || 0;
+      const sdiRef = String(body.sdi_ref || '').slice(0, 40);
+      const tappeOk = Math.max(0, Math.min(4, Number(body.tappe_superate) || 0));
+      const voto = Math.max(0, Math.min(10, Number(body.voto_decimi) || 0));
+      const ind = body.indicatori || {};
+      const aiDomande = Math.max(0, Number(body.ai_domande) || 0);
+      const dsa = Boolean(body.modalita_dsa);
+      const nota = String(body.nota_studente || '').trim().slice(0, 400);
+
+      const fmtE = (n) => Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const auditId = uid();
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'hotelscuola',
+          codice_classe: codiceClasse,
+          codice_studente: codiceStudente,
+          azienda_nome: `Lab Economato — ${struttura}`.slice(0, 110),
+          azione: 'LAB_ECONOMATO_MENU_CONSEGNA',
+          categoria: 'CREA',
+          descrizione: `🍽️ Lab Economato & Menu (${struttura} · ${coperti} cop.) · Passiva € ${fmtE(totPassiva)}${sdiRef ? ' [' + sdiRef + ']' : ''} · Attiva € ${fmtE(totAttiva)} · Margine F&B € ${fmtE(margine)} · Tappe ${tappeOk}/4 · Voto ${voto.toFixed(1)}/10 (Menu ${ind.menu || 0}/2.5 · Eco ${ind.economato || 0}/2.5 · Fatt. ${ind.fattura || 0}/2 · PD ${ind.pd || 0}/3)${dsa ? ' [DSA/BES]' : ''} · Tutor IA: ${aiDomande} dom.${nota ? ' — Nota: ' + nota : ''}`,
+          snapshot: {
+            struttura,
+            coperti,
+            menu_titolo: menuTitolo,
+            totale_passiva: totPassiva,
+            totale_attiva: totAttiva,
+            margine_netto: margine,
+            sdi_ref: sdiRef,
+            tappe_superate: tappeOk,
+            voto_decimi: voto,
+            indicatori: ind,
+            ai_domande: aiDomande,
+            modalita_dsa: dsa,
+            nota_studente: nota
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio consegna Economato sul Cloud: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: auditId, tappe_superate: tappeOk, voto_decimi: voto });
+    }
+
     return res.status(400).json({ error: `Azione non riconosciuta: ${action}` });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Errore interno del server PMS' });

@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Chef, Economato &amp; Contabilità · Menu, SimulaMarket &amp; Partita Doppia · HotelScuola PMS</title>
+  <link rel="icon" href="/manifest.webmanifest" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+      --primary: #0f766e; --primary-soft: #ccfbf1; --navy: #1e3a8a; --navy-soft: #dbeafe;
+      --accent: #b45309; --accent-soft: #fef3c7; --ok: #15803d; --ok-soft: #dcfce7;
+      --err: #b91c1c; --err-soft: #fee2e2; --law: #5b21b6; --law-soft: #ede9fe;
+      --border: #cbd5e1; --radius: 15px;
+    }
+    body.dsa-mode {
+      --bg: #fdf8ef; --card: #fffdf8; font-family: 'Atkinson Hyperlegible', Verdana, sans-serif;
+      letter-spacing: 0.03em; line-height: 1.72; font-size: 16.5px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 55%, #b45309 100%);
+      color: #fff; padding: 16px 20px 20px; border-bottom: 4px solid #f59e0b;
+    }
+    .hero-in { max-width: 1320px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color: #fef3c7;
+    }
+    .btn {
+      font-family: inherit; font-size: 0.84rem; font-weight: 700; padding: 8px 13px;
+      border-radius: 10px; border: 1px solid transparent; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.3); }
+    .btn-ghost:hover, .btn-ghost.active { background: #f59e0b; border-color: #fde047; color: #0f172a; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #115e59; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: #1e40af; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-ok:hover { background: #166534; }
+    .btn-law { background: var(--law); color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+
+    /* LAYOUT */
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 16px 16px 52px; }
+    .workspace-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+    @media (max-width: 1020px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.06); margin-bottom: 16px;
+    }
+    .card-title { margin: 0 0 6px; font-size: 1.15rem; color: #0f172a; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+
+    /* FORM */
+    .login-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+    .form-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .form-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .inp, select.inp, textarea.inp {
+      width: 100%; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 9px;
+      font-size: 0.9rem; font-family: inherit; background: #fff; color: var(--ink);
+    }
+    .inp:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,0.12); }
+    .inp-num { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-weight: 800; text-align: right; }
+
+    /* HUD & STEPPER */
+    .hud-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: #fff; border: 1.5px solid #5eead4; border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(15,118,110,0.08);
+    }
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 680px) { .stepper { grid-template-columns: repeat(2, 1fr); } }
+    .step-btn {
+      padding: 10px 11px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff;
+      cursor: pointer; text-align: left; font-family: inherit; transition: all 0.15s;
+    }
+    .step-btn .s-num { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--muted); display: block; }
+    .step-btn .s-lbl { font-size: 0.86rem; font-weight: 800; color: var(--ink); }
+    .step-btn.active { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 4px 12px rgba(15,118,110,0.14); }
+    .step-btn.active .s-num { color: var(--primary); }
+    .step-btn.done { border-color: #4ade80; background: var(--ok-soft); }
+    .step-btn.done .s-num { color: var(--ok); }
+
+    /* BOXES */
+    .law-box { background: var(--law-soft); border: 1.5px solid #c4b5fd; color: #2e1065; border-radius: 11px; padding: 12px 14px; font-size: 0.86rem; margin: 10px 0; }
+    .teal-box { background: #f0fdfa; border: 1.5px solid #5eead4; color: #115e59; border-radius: 11px; padding: 12px 14px; font-size: 0.86rem; margin: 10px 0; }
+    .warn-box { background: var(--accent-soft); border: 1.5px solid #fcd34d; color: #78350f; border-radius: 11px; padding: 12px 14px; font-size: 0.86rem; margin: 10px 0; }
+    .err-box { background: var(--err-soft); border: 1.5px solid #fca5a5; color: #991b1b; border-radius: 11px; padding: 12px 14px; font-size: 0.88rem; margin: 10px 0; font-weight: 700; }
+    .ok-box { background: var(--ok-soft); border: 1.5px solid #86efac; color: #14532d; border-radius: 11px; padding: 12px 14px; font-size: 0.88rem; margin: 10px 0; font-weight: 700; }
+
+    /* MENU CARD & INVOICE PREVIEW */
+    .menu-paper {
+      background: #fffdf5; border: 2px solid #d6c59c; border-radius: 12px;
+      padding: 16px 20px; margin: 12px 0; box-shadow: inset 0 0 0 4px rgba(214,197,156,0.16);
+    }
+    .menu-title {
+      font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; font-weight: 700;
+      text-align: center; color: #1e293b; margin: 2px 0 8px;
+    }
+    .course-card {
+      background: #f8fafc; border: 1.5px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .invoice-paper {
+      background: #ffffff; border: 2px solid #94a3b8; border-radius: 12px; padding: 16px 18px; margin: 12px 0;
+    }
+
+    /* TABLES */
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 10px 0; }
+    .tbl th, .tbl td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
+    .tbl th { background: #e2e8f0; font-size: 0.77rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .num-col { text-align: right !important; font-family: ui-monospace, Consolas, monospace; font-weight: 700; white-space: nowrap; }
+    .row-tot { background: #eff6ff; font-weight: 800; color: #1e3a8a; }
+    .row-ok { background: #dcfce7; font-weight: 800; color: #14532d; }
+
+    /* VERIFY */
+    .verify-box {
+      background: #f8fafc; border: 1.5px solid #5eead4; border-radius: 12px;
+      padding: 14px 16px; margin-top: 14px;
+    }
+    .verify-box h4 { margin: 0 0 10px; color: var(--primary); font-size: 0.95rem; }
+    .mcq-opts { display: grid; gap: 6px; margin-top: 6px; }
+    .mcq-opt {
+      display: flex; align-items: flex-start; gap: 8px; padding: 8px 11px;
+      border: 1.5px solid var(--border); border-radius: 9px; background: #fff; cursor: pointer; font-size: 0.85rem;
+    }
+    .mcq-opt.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+
+    /* AI SIDEBAR */
+    .ai-sidebar {
+      position: sticky; top: 12px; background: #fff; border: 2px solid #0f766e; border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(15,118,110,0.12); overflow: hidden; display: flex; flex-direction: column;
+      max-height: calc(100vh - 24px);
+    }
+    .ai-head {
+      background: linear-gradient(135deg, #134e4a 0%, #0f766e 100%); color: #fff;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .ai-status {
+      font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.2); color: #ccfbf1;
+    }
+    .ai-pills { display: flex; flex-wrap: wrap; gap: 5px; padding: 9px 11px; background: #f0fdfa; border-bottom: 1px solid #99f6e4; }
+    .ai-pill {
+      font-family: inherit; font-size: 0.74rem; font-weight: 700; padding: 5px 8px; border-radius: 999px;
+      border: 1px solid #5eead4; background: #fff; color: #115e59; cursor: pointer; text-align: left;
+    }
+    .ai-pill:hover { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .ai-msgs {
+      padding: 11px; overflow-y: auto; flex: 1; min-height: 220px; max-height: 410px;
+      display: flex; flex-direction: column; gap: 9px; background: #f8fafc;
+    }
+    .msg { padding: 9px 11px; border-radius: 12px; font-size: 0.84rem; line-height: 1.5; white-space: pre-wrap; }
+    .msg-ai { background: #fff; border: 1px solid #99f6e4; color: #1e293b; align-self: flex-start; max-width: 96%; }
+    .msg-user { background: #0f766e; color: #fff; align-self: flex-end; max-width: 88%; font-weight: 600; }
+    .ai-input-row { display: flex; gap: 6px; padding: 9px 10px; border-top: 1px solid #e2e8f0; background: #fff; }
+    .ai-input-row input { flex: 1; }
+
+    /* RUBRIC */
+    .rubric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+    .rubric-box { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .rubric-box .big { font-size: 1.4rem; font-weight: 900; color: var(--primary); margin-top: 4px; }
+
+    /* PRINT */
+    #print-area { display: none; }
+    @media print {
+      body { background: #fff !important; color: #000 !important; font-size: 10.5pt; }
+      .hero, .no-print, .ai-sidebar, .stepper, .hud-bar, #auth-card, #stage-container { display: none !important; }
+      .wrap, .workspace-grid { display: block !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      #print-area { display: block !important; }
+      .tbl th, .tbl td { border: 1px solid #333; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero no-print">
+    <div class="hero-in">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a href="./index.html" class="btn btn-ghost">← Torna al PMS</a>
+          <a href="https://salento-simulamarket.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost">🏪 Apri SimulaMarket ↗</a>
+          <a href="https://contascuola-app.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost">📊 Apri ContaScuola ↗</a>
+          <span class="pill">🍽️ F&amp;B Management · Economato · IVA · Partita Doppia</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="loadPreset('mezzana')">🌾 Preset Tenuta Mezzana</button>
+          <button class="btn btn-ghost" onclick="loadPreset('delfini')">🌊 Preset Hotel I Delfini</button>
+          <button id="btn-dsa" class="btn btn-ghost" onclick="toggleDsa()">♿ DSA</button>
+          <button class="btn btn-ghost" onclick="stopVoice()">🔇 Stop Voce</button>
+        </div>
+      </div>
+      <h1 style="margin:0;font-size:1.42rem;">🍽️ Chef, Economato &amp; Contabilità: Menu Ristorante → Ordine SimulaMarket → Fatture &amp; Partita Doppia</h1>
+      <p style="margin:4px 0 0;opacity:0.92;font-size:0.89rem;">
+        Progetta il menu del ristorante dell’hotel, calcola il fabbisogno di derrate (Food Cost), trasmetti l’ordine coerente sul portale <strong>Salento SimulaMarket</strong>, emetti la fattura attiva (IVA 10%) e contabilizza in Partita Doppia fatture passive, attive e regolamenti bancari.
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- AUTH -->
+    <section id="auth-card" class="card no-print">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <strong style="font-size:0.96rem;">🔐 Credenziali Studente PMS (Privacy-by-Design)</strong>
+          <div class="muted">Inserisci Codice Classe, Codice Studente e PIN per inviare le fatture alla coda Prima Nota di ContaScuola e consegnare la prova nella Console Docente del PMS.</div>
+        </div>
+        <span id="auth-badge" class="pill" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1;">Non autenticato (modalità prova)</span>
+      </div>
+      <div class="login-grid">
+        <div class="field">
+          <label for="inp-cls">Codice Classe (es. 3ATUR-2026)</label>
+          <input id="inp-cls" class="inp mono" placeholder="es. 3ATUR-2026" />
+        </div>
+        <div class="field">
+          <label for="inp-stud">Codice Studente (es. 3A-07)</label>
+          <input id="inp-stud" class="inp mono" placeholder="es. 3A-07" />
+        </div>
+        <div class="field">
+          <label for="inp-pin">PIN 4 cifre</label>
+          <input id="inp-pin" class="inp mono" type="password" maxlength="8" placeholder="••••" />
+        </div>
+        <div>
+          <button class="btn btn-primary" style="width:100%;" onclick="authenticateStudent()">✅ Autentica &amp; Collega Cloud</button>
+        </div>
+      </div>
+      <div id="auth-err" class="err-box hidden" style="margin-top:8px;"></div>
+    </section>
+
+    <!-- HUD -->
+    <div class="hud-bar no-print">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong id="hud-hotel" style="color:var(--primary);font-size:0.96rem;">🏨 Tenuta Mezzana · 40 coperti</strong>
+        <span id="hud-steps" class="pill" style="background:#f0fdfa;color:#0f766e;border-color:#5eead4;">Tappe verificate: 0 / 4</span>
+        <span id="hud-grade" class="pill" style="background:#dcfce7;color:#15803d;border-color:#86efac;">Voto stimato: — / 10</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="downloadDossierDoc()">📄 Scarica Dossier (.doc)</button>
+        <button class="btn btn-outline btn-sm" onclick="printDossier()">🖨️ Stampa / PDF</button>
+        <button class="btn btn-ok btn-sm" onclick="goStep(4)">📒 Partita Doppia &amp; Consegna</button>
+      </div>
+    </div>
+
+    <!-- STEPPER -->
+    <nav class="stepper no-print" aria-label="Tappe del laboratorio Economato">
+      <button id="st-btn-1" class="step-btn active" onclick="goStep(1)">
+        <span class="s-num">Tappa 1 · Cucina &amp; F&amp;B</span>
+        <span class="s-lbl">🍽️ Menu &amp; Fabbisogno</span>
+      </button>
+      <button id="st-btn-2" class="step-btn" onclick="goStep(2)">
+        <span class="s-num">Tappa 2 · Economato</span>
+        <span class="s-lbl">🏪 Ordine SimulaMarket</span>
+      </button>
+      <button id="st-btn-3" class="step-btn" onclick="goStep(3)">
+        <span class="s-num">Tappa 3 · Ciclo Attivo</span>
+        <span class="s-lbl">🧾 Fattura Ristorante</span>
+      </button>
+      <button id="st-btn-4" class="step-btn" onclick="goStep(4)">
+        <span class="s-num">Tappa 4 · Contabilità</span>
+        <span class="s-lbl">📒 Partita Doppia &amp; Cloud</span>
+      </button>
+    </nav>
+
+    <!-- 2-COLUMN WORKSPACE -->
+    <div class="workspace-grid">
+      <div id="stage-container" class="no-print">
+        <!-- TAPPA 1: MENU & DISTINTA BASE -->
+        <section id="step-1" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 class="card-title">🍽️ Tappa 1 · Menu del Ristorante, Distinta Base &amp; Food Cost</h2>
+            <button class="btn btn-law btn-sm" onclick="speakText(getSpeech(1))">🔊 Ascolta Guida F&amp;B</button>
+          </div>
+          <div class="teal-box">
+            <strong>👨‍🍳 Obiettivo dell’Economo &amp; F&amp;B Manager:</strong> prima di fare ordini ai fornitori, l’economato parte sempre dal <strong>Menu</strong> e dal <strong>numero di coperti prenotati</strong>. Ogni piatto ha una <em>Distinta Base</em> (grammature per porzione) che determina il fabbisogno coerente di materie prime, evitando sprechi o rotture di stock!
+          </div>
+
+          <div class="form-3" style="margin-top:10px;">
+            <div class="field">
+              <label for="m-struttura">Struttura Ricettiva / Ristorante</label>
+              <input id="m-struttura" class="inp" value="Agriturismo Tenuta Mezzana (Cutrofiano)" oninput="onMenuChange()" />
+            </div>
+            <div class="field">
+              <label for="m-evento">Titolo Menu / Evento Banchetto</label>
+              <input id="m-evento" class="inp" value="Menu Contadino Salentino Km 0" oninput="onMenuChange()" />
+            </div>
+            <div class="field">
+              <label for="m-coperti">Numero Coperti Prenotati</label>
+              <input id="m-coperti" class="inp inp-num" type="number" min="10" max="300" step="5" value="40" oninput="onMenuChange()" />
+            </div>
+          </div>
+
+          <h3 style="margin:14px 0 8px;font-size:0.96rem;color:#0f766e;">📜 Componi le 3 Portate del Menu (Prezzi Netti al Coperto, IVA 10% esclusa)</h3>
+          <div id="courses-editor"></div>
+
+          <!-- ANTEPRIMA CARTA MENU + DISTINTA BASE -->
+          <div class="menu-paper" id="menu-preview"></div>
+
+          <!-- VERIFICA TAPPA 1 -->
+          <div class="verify-box">
+            <h4>🧮 Verifica Fabbisogno Economato &amp; Normativa IVA Ristorazione</h4>
+            <p class="muted" style="margin:0 0 10px;">Calcola i valori coerenti con il tuo menu e il numero di coperti scelti sopra:</p>
+            <div class="form-3">
+              <div class="field">
+                <label for="v1-olio">1) Fabbisogno esatto Olio EVO (Litri = coperti × dose/cop.)</label>
+                <input id="v1-olio" class="inp inp-num" placeholder="es. 4" />
+              </div>
+              <div class="field">
+                <label for="v1-vino">2) Fabbisogno esatto Vino DOP (Bottiglie = coperti × 0,25)</label>
+                <input id="v1-vino" class="inp inp-num" placeholder="es. 10" />
+              </div>
+              <div class="field">
+                <label for="v1-prezzo">3) Prezzo Menu Netto per 1 coperto (€, somma 3 portate)</label>
+                <input id="v1-prezzo" class="inp inp-num" placeholder="es. 35" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">4) Quesito Fiscale (D.P.R. 633/1972 Tab. A Parte III n. 121): quale aliquota IVA si applica per legge al servizio di ristorazione (somministrazione alimenti e bevande)?</label>
+              <div class="mcq-opts" id="v1-mcq">
+                <label class="mcq-opt" onclick="selectMcq('v1', 0)"><input type="radio" name="v1q" value="0" /> <strong>10%</strong> — aliquota ridotta obbligatoria per somministrazione alimenti e bevande nei ristoranti e alberghi.</label>
+                <label class="mcq-opt" onclick="selectMcq('v1', 1)"><input type="radio" name="v1q" value="1" /> <strong>4%</strong> — la stessa aliquota di pane e olio venduti sfusi al supermercato.</label>
+                <label class="mcq-opt" onclick="selectMcq('v1', 2)"><input type="radio" name="v1q" value="2" /> <strong>A scelta dell’albergatore</strong> tra 4% e 22% in base al margine desiderato.</label>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button class="btn btn-primary" onclick="verifyStep1()">✅ Verifica Tappa 1</button>
+              <button class="btn btn-ok" onclick="goStep(2)">Vai a Tappa 2 (Ordine SimulaMarket) →</button>
+            </div>
+            <div id="fb-1" class="hidden"></div>
+          </div>
+        </section>
+
+        <!-- TAPPA 2: ORDINE SIMULAMARKET & FATTURA PASSIVA -->
+        <section id="step-2" class="card hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 class="card-title">🏪 Tappa 2 · Ordine Coerente su Salento SimulaMarket &amp; Fattura Passiva</h2>
+            <button class="btn btn-law btn-sm" onclick="speakText(getSpeech(2))">🔊 Ascolta Regola Acquisti &amp; IVA</button>
+          </div>
+
+          <div class="law-box">
+            <strong>⚖️ Aliquote IVA di legge sugli Acquisti Economato (D.P.R. 633/1972):</strong>
+            Nella stessa fattura d’acquisto l’economo incontra <strong>aliquote diverse per legge</strong>:
+            <strong>4%</strong> per olio EVO, farine, legumi e ortaggi freschi ·
+            <strong>10%</strong> per conserve, miele, carni, pesce e formaggi particolari ·
+            <strong>22%</strong> per vino/alcolici, imballaggi e servizi di trasporto!
+          </div>
+
+          <!-- CONNESSIONE LIVE A SALENTO SIMULAMARKET -->
+          <div class="teal-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <strong>🔗 Collegamento LIVE a Salento SimulaMarket &amp; BancaScuola</strong>
+                <div style="font-size:0.8rem;">Carica il catalogo reale dei produttori dal portale, seleziona l'hotel acquirente e trasmetti un vero ordine con Fattura SDI!</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <input id="sim-cls" class="inp mono" style="width:125px;padding:6px 8px;font-size:0.82rem;" value="SALENTO40" placeholder="Classe Market" />
+                <button id="btn-sim-load" class="btn btn-primary btn-sm" onclick="loadSimulaMarket()">🔄 Carica Catalogo Live</button>
+              </div>
+            </div>
+            <div id="sim-live-panel" class="hidden" style="margin-top:10px;border-top:1px dashed #5eead4;padding-top:10px;">
+              <div class="form-3">
+                <div class="field">
+                  <label for="sim-seller">Fornitore / Azienda Agricola (Emittente SDI)</label>
+                  <select id="sim-seller" class="inp" onchange="onSimSellerChange()"></select>
+                </div>
+                <div class="field">
+                  <label for="sim-buyer">Il tuo Hotel / Ristorante (Acquirente SDI)</label>
+                  <select id="sim-buyer" class="inp"></select>
+                </div>
+                <div class="field">
+                  <label for="sim-pag">Pagamento concordato (BancaScuola)</label>
+                  <select id="sim-pag" class="inp">
+                    <option value="BONIFICO">Bonifico SEPA (30 gg)</option>
+                    <option value="RIBA">Ri.Ba. 30 gg</option>
+                    <option value="SDD">SDD (ex RID)</option>
+                    <option value="CARTA">Carta Aziendale / POS</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;">
+                <select id="sim-prod-add" class="inp" style="flex:1;min-width:220px;"></select>
+                <button class="btn btn-outline btn-sm" onclick="addSimProductToOrder()">➕ Sostituisci / Aggiungi riga da SimulaMarket</button>
+                <button id="btn-sim-send" class="btn btn-amber btn-sm" onclick="sendOrderToSimulaMarket()">📡 Trasmetti Ordine &amp; Fattura SDI su SimulaMarket</button>
+              </div>
+            </div>
+            <div id="sim-msg" style="font-size:0.8rem;margin-top:6px;">Puoi lavorare sia con le righe coerenti pre-calcolate dal tuo menu qui sotto, sia collegandoti dal vivo a <strong>Salento SimulaMarket</strong>!</div>
+          </div>
+
+          <!-- RIGHE ORDINE ECONOMATO COERENTE -->
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <h3 style="margin:0;font-size:0.96rem;color:#991b1b;">📦 Carrello Ordine Economato (Coerente col Fabbisogno della Tappa 1)</h3>
+            <button class="btn btn-outline btn-sm" onclick="syncOrderFromMenu()">🔄 Riallinea quantità al fabbisogno Menu</button>
+          </div>
+          <div id="order-table-wrap"></div>
+          <div id="coherence-banner"></div>
+
+          <!-- VERIFICA TAPPA 2 -->
+          <div class="verify-box">
+            <h4>🧮 Verifica Calcoli Fattura Passiva Multi-Aliquota (Economato)</h4>
+            <p class="muted" style="margin:0 0 10px;">Somma le righe del tuo ordine economato distinguendo bene <strong>Imponibile</strong> e <strong>IVA ns/credito</strong> (4%, 10%, 22%):</p>
+            <div class="form-3">
+              <div class="field">
+                <label for="v2-imp">1) Totale Imponibile Derrate (Costo Netto) (€)</label>
+                <input id="v2-imp" class="inp inp-num" placeholder="Somma imponibili righe" />
+              </div>
+              <div class="field">
+                <label for="v2-iva">2) Totale IVA ns/credito (4% + 10% + 22%) (€)</label>
+                <input id="v2-iva" class="inp inp-num" placeholder="Somma IVA righe" />
+              </div>
+              <div class="field">
+                <label for="v2-tot">3) Totale Fattura Passiva (Debito v/Fornitore) (€)</label>
+                <input id="v2-tot" class="inp inp-num" placeholder="Imponibile + IVA" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button class="btn btn-primary" onclick="verifyStep2()">✅ Verifica Tappa 2</button>
+              <button class="btn btn-navy" onclick="pushPassivaToContaScuola()">📤 Invia Fattura Passiva a ContaScuola</button>
+              <button class="btn btn-ok" onclick="goStep(3)">Vai a Tappa 3 (Fattura Attiva) →</button>
+            </div>
+            <div id="fb-2" class="hidden"></div>
+          </div>
+        </section>
+
+        <!-- TAPPA 3: FATTURA ATTIVA RISTORANTE & MARGINE F&B -->
+        <section id="step-3" class="card hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 class="card-title">🧾 Tappa 3 · Emissione Fattura Attiva Ristorante (IVA 10%) &amp; Margine F&amp;B</h2>
+            <button class="btn btn-law btn-sm" onclick="speakText(getSpeech(3))">🔊 Ascolta Regola Fattura Attiva</button>
+          </div>
+
+          <div class="form-3" style="margin-top:8px;">
+            <div class="field">
+              <label for="f-cliente">Cliente / Committente Evento (Azienda / Tour Operator)</label>
+              <input id="f-cliente" class="inp" value="Salento Incoming Tour Operator S.r.l." oninput="renderStep3()" />
+            </div>
+            <div class="field">
+              <label for="f-piva">P.IVA Cliente (simulata)</label>
+              <input id="f-piva" class="inp mono" value="IT04829100754" oninput="renderStep3()" />
+            </div>
+            <div class="field">
+              <label for="f-num">Numero Fattura Attiva</label>
+              <input id="f-num" class="inp mono" value="FT-RIST-2026/014" oninput="renderStep3()" />
+            </div>
+          </div>
+          <div class="form-2" style="margin-top:8px;">
+            <div class="field">
+              <label for="f-extra-desc">Servizio extra (es. allestimento sala / sommelier) — facoltativo</label>
+              <input id="f-extra-desc" class="inp" value="Servizio sala dedicato e mise en place banchetto" oninput="renderStep3()" />
+            </div>
+            <div class="field">
+              <label for="f-extra-imp">Imponibile servizio extra (€, IVA 10% compresa nella ristorazione)</label>
+              <input id="f-extra-imp" class="inp inp-num" type="number" min="0" step="10" value="0" oninput="renderStep3()" />
+            </div>
+          </div>
+
+          <!-- ANTEPRIMA FATTURA ATTIVA -->
+          <div class="invoice-paper" id="active-invoice-preview"></div>
+
+          <!-- VERIFICA TAPPA 3 -->
+          <div class="verify-box">
+            <h4>🧮 Verifica Calcoli Fattura Attiva &amp; Redditività F&amp;B</h4>
+            <p class="muted" style="margin:0 0 10px;">Calcola l'imponibile, l'IVA 10%, il totale fattura e il <strong>Margine Lordo F&amp;B</strong> (ricorda: usa sempre gli importi <strong>netti senza IVA</strong>!):</p>
+            <div class="form-2">
+              <div class="field">
+                <label for="v3-imp">1) Imponibile Fattura Attiva (Ricavi Ristorazione) (€)</label>
+                <input id="v3-imp" class="inp inp-num" placeholder="Coperti × Prezzo menu + extra" />
+              </div>
+              <div class="field">
+                <label for="v3-iva">2) IVA ns/debito 10% (somministrazione alimenti) (€)</label>
+                <input id="v3-iva" class="inp inp-num" placeholder="10% dell'Imponibile" />
+              </div>
+              <div class="field">
+                <label for="v3-tot">3) Totale Fattura Attiva (Credito v/Cliente) (€)</label>
+                <input id="v3-tot" class="inp inp-num" placeholder="Imponibile + IVA 10%" />
+              </div>
+              <div class="field">
+                <label for="v3-margine">4) Margine Lordo F&amp;B (Ricavi Netti − Costo Derrate Netto) (€)</label>
+                <input id="v3-margine" class="inp inp-num" placeholder="Ricavi Netti − Costi Netti" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button class="btn btn-primary" onclick="verifyStep3()">✅ Verifica Tappa 3</button>
+              <button class="btn btn-navy" onclick="pushAttivaToContaScuola()">📤 Invia Fattura Attiva a ContaScuola</button>
+              <button class="btn btn-ok" onclick="goStep(4)">Vai a Tappa 4 (Partita Doppia &amp; Consegna) →</button>
+            </div>
+            <div id="fb-3" class="hidden"></div>
+          </div>
+        </section>
+
+        <!-- TAPPA 4: PARTITA DOPPIA COMPLETA & CONSEGNA CLOUD -->
+        <section id="step-4" class="card hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 class="card-title">📒 Tappa 4 · Contabilizzazione in Partita Doppia &amp; Consegna Cloud</h2>
+            <button class="btn btn-law btn-sm" onclick="speakText(getSpeech(4))">🔊 Ascolta Regola Partita Doppia</button>
+          </div>
+
+          <div class="law-box">
+            <strong>📒 Regola d'oro della Partita Doppia (Ciclo Passivo &amp; Ciclo Attivo):</strong><br/>
+            • <strong>Fattura Passiva (Economato):</strong> Costo (<code>Derrate alimentari e bevande c/acquisti</code>, VE−) e <code>IVA ns/credito</code> (VF+) vanno in <strong>DARE</strong>; <code>Debiti v/fornitori</code> (VF−) in <strong>AVERE</strong>.<br/>
+            • <strong>Fattura Attiva (Ristorante):</strong> <code>Crediti v/clienti</code> (VF+) va in <strong>DARE</strong>; Ricavo (<code>Ricavi ristorazione</code>, VE+) e <code>IVA ns/debito</code> (VF−) vanno in <strong>AVERE</strong>.<br/>
+            • <strong>Regolamenti Bancari:</strong> Quando paghi il fornitore chiudi <code>Debiti v/fornitori</code> in DARE e <code>Banca X c/c</code> in AVERE; quando incassi dal cliente registri <code>Banca X c/c</code> in DARE e chiudi <code>Crediti v/clienti</code> in AVERE.
+          </div>
+
+          <div class="verify-box">
+            <h4>✍️ Completa e Verifica le 3 Scritture in Partita Doppia (coi tuoi importi!)</h4>
+            <div id="pd-summary-hints" class="warn-box" style="font-size:0.82rem;"></div>
+
+            <div class="form-3" style="margin-top:10px;">
+              <!-- SCRITTURA 1 -->
+              <div style="background:#fff;border:1.5px solid #fca5a5;border-radius:10px;padding:11px;">
+                <strong style="font-size:0.85rem;color:#991b1b;">1) Fattura Passiva Economato</strong>
+                <div class="field" style="margin-top:7px;">
+                  <label for="pd-p-dare">Conti in DARE:</label>
+                  <select id="pd-p-dare" class="inp">
+                    <option value="">— Seleziona —</option>
+                    <option value="ok">Derrate alimentari c/acquisti (VE−) + IVA ns/credito (VF+)</option>
+                    <option value="err1">Debiti v/fornitori (VF+) + IVA ns/debito (VF+)</option>
+                    <option value="err2">Ricavi ristorazione (VE−) + Banca c/c (VF+)</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-top:7px;">
+                  <label for="pd-p-avere">Conto in AVERE (Totale Fattura):</label>
+                  <select id="pd-p-avere" class="inp">
+                    <option value="">— Seleziona —</option>
+                    <option value="ok">Debiti v/fornitori (VF−)</option>
+                    <option value="err1">Crediti v/clienti (VF−)</option>
+                    <option value="err2">Ricavi ristorazione (VE+)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- SCRITTURA 2 -->
+              <div style="background:#fff;border:1.5px solid #86efac;border-radius:10px;padding:11px;">
+                <strong style="font-size:0.85rem;color:#15803d;">2) Fattura Attiva Ristorante</strong>
+                <div class="field" style="margin-top:7px;">
+                  <label for="pd-a-dare">Conto in DARE (Totale Fattura):</label>
+                  <select id="pd-a-dare" class="inp">
+                    <option value="">— Seleziona —</option>
+                    <option value="ok">Crediti v/clienti (VF+)</option>
+                    <option value="err1">Debiti v/fornitori (VF+)</option>
+                    <option value="err2">IVA ns/debito (VF+)</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-top:7px;">
+                  <label for="pd-a-avere">Conti in AVERE:</label>
+                  <select id="pd-a-avere" class="inp">
+                    <option value="">— Seleziona —</option>
+                    <option value="ok">Ricavi ristorazione (VE+) + IVA ns/debito 10% (VF−)</option>
+                    <option value="err1">Derrate alimentari c/acquisti (VE+) + IVA ns/credito (VF−)</option>
+                    <option value="err2">Solo Banca X c/c (VF−)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- SCRITTURA 3 -->
+              <div style="background:#fff;border:1.5px solid #93c5fd;border-radius:10px;padding:11px;">
+                <strong style="font-size:0.85rem;color:#1e3a8a;">3) Regolamenti Bancari (SEPA)</strong>
+                <div class="field" style="margin-top:7px;">
+                  <label for="pd-r-pag">Pagamento Fattura Passiva via Banca:</label>
+                  <select id="pd-r-pag" class="inp">
+                    <option value="">— Seleziona —</option>
+                    <option value="ok">DARE Debiti v/fornitori (VF+) / AVERE Banca X c/c (VF−)</option>
+                    <option value="err1">DARE Banca X c/c (VF+) / AVERE Debiti v/fornitori (VF−)</option>
+                    <option value="err2">DARE Derrate c/acquisti / AVERE Cassa</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-top:7px;">
+                  <label for="pd-r-inc">Incasso Fattura Attiva via Banca:</label>
+                  <select id="pd-r-inc" class="inp">
+                    <option value="">— Seleziona —</option>
+                    <option value="ok">DARE Banca X c/c (VF+) / AVERE Crediti v/clienti (VF−)</option>
+                    <option value="err1">DARE Crediti v/clienti (VF+) / AVERE Banca X c/c (VF−)</option>
+                    <option value="err2">DARE IVA ns/debito / AVERE Ricavi ristorazione</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-2" style="margin-top:10px;">
+              <div class="field">
+                <label for="v4-iva-liq">Liquidazione IVA dell’operazione: IVA a debito − IVA a credito (€)</label>
+                <input id="v4-iva-liq" class="inp inp-num" placeholder="IVA Fatt. Attiva − IVA Fatt. Passiva" />
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button class="btn btn-primary" style="width:100%;" onclick="verifyStep4()">✅ Verifica Partita Doppia &amp; Liquidazione IVA</button>
+              </div>
+            </div>
+            <div id="fb-4" class="hidden"></div>
+          </div>
+
+          <div id="pd-journal-preview" class="hidden" style="margin-top:12px;"></div>
+
+          <!-- RUBRICA & CONSEGNA -->
+          <h3 style="margin:16px 0 8px;font-size:1rem;color:#0f172a;">🏆 Valutazione Complessiva &amp; Consegna Certificata</h3>
+          <div id="rubric-grid" class="rubric-grid"></div>
+          <div class="field" style="margin-top:10px;">
+            <label for="final-note">Osservazione F&amp;B / Contabile per il Docente (facoltativa — no dati personali):</label>
+            <textarea id="final-note" class="inp" rows="2" placeholder="Es. Ho mantenuto il Food Cost sotto il 30%, trasmesso l'ordine SDI su SimulaMarket e inviato entrambe le fatture a ContaScuola..."></textarea>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+            <button class="btn btn-outline" onclick="downloadDossierDoc()">📄 Scarica Dossier (.doc / Word)</button>
+            <button class="btn btn-amber" onclick="printDossier()">🖨️ Stampa / Salva PDF</button>
+            <button class="btn btn-ok" onclick="submitToCloud()">☁️ Invia Consegna Certificata al Docente</button>
+          </div>
+          <div id="submit-fb" class="hidden" style="margin-top:10px;"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT: AI TUTOR SIDEBAR -->
+      <aside class="ai-sidebar no-print" aria-label="Tutor IA Chef Economo e Commercialista">
+        <div class="ai-head">
+          <div>
+            <strong style="font-size:0.95rem;">🤖 Tutor IA · Economo &amp; CFO</strong>
+            <div style="font-size:0.74rem;opacity:0.9;">Analizza il tuo Menu, l’Ordine e la Partita Doppia</div>
+          </div>
+          <span id="ai-status-pill" class="ai-status">⏳ Connessione…</span>
+        </div>
+
+        <div class="ai-pills">
+          <button class="ai-pill" onclick="askTutorQuick('Come si calcola il Food Cost % del mio menu e qual è la fascia ideale?')">🍽️ Come calcolo il Food Cost?</button>
+          <button class="ai-pill" onclick="askTutorQuick('Perché sulla fattura passiva dell\'economato ci sono IVA 4%, 10% e 22% mentre al ristorante applico il 10%?')">🧾 Perché IVA 4/10/22%?</button>
+          <button class="ai-pill" onclick="askTutorQuick('Mi aiuti a capire quali conti vanno in DARE e AVERE nella fattura passiva e attiva del ristorante?')">📒 DARE/AVERE Fatture</button>
+          <button class="ai-pill" onclick="askTutorQuick('Come funziona la liquidazione IVA tra IVA a debito del ristorante e IVA a credito dell\'economato?')">🏛️ Liquidazione IVA</button>
+        </div>
+
+        <div class="ai-msgs" id="ai-msgs">
+          <div class="msg msg-ai">👋 Benvenuto in Cucina ed Economato! Sono il tuo <strong>Tutor IA F&amp;B &amp; Contabilità</strong>.
+
+Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fatture: clicca un pulsante qui sopra o chiedimi aiuto su <em>Distinta Base, Food Cost, aliquote IVA, SimulaMarket o Partita Doppia</em>!</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:#f1f5f9;border-top:1px solid #e2e8f0;font-size:0.74rem;color:var(--muted);">
+          <span id="ai-counter">Domande fatte: 0</span>
+          <button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:0.72rem;" onclick="speakLastAi()">🔊 Ascolta risposta</button>
+        </div>
+
+        <div class="ai-input-row">
+          <input id="ai-inp" class="inp" placeholder="Chiedi all'Economo & CFO..." onkeydown="if(event.key==='Enter'){sendTutorMsg();}" />
+          <button id="ai-send-btn" class="btn btn-primary btn-sm" onclick="sendTutorMsg()">Invia</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- PRINT AREA -->
+    <section id="print-area"></section>
+  </main>
+
+  <script>
+    const SIM_MARKET_API = 'https://salento-simulamarket.vercel.app/api/market';
+    const CONTASCUOLA_API = 'https://contascuola-app.vercel.app/api/db';
+    const TUTOR_API = 'https://contascuola-app.vercel.app/api/tutor';
+    const TTS_API = 'https://contascuola-app.vercel.app/api/tts';
+
+    const state = {
+      step: 1,
+      dsa: false,
+      authed: false,
+      cls: '',
+      stud: '',
+      pin: '',
+      menu: {
+        struttura: 'Agriturismo Tenuta Mezzana (Cutrofiano)',
+        evento: 'Menu Contadino Salentino Km 0',
+        coperti: 40,
+        courses: [
+          { type: 'Antipasto', name: 'Fave e cicorie selvatiche con olio EVO', priceNet: 8, olioL: 0.05, agrKg: 0.20, consKg: 0, vinoBt: 0 },
+          { type: 'Primo Piatto', name: 'Ciceri e tria con grano Senatore Cappelli', priceNet: 12, olioL: 0.05, agrKg: 0.15, consKg: 0, vinoBt: 0 },
+          { type: 'Secondo & Calice', name: 'Conserve, formaggi di masseria e calice Negroamaro DOP', priceNet: 15, olioL: 0, agrKg: 0, consKg: 0.15, vinoBt: 0.25 }
+        ]
+      },
+      order: {
+        fornitore: 'Consorzio Produttori Salento Km 0 (SimulaMarket)',
+        sdiRef: '',
+        pag: 'BONIFICO',
+        lines: [
+          { key: 'olio', desc: 'Olio EVO Salentino DOP (latta 1 L)', um: 'L', qty: 5, unitPrice: 12, vat: 4 },
+          { key: 'agr', desc: 'Farina Senatore Cappelli, ceci e ortaggi freschi', um: 'kg', qty: 15, unitPrice: 6, vat: 4 },
+          { key: 'cons', desc: 'Conserve tipiche e formaggi stagionati di masseria', um: 'kg', qty: 8, unitPrice: 15, vat: 10 },
+          { key: 'vino', desc: 'Vino Negroamaro DOP Salento (bottiglia 0,75 L)', um: 'bt', qty: 12, unitPrice: 10, vat: 22 }
+        ]
+      },
+      invoice: {
+        cliente: 'Salento Incoming Tour Operator S.r.l.',
+        piva: 'IT04829100754',
+        numero: 'FT-RIST-2026/014',
+        extraDesc: 'Servizio sala dedicato e mise en place banchetto',
+        extraImp: 0
+      },
+      simCache: { aziende: [], catalogo: [] },
+      mcq: { v1: null },
+      verified: { s1: false, s2: false, s3: false, s4: false },
+      scores: { menu: 0, economato: 0, fattura: 0, pd: 0 },
+      aiHistory: [],
+      aiDomande: 0,
+      lastAiReply: ''
+    };
+
+    let activeAudio = null;
+    const ttsCache = new Map();
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+    function fmtEur(n) { return Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function parseNumIt(v) {
+      const s = String(v || '').trim().replace(/[€\s]/g, '');
+      if (!s) return NaN;
+      if (s.includes(',') && s.includes('.')) return Number(s.replace(/\./g, '').replace(',', '.'));
+      if (s.includes(',')) return Number(s.replace(',', '.'));
+      if ((s.match(/\./g) || []).length > 1) return Number(s.replace(/\./g, ''));
+      if (/^\d+\.\d{3}$/.test(s)) return Number(s.replace('.', ''));
+      return Number(s);
+    }
+    function approxEq(a, b, tol = 0.06) { return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol; }
+
+    // ==================== MATH ====================
+    function getMenuMath() {
+      const cop = Math.max(1, Number(state.menu.coperti) || 40);
+      const pricePerCover = round2(state.menu.courses.reduce((s, c) => s + (Number(c.priceNet) || 0), 0));
+      const olioPerCover = round2(state.menu.courses.reduce((s, c) => s + (Number(c.olioL) || 0), 0));
+      const agrPerCover = round2(state.menu.courses.reduce((s, c) => s + (Number(c.agrKg) || 0), 0));
+      const consPerCover = round2(state.menu.courses.reduce((s, c) => s + (Number(c.consKg) || 0), 0));
+      const vinoPerCover = round2(state.menu.courses.reduce((s, c) => s + (Number(c.vinoBt) || 0), 0));
+      return {
+        cop,
+        pricePerCover,
+        olioNeed: round2(cop * olioPerCover),
+        agrNeed: round2(cop * agrPerCover),
+        consNeed: round2(cop * consPerCover),
+        vinoNeed: round2(cop * vinoPerCover),
+        ricavoMenuNet: round2(cop * pricePerCover)
+      };
+    }
+
+    function getOrderMath() {
+      const rows = state.order.lines.map(l => {
+        const qty = Math.max(0, Number(l.qty) || 0);
+        const up = Math.max(0, Number(l.unitPrice) || 0);
+        const vat = Number(l.vat) || 0;
+        const imp = round2(qty * up);
+        const iva = round2(imp * vat / 100);
+        return { ...l, qty, unitPrice: up, vat, imp, iva, tot: round2(imp + iva) };
+      });
+      const totImp = round2(rows.reduce((s, x) => s + x.imp, 0));
+      const totIva = round2(rows.reduce((s, x) => s + x.iva, 0));
+      const totFatt = round2(totImp + totIva);
+      return { rows, totImp, totIva, totFatt };
+    }
+
+    function getInvoiceMath() {
+      const mm = getMenuMath();
+      const om = getOrderMath();
+      const extra = Math.max(0, Number(state.invoice.extraImp) || 0);
+      const imp = round2(mm.ricavoMenuNet + extra);
+      const iva10 = round2(imp * 0.10);
+      const tot = round2(imp + iva10);
+      const margine = round2(imp - om.totImp);
+      const foodCostPct = imp > 0 ? round2((om.totImp / imp) * 100) : 0;
+      const ivaLiq = round2(iva10 - om.totIva);
+      return { imp, extra, iva10, tot, margine, foodCostPct, ivaLiq };
+    }
+
+    // ==================== AUTH & STORAGE ====================
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem('hotelscuola_lab_economato_v1');
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d.cls) state.cls = d.cls;
+          if (d.stud) state.stud = d.stud;
+          if (d.pin) state.pin = d.pin;
+          if (d.authed) state.authed = true;
+          if (d.verified) Object.assign(state.verified, d.verified);
+          if (d.scores) Object.assign(state.scores, d.scores);
+        }
+        if (!state.cls || !state.stud) {
+          const pmsSession = localStorage.getItem('hotelscuola_session');
+          if (pmsSession) {
+            const ps = JSON.parse(pmsSession);
+            if (ps.codice_classe) state.cls = ps.codice_classe;
+            if (ps.codice_studente) state.stud = ps.codice_studente;
+          }
+        }
+      } catch (_) {}
+      document.getElementById('inp-cls').value = state.cls || '';
+      document.getElementById('inp-stud').value = state.stud || '';
+      document.getElementById('inp-pin').value = state.pin || '';
+      if (state.authed && state.cls && state.stud) markAuthed();
+    }
+
+    function persistSaved() {
+      try {
+        localStorage.setItem('hotelscuola_lab_economato_v1', JSON.stringify({
+          cls: state.cls, stud: state.stud, pin: state.pin, authed: state.authed,
+          verified: state.verified, scores: state.scores
+        }));
+      } catch (_) {}
+    }
+
+    function markAuthed() {
+      const b = document.getElementById('auth-badge');
+      b.textContent = `✅ Autenticato: ${state.stud} · ${state.cls}`;
+      b.style.background = '#dcfce7'; b.style.color = '#15803d'; b.style.borderColor = '#4ade80';
+    }
+
+    async function authenticateStudent() {
+      const cls = (document.getElementById('inp-cls').value || '').trim().toUpperCase();
+      const stud = (document.getElementById('inp-stud').value || '').trim().toUpperCase();
+      const pin = (document.getElementById('inp-pin').value || '').replace(/\D/g, '').trim();
+      const errEl = document.getElementById('auth-err');
+      errEl.classList.add('hidden');
+      if (!cls || !stud) {
+        errEl.textContent = '⚠️ Inserisci Codice Classe e Codice Studente.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        const res = await fetch('/api/pms', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'student_auth', codice_classe: cls, codice_studente: stud, student_pin: pin })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Verifica PIN non riuscita');
+        state.authed = true; state.cls = cls; state.stud = stud; state.pin = pin;
+        markAuthed();
+        persistSaved();
+      } catch (err) {
+        errEl.textContent = '❌ ' + err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    // ==================== PRESETS ====================
+    function loadPreset(kind) {
+      if (kind === 'mezzana') {
+        state.menu.struttura = 'Agriturismo Tenuta Mezzana (Cutrofiano)';
+        state.menu.evento = 'Menu Contadino Salentino Km 0';
+        state.menu.coperti = 40;
+        state.menu.courses = [
+          { type: 'Antipasto', name: 'Fave e cicorie selvatiche con olio EVO', priceNet: 8, olioL: 0.05, agrKg: 0.20, consKg: 0, vinoBt: 0 },
+          { type: 'Primo Piatto', name: 'Ciceri e tria con grano Senatore Cappelli', priceNet: 12, olioL: 0.05, agrKg: 0.15, consKg: 0, vinoBt: 0 },
+          { type: 'Secondo & Calice', name: 'Conserve, formaggi di masseria e calice Negroamaro DOP', priceNet: 15, olioL: 0, agrKg: 0, consKg: 0.15, vinoBt: 0.25 }
+        ];
+      } else {
+        state.menu.struttura = 'Hotel I Delfini (Gallipoli)';
+        state.menu.evento = 'Cena di Gala Aziendale — Sapori dello Ionio';
+        state.menu.coperti = 60;
+        state.menu.courses = [
+          { type: 'Antipasto', name: 'Bruschette all’olio EVO e verdure grigliate Km 0', priceNet: 10, olioL: 0.05, agrKg: 0.15, consKg: 0, vinoBt: 0 },
+          { type: 'Primo Piatto', name: 'Orecchiette di grano duro con salsa di pomodoro fiaschetto', priceNet: 14, olioL: 0.05, agrKg: 0.15, consKg: 0.05, vinoBt: 0 },
+          { type: 'Secondo & Calice', name: 'Degustazione tipica salentina con calice Salice Salentino DOP', priceNet: 16, olioL: 0, agrKg: 0, consKg: 0.15, vinoBt: 0.25 }
+        ];
+      }
+      document.getElementById('m-struttura').value = state.menu.struttura;
+      document.getElementById('m-evento').value = state.menu.evento;
+      document.getElementById('m-coperti').value = state.menu.coperti;
+      syncOrderFromMenu();
+      renderAll();
+    }
+
+    function syncOrderFromMenu() {
+      const mm = getMenuMath();
+      const mapNeed = {
+        olio: Math.ceil(mm.olioNeed * 1.15),
+        agr: Math.ceil(mm.agrNeed * 1.07),
+        cons: Math.ceil(mm.consNeed * 1.15),
+        vino: Math.ceil(mm.vinoNeed * 1.15)
+      };
+      state.order.lines.forEach(l => {
+        if (l.key && mapNeed[l.key]) l.qty = mapNeed[l.key];
+      });
+      renderStep2();
+      renderStep3();
+      updateHud();
+    }
+
+    // ==================== RENDER TAPPA 1 ====================
+    function onMenuChange() {
+      state.menu.struttura = document.getElementById('m-struttura').value;
+      state.menu.evento = document.getElementById('m-evento').value;
+      state.menu.coperti = Math.max(1, Number(document.getElementById('m-coperti').value) || 40);
+      renderMenuPreview();
+      renderStep2();
+      renderStep3();
+      updateHud();
+    }
+
+    function updateCourse(idx, field, val) {
+      state.menu.courses[idx][field] = val;
+      renderMenuPreview();
+      renderStep3();
+      updateHud();
+    }
+
+    function renderCoursesEditor() {
+      document.getElementById('courses-editor').innerHTML = state.menu.courses.map((c, idx) => `
+        <div class="course-card">
+          <div class="form-3">
+            <div class="field" style="grid-column:span 2;">
+              <label>${escapeHtml(c.type)} · Nome Piatto in Carta</label>
+              <input class="inp" value="${escapeHtml(c.name)}" oninput="updateCourse(${idx}, 'name', this.value)" />
+            </div>
+            <div class="field">
+              <label>Prezzo Netto / Coperto (€)</label>
+              <input class="inp inp-num" type="number" min="1" step="1" value="${c.priceNet}" oninput="updateCourse(${idx}, 'priceNet', Number(this.value)||0)" />
+            </div>
+          </div>
+          <div class="muted" style="font-size:0.78rem;margin-top:5px;">
+            📏 <strong>Distinta Base per 1 coperto:</strong>
+            ${c.olioL ? `Olio EVO ${c.olioL} L · ` : ''}
+            ${c.agrKg ? `Farina/Legumi/Ortaggi ${c.agrKg} kg · ` : ''}
+            ${c.consKg ? `Conserve/Formaggi ${c.consKg} kg · ` : ''}
+            ${c.vinoBt ? `Vino DOP ${c.vinoBt} bt (1 bt / 4 coperti)` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderMenuPreview() {
+      const mm = getMenuMath();
+      document.getElementById('menu-preview').innerHTML = `
+        <div style="text-align:center;font-size:0.76rem;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;">${escapeHtml(state.menu.struttura)}</div>
+        <div class="menu-title">🌿 ${escapeHtml(state.menu.evento)}</div>
+        <div style="text-align:center;font-size:0.84rem;color:#475569;margin-bottom:10px;">Banchetto per <strong>${mm.cop} coperti</strong> · Somministrazione alimenti e bevande (IVA 10% di legge)</div>
+        ${state.menu.courses.map(c => `<div style="display:flex;justify-content:space-between;border-bottom:1px dotted #d6c59c;padding:4px 0;font-size:0.88rem;"><span><strong>${escapeHtml(c.type)}:</strong> ${escapeHtml(c.name)}</span><span class="mono">€ ${fmtEur(c.priceNet)}</span></div>`).join('')}
+        <div style="margin-top:10px;font-size:0.82rem;background:#fefce8;border:1px solid #fde047;border-radius:8px;padding:8px 10px;">
+          <strong>📦 Fabbisogno minimo di cucina per ${mm.cop} coperti (da coprire nell'ordine Economato):</strong><br/>
+          • Olio EVO: <strong>${mm.olioNeed} L</strong> (0,10 L × ${mm.cop}) · Farina/Legumi/Ortaggi: <strong>${mm.agrNeed} kg</strong> · Conserve/Formaggi: <strong>${mm.consNeed} kg</strong> · Vino DOP: <strong>${mm.vinoNeed} bottiglie</strong> (0,25 bt × ${mm.cop})
+        </div>
+      `;
+    }
+
+    // ==================== RENDER TAPPA 2 & SIMULAMARKET ====================
+    async function loadSimulaMarket() {
+      const cls = (document.getElementById('sim-cls').value || 'SALENTO40').trim().toUpperCase();
+      const msg = document.getElementById('sim-msg');
+      msg.textContent = `⏳ Connessione a Salento SimulaMarket (${cls})...`;
+      try {
+        const res = await fetch(SIM_MARKET_API, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'load_workspace', codice_classe: cls })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Errore connessione SimulaMarket');
+        state.simCache = { aziende: data.aziende || [], catalogo: data.catalogo || [] };
+        if (!state.simCache.catalogo.length) {
+          msg.textContent = `⚠️ Nessun prodotto trovato in "${cls}". Su SimulaMarket → Console Docente clicca "🌱 Crea 8 Aziende Demo Salento + UE".`;
+          return;
+        }
+        const sellersWithCatalog = state.simCache.aziende.filter(a => state.simCache.catalogo.some(p => p.azienda_id === a.id));
+        document.getElementById('sim-seller').innerHTML = sellersWithCatalog
+          .map(a => `<option value="${a.id}">${escapeHtml(a.ragione_sociale)} (${escapeHtml(a.paese)})</option>`).join('');
+        const hotelsFirst = [...state.simCache.aziende].sort((a, b) => (a.settore === 'HOTEL' ? -1 : 1));
+        document.getElementById('sim-buyer').innerHTML = hotelsFirst
+          .map(a => `<option value="${a.id}">${escapeHtml(a.ragione_sociale)} [SDI ${escapeHtml(a.codice_sdi)}]</option>`).join('');
+        onSimSellerChange();
+        document.getElementById('sim-live-panel').classList.remove('hidden');
+        msg.innerHTML = `✅ Connesso a <strong>Salento SimulaMarket (${escapeHtml(cls)})</strong>: caricati <strong>${state.simCache.catalogo.length} prodotti</strong> da ${sellersWithCatalog.length} produttori!`;
+      } catch (err) {
+        msg.textContent = '❌ ' + err.message;
+      }
+    }
+
+    function onSimSellerChange() {
+      const sellerId = document.getElementById('sim-seller')?.value;
+      const prods = state.simCache.catalogo.filter(p => p.azienda_id === sellerId);
+      const seller = state.simCache.aziende.find(a => a.id === sellerId);
+      if (seller) state.order.fornitore = `${seller.ragione_sociale} (P.IVA ${seller.p_iva})`;
+      document.getElementById('sim-prod-add').innerHTML = prods
+        .map(p => `<option value="${p.id}">${escapeHtml(p.titolo)} — € ${fmtEur(p.prezzo_netto)} + IVA ${p.aliquota_iva}% / ${escapeHtml(p.unita_misura)}</option>`).join('');
+    }
+
+    function addSimProductToOrder() {
+      const prodId = document.getElementById('sim-prod-add')?.value;
+      const p = state.simCache.catalogo.find(x => x.id === prodId);
+      const seller = p ? state.simCache.aziende.find(a => a.id === p.azienda_id) : null;
+      if (!p) return;
+      if (seller) state.order.fornitore = `${seller.ragione_sociale} (P.IVA ${seller.p_iva})`;
+      const titleLow = p.titolo.toLowerCase();
+      let matchedIdx = -1;
+      if (titleLow.includes('olio')) matchedIdx = 0;
+      else if (titleLow.includes('patat') || titleLow.includes('farin') || titleLow.includes('pasta') || titleLow.includes('ortag') || titleLow.includes('ceci')) matchedIdx = 1;
+      else if (titleLow.includes('conserv') || titleLow.includes('miel') || titleLow.includes('formag')) matchedIdx = 2;
+      else if (titleLow.includes('vin') || titleLow.includes('negramar') || titleLow.includes('primitiv')) matchedIdx = 3;
+
+      const newLine = {
+        key: matchedIdx >= 0 ? state.order.lines[matchedIdx].key : 'extra',
+        desc: p.titolo + (seller ? ` [${seller.ragione_sociale}]` : ''),
+        um: p.unita_misura || 'pz',
+        qty: matchedIdx >= 0 ? state.order.lines[matchedIdx].qty : 5,
+        unitPrice: Number(p.prezzo_netto) || 10,
+        vat: Number(p.aliquota_iva) || 10
+      };
+      if (matchedIdx >= 0) state.order.lines[matchedIdx] = newLine;
+      else state.order.lines.push(newLine);
+      renderStep2();
+      document.getElementById('sim-msg').innerHTML = `✅ Prodotto <strong>${escapeHtml(p.titolo)}</strong> (IVA ${p.aliquota_iva}%) inserito nel carrello Economato!`;
+    }
+
+    async function sendOrderToSimulaMarket() {
+      const sellerId = document.getElementById('sim-seller')?.value;
+      const buyerId = document.getElementById('sim-buyer')?.value;
+      const pag = document.getElementById('sim-pag')?.value || 'BONIFICO';
+      const cls = (document.getElementById('sim-cls').value || 'SALENTO40').trim().toUpperCase();
+      const msg = document.getElementById('sim-msg');
+      if (!sellerId || !buyerId || sellerId === buyerId) {
+        msg.textContent = '⚠️ Seleziona un Fornitore e un Hotel Acquirente diversi per emettere la Fattura SDI su SimulaMarket.';
+        return;
+      }
+      const btn = document.getElementById('btn-sim-send');
+      btn.disabled = true; btn.textContent = '⏳ Trasmissione SDI...';
+      try {
+        const righe = state.order.lines.filter(l => Number(l.qty) > 0).map(l => ({
+          descrizione: l.desc, qta: Number(l.qty), prezzo_netto: Number(l.unitPrice), aliquota_iva: Number(l.vat)
+        }));
+        const res = await fetch(SIM_MARKET_API, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'create_order_and_invoice',
+            codice_classe: cls,
+            emittente_id: sellerId,
+            destinatario_id: buyerId,
+            modalita_pagamento: pag,
+            righe
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Errore trasmissione SDI');
+        state.order.sdiRef = data.documento?.numero_formattato || 'FT-SDI';
+        state.order.pag = pag;
+        msg.innerHTML = `📡 <strong>Ordine &amp; Fattura SDI ${escapeHtml(state.order.sdiRef)} emessi con successo su Salento SimulaMarket!</strong> (${pag}) — Ora verifica i totali della Fattura Passiva qui sotto.`;
+        renderStep2();
+      } catch (err) {
+        msg.textContent = '❌ Errore SimulaMarket: ' + err.message;
+      } finally {
+        btn.disabled = false; btn.textContent = '📡 Trasmetti Ordine & Fattura SDI su SimulaMarket';
+      }
+    }
+
+    function updateOrderLine(idx, field, val) {
+      state.order.lines[idx][field] = val;
+      renderStep2();
+      renderStep3();
+      updateHud();
+    }
+
+    function renderStep2() {
+      const mm = getMenuMath();
+      const om = getOrderMath();
+      const hideTotals = !state.verified.s2;
+
+      document.getElementById('order-table-wrap').innerHTML = `
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Materia Prima Economato</th>
+              <th class="num-col">Q.tà</th>
+              <th class="num-col">Prezzo Unit. (€)</th>
+              <th class="num-col">IVA Legge</th>
+              <th class="num-col">Imponibile (€)</th>
+              <th class="num-col">IVA (€)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${om.rows.map((r, i) => `
+              <tr>
+                <td><input class="inp" style="padding:5px 7px;font-size:0.82rem;" value="${escapeHtml(r.desc)}" oninput="updateOrderLine(${i},'desc',this.value)" /></td>
+                <td class="num-col" style="width:90px;"><input class="inp inp-num" style="padding:5px 6px;font-size:0.84rem;" type="number" min="0" step="1" value="${r.qty}" oninput="updateOrderLine(${i},'qty',Number(this.value)||0)" /></td>
+                <td class="num-col" style="width:95px;"><input class="inp inp-num" style="padding:5px 6px;font-size:0.84rem;" type="number" min="0" step="0.5" value="${r.unitPrice}" oninput="updateOrderLine(${i},'unitPrice',Number(this.value)||0)" /></td>
+                <td class="num-col" style="width:76px;">
+                  <select class="inp" style="padding:5px 4px;font-size:0.8rem;" onchange="updateOrderLine(${i},'vat',Number(this.value))">
+                    <option value="4" ${r.vat===4?'selected':''}>4%</option>
+                    <option value="10" ${r.vat===10?'selected':''}>10%</option>
+                    <option value="22" ${r.vat===22?'selected':''}>22%</option>
+                    <option value="0" ${r.vat===0?'selected':''}>0% UE</option>
+                  </select>
+                </td>
+                <td class="num-col">€ ${fmtEur(r.imp)}</td>
+                <td class="num-col">€ ${fmtEur(r.iva)}</td>
+              </tr>
+            `).join('')}
+            <tr class="row-tot">
+              <td colspan="4"><strong>TOTALI FATTURA PASSIVA ${state.order.sdiRef ? `[SDI ${escapeHtml(state.order.sdiRef)}]` : ''}</strong></td>
+              <td class="num-col">${hideTotals ? '<em>Calcola sotto ↓</em>' : '€ ' + fmtEur(om.totImp)}</td>
+              <td class="num-col">${hideTotals ? '<em>Calcola sotto ↓</em>' : '€ ' + fmtEur(om.totIva)}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+
+      // Controllo coerenza quantitativa tra ordine e menu!
+      const qOlio = om.rows[0]?.qty || 0;
+      const qAgr = om.rows[1]?.qty || 0;
+      const qCons = om.rows[2]?.qty || 0;
+      const qVino = om.rows[3]?.qty || 0;
+      const shortages = [];
+      if (qOlio < mm.olioNeed) shortages.push(`Olio EVO (ordinati ${qOlio} L < fabbisogno ${mm.olioNeed} L)`);
+      if (qAgr < mm.agrNeed) shortages.push(`Farina/Legumi/Ortaggi (ordinati ${qAgr} kg < fabbisogno ${mm.agrNeed} kg)`);
+      if (qCons < mm.consNeed) shortages.push(`Conserve/Formaggi (ordinati ${qCons} kg < fabbisogno ${mm.consNeed} kg)`);
+      if (qVino < mm.vinoNeed) shortages.push(`Vino DOP (ordinate ${qVino} bt < fabbisogno ${mm.vinoNeed} bt)`);
+
+      const cb = document.getElementById('coherence-banner');
+      if (shortages.length) {
+        cb.innerHTML = `<div class="err-box">⚠️ <strong>Rottura di Stock!</strong> L'ordine non copre il fabbisogno del menu per ${mm.cop} coperti: ${shortages.join(' · ')}. Aumenta le quantità o clicca "🔄 Riallinea quantità al fabbisogno Menu"!</div>`;
+      } else {
+        const im = getInvoiceMath();
+        cb.innerHTML = `<div class="ok-box" style="font-weight:600;">✅ <strong>Ordine 100% coerente col Menu!</strong> Copre integralmente i ${mm.cop} coperti con una piccola scorta di sicurezza · Food Cost stimato: <strong>${im.foodCostPct}%</strong> ${im.foodCostPct <= 35 ? '(fascia ottimale 25–35% ✓)' : '(attenzione: sopra il 35%)'}.</div>`;
+      }
+    }
+
+    // ==================== RENDER TAPPA 3 ====================
+    function renderStep3() {
+      state.invoice.cliente = document.getElementById('f-cliente').value;
+      state.invoice.piva = document.getElementById('f-piva').value;
+      state.invoice.numero = document.getElementById('f-num').value;
+      state.invoice.extraDesc = document.getElementById('f-extra-desc').value;
+      state.invoice.extraImp = Math.max(0, Number(document.getElementById('f-extra-imp').value) || 0);
+
+      const mm = getMenuMath();
+      const om = getOrderMath();
+      const im = getInvoiceMath();
+      const hideTotals = !state.verified.s3;
+      const today = new Date().toLocaleDateString('it-IT');
+
+      document.getElementById('active-invoice-preview').innerHTML = `
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:2px solid #0f766e;padding-bottom:8px;margin-bottom:10px;">
+          <div>
+            <strong style="font-size:1rem;color:#0f766e;">${escapeHtml(state.menu.struttura)}</strong><br/>
+            <span class="muted">Reparto Ristorazione &amp; Banqueting · Fattura Elettronica TD01</span>
+          </div>
+          <div style="text-align:right;">
+            <strong>FATTURA N. ${escapeHtml(state.invoice.numero)}</strong><br/>
+            <span class="muted">Data: ${today} · Cliente: ${escapeHtml(state.invoice.cliente)} (${escapeHtml(state.invoice.piva)})</span>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead>
+            <tr><th>Descrizione Prestazione</th><th class="num-col">Q.tà</th><th class="num-col">Prezzo Net.</th><th class="num-col">IVA</th><th class="num-col">Imponibile (€)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Servizio ristorazione: <strong>${escapeHtml(state.menu.evento)}</strong> (3 portate Km 0)</td>
+              <td class="num-col">${mm.cop} cop.</td>
+              <td class="num-col">€ ${fmtEur(mm.pricePerCover)}</td>
+              <td class="num-col">10%</td>
+              <td class="num-col">€ ${fmtEur(mm.ricavoMenuNet)}</td>
+            </tr>
+            ${im.extra > 0 ? `<tr><td>${escapeHtml(state.invoice.extraDesc || 'Servizio sala extra')}</td><td class="num-col">1</td><td class="num-col">€ ${fmtEur(im.extra)}</td><td class="num-col">10%</td><td class="num-col">€ ${fmtEur(im.extra)}</td></tr>` : ''}
+            <tr class="row-tot"><td colspan="4">Imponibile Fattura Attiva · IVA 10% · Totale Fattura</td><td class="num-col">${hideTotals ? '<em>Calcola sotto ↓</em>' : `€ ${fmtEur(im.imp)} + IVA € ${fmtEur(im.iva10)} = € ${fmtEur(im.tot)}`}</td></tr>
+          </tbody>
+        </table>
+        <div class="muted" style="font-size:0.8rem;">📌 <strong>Dato di riferimento da Tappa 2:</strong> Costo netto derrate Economato = <strong>€ ${fmtEur(om.totImp)}</strong> (IVA a credito € ${fmtEur(om.totIva)}).</div>
+      `;
+    }
+
+    // ==================== PUSH TO CONTASCUOLA ====================
+    async function pushPassivaToContaScuola() {
+      if (!state.authed) return alert('Effettua prima il login in alto con Codice Classe, Codice Studente e PIN!');
+      const om = getOrderMath();
+      const today = new Date().toISOString().slice(0, 10);
+      const avgVat = om.totImp > 0 ? Math.round((om.totIva / om.totImp) * 100) : 10;
+      try {
+        const res = await fetch(CONTASCUOLA_API, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'pms_push_documento',
+            codice_classe: state.cls,
+            codice_studente: state.stud,
+            documento: {
+              id: Date.now(),
+              nome_resort: state.menu.struttura,
+              direzione: 'PASSIVO',
+              reparto: 'Economato & F&B',
+              tipo_documento: 'Fattura Passiva Economato',
+              numero_documento: state.order.sdiRef || ('ECO-' + String(Date.now()).slice(-4)),
+              data_documento: today,
+              controparte: state.order.fornitore,
+              descrizione: `Derrate alimentari e bevande per ${state.menu.evento} (${state.menu.coperti} coperti · multi-aliquota 4/10/22%)`,
+              aliquota_iva: avgVat,
+              imponibile: om.totImp,
+              iva: om.totIva,
+              escluso_art15: 0,
+              totale_documento: om.totFatt
+            }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Errore invio ContaScuola');
+        alert(`✅ Fattura Passiva Economato (€ ${fmtEur(om.totFatt)}) inviata nella Coda Prima Nota di ContaScuola per ${state.stud}!`);
+      } catch (err) {
+        alert('❌ Errore ponte ContaScuola: ' + err.message);
+      }
+    }
+
+    async function pushAttivaToContaScuola() {
+      if (!state.authed) return alert('Effettua prima il login in alto con Codice Classe, Codice Studente e PIN!');
+      const im = getInvoiceMath();
+      const today = new Date().toISOString().slice(0, 10);
+      try {
+        const res = await fetch(CONTASCUOLA_API, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'pms_push_documento',
+            codice_classe: state.cls,
+            codice_studente: state.stud,
+            documento: {
+              id: Date.now(),
+              nome_resort: state.menu.struttura,
+              direzione: 'ATTIVO',
+              reparto: 'Ristorazione & F&B',
+              tipo_documento: 'Fattura Attiva Ristorante',
+              numero_documento: state.invoice.numero || ('FT-RIST-' + String(Date.now()).slice(-4)),
+              data_documento: today,
+              controparte: state.invoice.cliente,
+              descrizione: `Servizio ristorazione "${state.menu.evento}" per ${state.menu.coperti} coperti (IVA 10%)`,
+              aliquota_iva: 10,
+              imponibile: im.imp,
+              iva: im.iva10,
+              escluso_art15: 0,
+              totale_documento: im.tot
+            }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Errore invio ContaScuola');
+        alert(`✅ Fattura Attiva Ristorante (€ ${fmtEur(im.tot)}) inviata nella Coda Prima Nota di ContaScuola per ${state.stud}!`);
+      } catch (err) {
+        alert('❌ Errore ponte ContaScuola: ' + err.message);
+      }
+    }
+
+    // ==================== VERIFICATIONS ====================
+    function selectMcq(key, val) {
+      state.mcq[key] = val;
+      document.querySelectorAll(`#${key}-mcq .mcq-opt`).forEach((el, idx) => {
+        el.classList.toggle('selected', idx === val);
+        const inp = el.querySelector('input');
+        if (inp) inp.checked = idx === val;
+      });
+    }
+
+    function verifyStep1() {
+      const mm = getMenuMath();
+      const fb = document.getElementById('fb-1');
+      fb.classList.remove('hidden');
+      const ok1 = approxEq(parseNumIt(document.getElementById('v1-olio').value), mm.olioNeed, 0.1);
+      const ok2 = approxEq(parseNumIt(document.getElementById('v1-vino').value), mm.vinoNeed, 0.1);
+      const ok3 = approxEq(parseNumIt(document.getElementById('v1-prezzo').value), mm.pricePerCover, 0.2);
+      const ok4 = state.mcq.v1 === 0;
+      const hits = [ok1, ok2, ok3, ok4].filter(Boolean).length;
+      state.scores.menu = Math.round((hits / 4) * 2.5 * 10) / 10;
+      if (hits === 4) {
+        state.verified.s1 = true;
+        fb.className = 'ok-box';
+        fb.innerHTML = `🎉 Perfetto! Menu, Distinta Base e aliquota IVA 10% verificati (2,5/2,5): per ${mm.cop} coperti servono ${mm.olioNeed} L di Olio EVO e ${mm.vinoNeed} bottiglie di Vino DOP; prezzo netto menu € ${fmtEur(mm.pricePerCover)}/coperto.`;
+      } else {
+        state.verified.s1 = false;
+        const errs = [];
+        if (!ok1) errs.push(`• Olio EVO: moltiplica ${mm.cop} coperti × 0,10 L.`);
+        if (!ok2) errs.push(`• Vino DOP: moltiplica ${mm.cop} coperti × 0,25 bottiglie.`);
+        if (!ok3) errs.push('• Prezzo menu netto: somma i prezzi delle 3 portate.');
+        if (!ok4) errs.push('• Aliquota IVA ristorazione: controlla il D.P.R. 633/1972 (10%).');
+        fb.className = 'err-box';
+        fb.innerHTML = `🔎 Risposte corrette ${hits}/4:<br/>${errs.join('<br/>')}`;
+      }
+      updateHud(); persistSaved();
+    }
+
+    function verifyStep2() {
+      const om = getOrderMath();
+      const fb = document.getElementById('fb-2');
+      fb.classList.remove('hidden');
+      const ok1 = approxEq(parseNumIt(document.getElementById('v2-imp').value), om.totImp, 0.5);
+      const ok2 = approxEq(parseNumIt(document.getElementById('v2-iva').value), om.totIva, 0.5);
+      const ok3 = approxEq(parseNumIt(document.getElementById('v2-tot').value), om.totFatt, 0.5);
+      const hits = [ok1, ok2, ok3].filter(Boolean).length;
+      state.scores.economato = Math.round((hits / 3) * 2.5 * 10) / 10;
+      if (hits === 3) {
+        state.verified.s2 = true;
+        fb.className = 'ok-box';
+        fb.innerHTML = `🎉 Ottimo lavoro da Economo! Fattura Passiva multi-aliquota esatta (2,5/2,5): Imponibile <strong>€ ${fmtEur(om.totImp)}</strong> + IVA ns/credito <strong>€ ${fmtEur(om.totIva)}</strong> = Totale <strong>€ ${fmtEur(om.totFatt)}</strong>.`;
+        renderStep2();
+      } else {
+        state.verified.s2 = false;
+        const errs = [];
+        if (!ok1) errs.push('• Imponibile: somma la colonna "Imponibile (€)" di tutte le righe.');
+        if (!ok2) errs.push('• IVA ns/credito: somma la colonna "IVA (€)" (4% + 10% + 22%).');
+        if (!ok3) errs.push('• Totale Fattura Passiva = Imponibile + IVA ns/credito.');
+        fb.className = 'err-box';
+        fb.innerHTML = `🔎 Controlla i totali (${hits}/3 corretti):<br/>${errs.join('<br/>')}`;
+      }
+      updateHud(); persistSaved();
+    }
+
+    function verifyStep3() {
+      const im = getInvoiceMath();
+      const fb = document.getElementById('fb-3');
+      fb.classList.remove('hidden');
+      const ok1 = approxEq(parseNumIt(document.getElementById('v3-imp').value), im.imp, 0.5);
+      const ok2 = approxEq(parseNumIt(document.getElementById('v3-iva').value), im.iva10, 0.5);
+      const ok3 = approxEq(parseNumIt(document.getElementById('v3-tot').value), im.tot, 0.5);
+      const ok4 = approxEq(parseNumIt(document.getElementById('v3-margine').value), im.margine, 0.5);
+      const hits = [ok1, ok2, ok3, ok4].filter(Boolean).length;
+      state.scores.fattura = Math.round((hits / 4) * 2.0 * 10) / 10;
+      if (hits === 4) {
+        state.verified.s3 = true;
+        fb.className = 'ok-box';
+        fb.innerHTML = `🎉 Fattura Attiva &amp; Margine F&amp;B esatti (2,0/2,0): Imponibile <strong>€ ${fmtEur(im.imp)}</strong> + IVA 10% <strong>€ ${fmtEur(im.iva10)}</strong> = <strong>€ ${fmtEur(im.tot)}</strong> · Margine Lordo F&amp;B = <strong>€ ${fmtEur(im.margine)}</strong> (Food Cost ${im.foodCostPct}%).`;
+        renderStep3();
+      } else {
+        state.verified.s3 = false;
+        const errs = [];
+        if (!ok1) errs.push('• Imponibile = (Coperti × Prezzo netto menu) + eventuale extra.');
+        if (!ok2) errs.push('• IVA 10% = Imponibile × 0,10.');
+        if (!ok3) errs.push('• Totale Fattura = Imponibile + IVA 10%.');
+        if (!ok4) errs.push('• Margine Lordo F&B = Imponibile Fattura Attiva − Imponibile Fattura Passiva (SENZA IVA!).');
+        fb.className = 'err-box';
+        fb.innerHTML = `🔎 Controlla i calcoli (${hits}/4 corretti):<br/>${errs.join('<br/>')}`;
+      }
+      updateHud(); persistSaved();
+    }
+
+    function verifyStep4() {
+      const im = getInvoiceMath();
+      const fb = document.getElementById('fb-4');
+      fb.classList.remove('hidden');
+      const checks = [
+        { ok: document.getElementById('pd-p-dare').value === 'ok', msg: 'Fattura Passiva — conti in DARE (Derrate c/acquisti + IVA ns/credito)' },
+        { ok: document.getElementById('pd-p-avere').value === 'ok', msg: 'Fattura Passiva — conto in AVERE (Debiti v/fornitori)' },
+        { ok: document.getElementById('pd-a-dare').value === 'ok', msg: 'Fattura Attiva — conto in DARE (Crediti v/clienti)' },
+        { ok: document.getElementById('pd-a-avere').value === 'ok', msg: 'Fattura Attiva — conti in AVERE (Ricavi ristorazione + IVA ns/debito)' },
+        { ok: document.getElementById('pd-r-pag').value === 'ok', msg: 'Pagamento Fornitore (DARE Debiti v/fornitori / AVERE Banca X c/c)' },
+        { ok: document.getElementById('pd-r-inc').value === 'ok', msg: 'Incasso Cliente (DARE Banca X c/c / AVERE Crediti v/clienti)' },
+        { ok: approxEq(parseNumIt(document.getElementById('v4-iva-liq').value), im.ivaLiq, 0.5), msg: `Liquidazione IVA (IVA a debito € ${fmtEur(im.iva10)} − IVA a credito € ${fmtEur(getOrderMath().totIva)})` }
+      ];
+      const hits = checks.filter(x => x.ok).length;
+      state.scores.pd = Math.round((hits / checks.length) * 3.0 * 10) / 10;
+      if (hits === checks.length) {
+        state.verified.s4 = true;
+        fb.className = 'ok-box';
+        fb.innerHTML = `🏆 Eccellente! Tutte le scritture in Partita Doppia e la liquidazione IVA (€ ${fmtEur(im.ivaLiq)} ${im.ivaLiq >= 0 ? 'a debito' : 'a credito'}) sono 100% corrette (3,0/3,0)!`;
+        renderPdJournal();
+      } else {
+        state.verified.s4 = false;
+        fb.className = 'err-box';
+        fb.innerHTML = `🔎 Verifiche corrette ${hits}/${checks.length}:<br/>${checks.filter(x => !x.ok).map(x => '• Rivedi: ' + x.msg).join('<br/>')}`;
+      }
+      updateHud(); persistSaved();
+    }
+
+    function renderStep4Context() {
+      const om = getOrderMath();
+      const im = getInvoiceMath();
+      document.getElementById('pd-summary-hints').innerHTML = `
+        <strong>📌 Importi certificati della tua esercitazione:</strong><br/>
+        • <strong>Fattura Passiva Economato:</strong> Imponibile <strong>€ ${fmtEur(om.totImp)}</strong> · IVA ns/credito <strong>€ ${fmtEur(om.totIva)}</strong> · Totale Debito v/Fornitori <strong>€ ${fmtEur(om.totFatt)}</strong><br/>
+        • <strong>Fattura Attiva Ristorante:</strong> Imponibile <strong>€ ${fmtEur(im.imp)}</strong> · IVA ns/debito 10% <strong>€ ${fmtEur(im.iva10)}</strong> · Totale Credito v/Clienti <strong>€ ${fmtEur(im.tot)}</strong>
+      `;
+      renderRubric();
+    }
+
+    function renderPdJournal() {
+      const om = getOrderMath();
+      const im = getInvoiceMath();
+      const el = document.getElementById('pd-journal-preview');
+      el.classList.remove('hidden');
+      el.innerHTML = buildJournalTableHtml(om, im);
+    }
+
+    function buildJournalTableHtml(om, im) {
+      return `
+        <h4 style="margin:0 0 6px;color:#15803d;">📒 Libro Giornale Completo — Ciclo Passivo, Ciclo Attivo &amp; Regolamenti</h4>
+        <table class="tbl">
+          <thead><tr><th>Operazione</th><th>Conto</th><th>Natura</th><th class="num-col">DARE (€)</th><th class="num-col">AVERE (€)</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="3"><strong>1. Fattura Passiva</strong><br/>Economato</td><td>Derrate alimentari e bevande c/acquisti</td><td>VE−</td><td class="num-col">${fmtEur(om.totImp)}</td><td class="num-col"></td></tr>
+            <tr><td>IVA ns/credito (4% / 10% / 22%)</td><td>VF+</td><td class="num-col">${fmtEur(om.totIva)}</td><td class="num-col"></td></tr>
+            <tr><td>Debiti v/fornitori</td><td>VF−</td><td class="num-col"></td><td class="num-col">${fmtEur(om.totFatt)}</td></tr>
+            <tr style="border-top:2px solid #64748b;"><td rowspan="3"><strong>2. Fattura Attiva</strong><br/>Ristorante</td><td>Crediti v/clienti</td><td>VF+</td><td class="num-col">${fmtEur(im.tot)}</td><td class="num-col"></td></tr>
+            <tr><td>Ricavi ristorazione</td><td>VE+</td><td class="num-col"></td><td class="num-col">${fmtEur(im.imp)}</td></tr>
+            <tr><td>IVA ns/debito (10%)</td><td>VF−</td><td class="num-col"></td><td class="num-col">${fmtEur(im.iva10)}</td></tr>
+            <tr style="border-top:2px solid #64748b;"><td rowspan="2"><strong>3a. Pagamento</strong><br/>Fornitore (${escapeHtml(state.order.pag)})</td><td>Debiti v/fornitori</td><td>VF+</td><td class="num-col">${fmtEur(om.totFatt)}</td><td class="num-col"></td></tr>
+            <tr><td>Banca X c/c</td><td>VF−</td><td class="num-col"></td><td class="num-col">${fmtEur(om.totFatt)}</td></tr>
+            <tr style="border-top:2px solid #64748b;"><td rowspan="2"><strong>3b. Incasso</strong><br/>Cliente (SEPA)</td><td>Banca X c/c</td><td>VF+</td><td class="num-col">${fmtEur(im.tot)}</td><td class="num-col"></td></tr>
+            <tr><td>Crediti v/clienti</td><td>VF−</td><td class="num-col"></td><td class="num-col">${fmtEur(im.tot)}</td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    // ==================== HUD, RUBRIC & NAVIGATION ====================
+    function calcGrade() {
+      const m = Number(state.scores.menu) || 0;
+      const e = Number(state.scores.economato) || 0;
+      const f = Number(state.scores.fattura) || 0;
+      const p = Number(state.scores.pd) || 0;
+      const tot = Math.min(10, Math.round((m + e + f + p) * 10) / 10);
+      const passed = [state.verified.s1, state.verified.s2, state.verified.s3, state.verified.s4].filter(Boolean).length;
+      return { m, e, f, p, tot, passed };
+    }
+
+    function renderRubric() {
+      const r = calcGrade();
+      document.getElementById('rubric-grid').innerHTML = `
+        <div class="rubric-box"><div class="muted">Menu &amp; Distinta</div><div class="big">${r.m.toFixed(1)} / 2.5</div></div>
+        <div class="rubric-box"><div class="muted">Economato SDI</div><div class="big">${r.e.toFixed(1)} / 2.5</div></div>
+        <div class="rubric-box"><div class="muted">Fattura Attiva</div><div class="big">${r.f.toFixed(1)} / 2.0</div></div>
+        <div class="rubric-box"><div class="muted">Partita Doppia</div><div class="big">${r.p.toFixed(1)} / 3.0</div></div>
+        <div class="rubric-box" style="background:var(--ok-soft);border-color:#4ade80;"><div style="font-size:0.78rem;color:var(--ok);font-weight:800;">VOTO PROPOSTO</div><div class="big" style="color:var(--ok);">${r.tot.toFixed(1)} / 10</div></div>
+      `;
+    }
+
+    function updateHud() {
+      const r = calcGrade();
+      document.getElementById('hud-hotel').textContent = `🏨 ${state.menu.struttura} · ${state.menu.coperti} coperti`;
+      document.getElementById('hud-steps').textContent = `Tappe verificate: ${r.passed} / 4`;
+      document.getElementById('hud-grade').textContent = r.tot > 0 ? `Voto stimato: ${r.tot.toFixed(1)} / 10` : 'Voto stimato: — / 10';
+      for (let i = 1; i <= 4; i++) {
+        const b = document.getElementById('st-btn-' + i);
+        b.classList.toggle('active', state.step === i);
+        b.classList.toggle('done', Boolean(state.verified['s' + i]));
+      }
+      if (state.step === 4) renderStep4Context();
+    }
+
+    function goStep(n) {
+      stopVoice();
+      state.step = n;
+      for (let i = 1; i <= 4; i++) document.getElementById('step-' + i).classList.toggle('hidden', i !== n);
+      if (n === 2) renderStep2();
+      if (n === 3) renderStep3();
+      if (n === 4) renderStep4Context();
+      updateHud();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== DOWNLOAD .DOC & PRINT ====================
+    function buildDossierHtml() {
+      const mm = getMenuMath();
+      const om = getOrderMath();
+      const im = getInvoiceMath();
+      const r = calcGrade();
+      const today = new Date().toLocaleDateString('it-IT');
+      return `
+        <div style="font-family:Georgia,serif;color:#111827;line-height:1.5;">
+          <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f766e;padding-bottom:8px;margin-bottom:14px;">
+            <div>
+              <strong style="font-size:13pt;color:#0f766e;">HotelScuola PMS · Dossier Economato, Menu &amp; Contabilità</strong><br/>
+              <span style="font-size:9.5pt;">Studente: ${escapeHtml(state.stud || 'Prova locale')} · Classe: ${escapeHtml(state.cls || '—')} · Data: ${today}</span>
+            </div>
+            <div style="text-align:right;">
+              <strong>Voto proposto: ${r.tot.toFixed(1)} / 10</strong><br/>
+              <span style="font-size:9pt;">Tappe verificate: ${r.passed}/4</span>
+            </div>
+          </div>
+
+          <h3>1. Menu Ristorante &amp; Fabbisogno — ${escapeHtml(state.menu.struttura)}</h3>
+          <p><strong>${escapeHtml(state.menu.evento)}</strong> (${mm.cop} coperti · Prezzo netto € ${fmtEur(mm.pricePerCover)}/cop.)</p>
+          <ul>${state.menu.courses.map(c => `<li><strong>${escapeHtml(c.type)}:</strong> ${escapeHtml(c.name)} — € ${fmtEur(c.priceNet)}</li>`).join('')}</ul>
+
+          <h3>2. Ordine Economato &amp; Fattura Passiva ${state.order.sdiRef ? `[SDI ${escapeHtml(state.order.sdiRef)}]` : ''}</h3>
+          <p>Fornitore: <strong>${escapeHtml(state.order.fornitore)}</strong> · Pagamento: ${escapeHtml(state.order.pag)}</p>
+          <table class="tbl">
+            <thead><tr><th>Articolo</th><th class="num-col">Q.tà</th><th class="num-col">IVA</th><th class="num-col">Imponibile</th><th class="num-col">IVA (€)</th></tr></thead>
+            <tbody>
+              ${om.rows.map(x => `<tr><td>${escapeHtml(x.desc)}</td><td class="num-col">${x.qty} ${escapeHtml(x.um)}</td><td class="num-col">${x.vat}%</td><td class="num-col">€ ${fmtEur(x.imp)}</td><td class="num-col">€ ${fmtEur(x.iva)}</td></tr>`).join('')}
+              <tr><td colspan="3"><strong>TOTALI FATTURA PASSIVA</strong></td><td class="num-col"><strong>€ ${fmtEur(om.totImp)}</strong></td><td class="num-col"><strong>€ ${fmtEur(om.totIva)} (Tot. € ${fmtEur(om.totFatt)})</strong></td></tr>
+            </tbody>
+          </table>
+
+          <h3>3. Fattura Attiva N. ${escapeHtml(state.invoice.numero)} &amp; Margine F&amp;B</h3>
+          <p>Cliente: <strong>${escapeHtml(state.invoice.cliente)}</strong> (${escapeHtml(state.invoice.piva)})<br/>
+          Imponibile Ricavi Ristorazione: <strong>€ ${fmtEur(im.imp)}</strong> · IVA 10%: <strong>€ ${fmtEur(im.iva10)}</strong> · Totale Fattura: <strong>€ ${fmtEur(im.tot)}</strong><br/>
+          <strong>Margine Lordo F&amp;B: € ${fmtEur(im.margine)}</strong> (Food Cost: ${im.foodCostPct}%) · Liquidazione IVA operazione: <strong>€ ${fmtEur(im.ivaLiq)}</strong></p>
+
+          <h3>4. Contabilizzazione in Partita Doppia</h3>
+          ${buildJournalTableHtml(om, im)}
+        </div>
+      `;
+    }
+
+    function printDossier() {
+      document.getElementById('print-area').innerHTML = buildDossierHtml();
+      window.print();
+    }
+
+    function downloadDossierDoc() {
+      const safe = String(state.menu.struttura || 'Hotel').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40);
+      const html = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="it"><head><meta charset="UTF-8" /><style>table{width:100%;border-collapse:collapse;}th,td{border:1px solid #333;padding:6px 8px;text-align:left;}th{background:#e2e8f0;}.num-col{text-align:right;}</style></head><body>${buildDossierHtml()}</body></html>`;
+      const blob = new Blob(['\ufeff' + html], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `Dossier_Economato_Menu_${safe}.doc`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // ==================== CLOUD SUBMIT (PMS) ====================
+    async function submitToCloud() {
+      const fb = document.getElementById('submit-fb');
+      fb.classList.remove('hidden');
+      if (!state.authed) {
+        fb.className = 'err-box';
+        fb.textContent = '⚠️ Autenticati prima in alto con Codice Classe, Codice Studente e PIN!';
+        document.getElementById('auth-card').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      const r = calcGrade();
+      if (r.tot <= 0) {
+        fb.className = 'err-box';
+        fb.textContent = '⚠️ Verifica almeno una tappa prima di consegnare!';
+        return;
+      }
+      const om = getOrderMath();
+      const im = getInvoiceMath();
+      fb.className = 'warn-box';
+      fb.textContent = '⏳ Invio consegna certificata alla Console Docente del PMS...';
+      try {
+        const res = await fetch('/api/pms', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'economato_lab_submit',
+            codice_classe: state.cls,
+            codice_studente: state.stud,
+            student_pin: state.pin,
+            struttura: state.menu.struttura,
+            coperti: state.menu.coperti,
+            menu_titolo: state.menu.evento,
+            totale_passiva: om.totFatt,
+            totale_attiva: im.tot,
+            margine_netto: im.margine,
+            sdi_ref: state.order.sdiRef,
+            tappe_superate: r.passed,
+            voto_decimi: r.tot,
+            indicatori: { menu: r.m, economato: r.e, fattura: r.f, pd: r.p },
+            ai_domande: state.aiDomande,
+            modalita_dsa: state.dsa,
+            nota_studente: document.getElementById('final-note').value || ''
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Errore salvataggio Cloud');
+        fb.className = 'ok-box';
+        fb.innerHTML = `✅ Consegna certificata registrata su Supabase per <strong>${escapeHtml(state.stud)} (${escapeHtml(state.cls)})</strong>! ${data.id ? `<span class="mono">[Ricevuta #${escapeHtml(data.id)}]</span>` : ''}<br/>Voto proposto: <strong>${r.tot.toFixed(1)}/10</strong> · Già visibile nella Console Docente del PMS!`;
+      } catch (err) {
+        fb.className = 'err-box';
+        fb.textContent = '❌ Errore invio: ' + err.message;
+      }
+    }
+
+    // ==================== GEMINI AI TUTOR ====================
+    function buildAiContext() {
+      const mm = getMenuMath();
+      const om = getOrderMath();
+      const im = getInvoiceMath();
+      return [
+        `Laboratorio PMS HotelScuola — Gestione Economato, Menu Ristorante, Salento SimulaMarket & Partita Doppia (Tappa attiva: ${state.step}/4).`,
+        `Struttura: ${state.menu.struttura}, Menu: "${state.menu.evento}", Coperti: ${mm.cop}, Prezzo menu netto: € ${fmtEur(mm.pricePerCover)}/cop.`,
+        `Fabbisogno cucina: Olio EVO ${mm.olioNeed} L, Farina/Legumi/Ortaggi ${mm.agrNeed} kg, Conserve/Formaggi ${mm.consNeed} kg, Vino DOP ${mm.vinoNeed} bt.`,
+        `Ordine Economato (Fattura Passiva ${state.order.sdiRef || 'bozza'}): Imponibile € ${fmtEur(om.totImp)}, IVA ns/credito € ${fmtEur(om.totIva)}, Totale € ${fmtEur(om.totFatt)}.`,
+        `Fattura Attiva Ristorante (IVA 10% di legge): Imponibile € ${fmtEur(im.imp)}, IVA ns/debito € ${fmtEur(im.iva10)}, Totale € ${fmtEur(im.tot)}, Margine F&B € ${fmtEur(im.margine)} (Food Cost ${im.foodCostPct}%), Liquidazione IVA € ${fmtEur(im.ivaLiq)}.`,
+        'ISTRUZIONE PEDAGOGICA: rispondi come Chef Economo & Commercialista con tono incoraggiante, spiegando formule, D.P.R. 633/1972 e regole Dare/Avere senza spoilerare subito i numeri se lo studente non li ha ancora verificati.'
+      ].join('\n');
+    }
+
+    async function checkAiHealth() {
+      const pill = document.getElementById('ai-status-pill');
+      try {
+        const res = await fetch(TUTOR_API);
+        const data = await res.json();
+        if (res.ok && data.configured) {
+          pill.textContent = '🟢 Gemini Attivo';
+          pill.style.background = 'rgba(34,197,94,0.28)';
+          pill.style.color = '#dcfce7';
+        } else {
+          pill.textContent = '🟡 Offline';
+        }
+      } catch (_) { pill.textContent = '🟡 Offline'; }
+    }
+
+    function appendAiMsg(role, text) {
+      const box = document.getElementById('ai-msgs');
+      const div = document.createElement('div');
+      div.className = 'msg ' + (role === 'user' ? 'msg-user' : 'msg-ai');
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function askTutorQuick(q) { document.getElementById('ai-inp').value = q; sendTutorMsg(); }
+
+    async function sendTutorMsg() {
+      const inp = document.getElementById('ai-inp');
+      const txt = (inp.value || '').trim();
+      if (!txt) return;
+      inp.value = '';
+      appendAiMsg('user', txt);
+      state.aiHistory.push({ role: 'user', content: txt });
+      state.aiDomande += 1;
+      document.getElementById('ai-counter').textContent = `Domande fatte: ${state.aiDomande}`;
+      const btn = document.getElementById('ai-send-btn');
+      btn.disabled = true;
+      const thinking = appendAiMsg('assistant', '⏳ L’Economo & Commercialista sta controllando il tuo menu e le fatture...');
+      try {
+        const res = await fetch(TUTOR_API, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stile: 'semplice', contesto: buildAiContext(), messages: state.aiHistory.slice(-8) })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Tutor IA occupato');
+        const reply = data.risposta || 'Riprova tra un istante!';
+        thinking.textContent = reply;
+        state.lastAiReply = reply;
+        state.aiHistory.push({ role: 'assistant', content: reply });
+      } catch (err) {
+        const fb = '📘 Ricorda: nel ristorante si applica IVA 10% (somministrazione); negli acquisti economato si usano le aliquote di legge dei singoli beni (4% olio/farina/ortaggi, 10% conserve, 22% vino). In Partita Doppia: Acquisto = DARE Derrate + IVA credito / AVERE Debiti v/fornitori; Vendita = DARE Crediti v/clienti / AVERE Ricavi ristorazione + IVA debito.';
+        thinking.textContent = fb + `\n\n(${err.message})`;
+        state.lastAiReply = fb;
+      } finally { btn.disabled = false; }
+    }
+
+    // ==================== TTS & DSA ====================
+    function toggleDsa() {
+      state.dsa = !state.dsa;
+      document.body.classList.toggle('dsa-mode', state.dsa);
+      document.getElementById('btn-dsa').classList.toggle('active', state.dsa);
+    }
+    function stopVoice() {
+      if (activeAudio) { try { activeAudio.pause(); } catch (_) {} activeAudio = null; }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    }
+    function getSpeech(step) {
+      if (step === 1) return 'Tappa uno: progettazione del menu e fabbisogno dell’economato. Parti sempre dai coperti prenotati e dalle dosi per porzione nella distinta base. Ricorda che il servizio di ristorazione applica per legge l’IVA ridotta del 10 per cento.';
+      if (step === 2) return 'Tappa due: ordine coerente su Salento SimulaMarket. Attenzione alle aliquote IVA stabilite dalla legge: 4 per cento per olio e farine, 10 per cento per conserve e formaggi, 22 per cento per il vino. Verifica che le quantità ordinate coprano tutto il fabbisogno del menu.';
+      if (step === 3) return 'Tappa tre: emissione della fattura attiva del ristorante con IVA 10 per cento e calcolo del margine lordo Food and Beverage. Ricorda di sottrarre i costi netti delle derrate dai ricavi netti, senza mai includere l’IVA.';
+      return 'Tappa quattro: contabilizzazione in Partita Doppia. Per la fattura passiva registri Derrate e IVA a credito in DARE contro Debiti verso fornitori in AVERE. Per la fattura attiva registri Crediti verso clienti in DARE contro Ricavi ristorazione e IVA a debito in AVERE.';
+    }
+    function speakLastAi() { if (!state.lastAiReply) return alert('Chiedi prima qualcosa al Tutor IA!'); speakText(state.lastAiReply); }
+    async function speakText(rawText) {
+      stopVoice();
+      const text = String(rawText || '').replace(/[*_#`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 900);
+      if (!text) return;
+      const key = 'it-IT|Aoede|' + text;
+      const fallback = () => { if (!('speechSynthesis' in window)) return; const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; window.speechSynthesis.speak(u); };
+      const play = (url) => { const a = new Audio(url); activeAudio = a; a.play().catch(fallback); };
+      if (ttsCache.has(key)) return play(ttsCache.get(key));
+      try {
+        const res = await fetch(TTS_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice: 'Aoede', lang: 'it-IT', style: 'caldo, chiaro e incoraggiante come un docente di economia turistica' }) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const url = URL.createObjectURL(await res.blob());
+        ttsCache.set(key, url); play(url);
+      } catch (_) { fallback(); }
+    }
+
+    function renderAll() {
+      renderCoursesEditor();
+      renderMenuPreview();
+      renderStep2();
+      renderStep3();
+      updateHud();
+    }
+
+    loadSaved();
+    renderAll();
+    checkAiHealth();
+  </script>
+</body>
+</html>
