@@ -308,6 +308,41 @@
             </div>
           </div>
 
+          <!-- AGENTE IA: EXECUTIVE CHEF STAGIONALE & TRADIZIONE SALENTINA -->
+          <div style="background:linear-gradient(135deg,#fffbeb 0%,#f0fdfa 100%);border:2px solid #f59e0b;border-radius:12px;padding:13px 15px;margin:12px 0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <div>
+                <strong style="color:#92400e;font-size:0.95rem;">🌿 Agente IA · Executive Chef Stagionale &amp; Tradizione Salentina</strong>
+                <div style="font-size:0.8rem;color:#475569;">Incrocia stagione agronomica, ricette tradizionali del territorio e prodotti reali di <strong>Salento SimulaMarket</strong> per suggerirti un menu Km 0 anti-spreco (Human-in-the-Loop).</div>
+              </div>
+              <button id="btn-chef-agent" class="btn btn-amber btn-sm" onclick="runChefAgent()">🤖 Suggerisci Menu Stagionale</button>
+            </div>
+            <div class="form-3">
+              <div class="field">
+                <label for="ch-season">Stagione</label>
+                <select id="ch-season" class="inp">
+                  <option value="INVERNO" selected>❄️ Inverno (fave, cicorie, ceci, olio nuovo)</option>
+                  <option value="PRIMAVERA">🌸 Primavera (piselli Zollino, carciofi, fave fresche)</option>
+                  <option value="ESTATE">☀️ Estate (pomodoro fiaschetto, frise, melanzane)</option>
+                  <option value="AUTUNNO">🍂 Autunno (zucca, cardoncelli, vendemmia, fichi)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ch-style">Stile Struttura</label>
+                <select id="ch-style" class="inp">
+                  <option value="Agriturismo contadino Km 0 (stile Tenuta Mezzana, senza carne)">🌾 Agriturismo Contadino Km 0 (stile Tenuta Mezzana)</option>
+                  <option value="Boutique Hotel Costiero del Salento">🌊 Boutique Hotel Costiero</option>
+                  <option value="Eco-Resort Inclusivo per Famiglie & Soggiorno Quiete">🌿 Eco-Resort Famiglie &amp; Quiete</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ch-target">Target Ospiti / Note</label>
+                <input id="ch-target" class="inp" value="Famiglie e ospiti Erasmus internazionali (IT/EN)" placeholder="Es. ospiti internazionali, vegetariani..." />
+              </div>
+            </div>
+            <div id="chef-agent-out" class="hidden" style="margin-top:10px;"></div>
+          </div>
+
           <h3 style="margin:14px 0 8px;font-size:0.96rem;color:#0f766e;">📜 Componi le 3 Portate del Menu (Prezzi Netti al Coperto, IVA 10% esclusa)</h3>
           <div id="courses-editor"></div>
 
@@ -1109,7 +1144,7 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
         </table>
       `;
 
-      // Controllo coerenza quantitativa tra ordine e menu!
+      // Controllo coerenza quantitativa + Indicatore Educazione Civica Anti-Spreco (Agenda 2030 Ob. 12)
       const qOlio = om.rows[0]?.qty || 0;
       const qAgr = om.rows[1]?.qty || 0;
       const qCons = om.rows[2]?.qty || 0;
@@ -1120,13 +1155,99 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       if (qCons < mm.consNeed) shortages.push(`Conserve/Formaggi (ordinati ${qCons} kg < fabbisogno ${mm.consNeed} kg)`);
       if (qVino < mm.vinoNeed) shortages.push(`Vino DOP (ordinate ${qVino} bt < fabbisogno ${mm.vinoNeed} bt)`);
 
+      const wastes = [];
+      let wasteEur = 0;
+      const checkExcess = (qty, need, up, label, um) => {
+        const safeMax = Math.max(need + 2, need * 1.28);
+        if (qty > safeMax) {
+          const exc = round2(qty - need);
+          wasteEur = round2(wasteEur + exc * up);
+          wastes.push(`${label} (+${exc} ${um} in eccesso)`);
+        }
+      };
+      checkExcess(qOlio, mm.olioNeed, om.rows[0]?.unitPrice || 12, 'Olio EVO', 'L');
+      checkExcess(qAgr, mm.agrNeed, om.rows[1]?.unitPrice || 6, 'Farina/Ortaggi', 'kg');
+      checkExcess(qCons, mm.consNeed, om.rows[2]?.unitPrice || 15, 'Conserve/Formaggi', 'kg');
+      checkExcess(qVino, mm.vinoNeed, om.rows[3]?.unitPrice || 10, 'Vino DOP', 'bt');
+
       const cb = document.getElementById('coherence-banner');
+      const im = getInvoiceMath();
       if (shortages.length) {
         cb.innerHTML = `<div class="err-box">⚠️ <strong>Rottura di Stock!</strong> L'ordine non copre il fabbisogno del menu per ${mm.cop} coperti: ${shortages.join(' · ')}. Aumenta le quantità o clicca "🔄 Riallinea quantità al fabbisogno Menu"!</div>`;
+      } else if (wastes.length) {
+        cb.innerHTML = `<div class="warn-box">♻️ <strong>Allerta Educazione Civica — Rischio Spreco Alimentare (Agenda 2030 Ob. 12):</strong> Stai ordinando molto oltre il fabbisogno reale (${wastes.join(' · ')}), con circa <strong>€ ${fmtEur(wasteEur)}</strong> di cibo a rischio spreco che gonfiano inutilmente il Food Cost al <strong>${im.foodCostPct}%</strong>! Riduci gli eccessi o clicca "🔄 Riallinea quantità".</div>`;
       } else {
-        const im = getInvoiceMath();
-        cb.innerHTML = `<div class="ok-box" style="font-weight:600;">✅ <strong>Ordine 100% coerente col Menu!</strong> Copre integralmente i ${mm.cop} coperti con una piccola scorta di sicurezza · Food Cost stimato: <strong>${im.foodCostPct}%</strong> ${im.foodCostPct <= 35 ? '(fascia ottimale 25–35% ✓)' : '(attenzione: sopra il 35%)'}.</div>`;
+        cb.innerHTML = `<div class="ok-box" style="font-weight:600;">✅ <strong>Ordine Coerente &amp; Anti-Spreco (Agenda 2030 Ob. 12 ✓):</strong> Copre integralmente i ${mm.cop} coperti senza eccedenze inutili · Food Cost stimato: <strong>${im.foodCostPct}%</strong> ${im.foodCostPct <= 35 ? '(fascia ottimale 25–35% ✓)' : '(attenzione: sopra il 35%)'}.</div>`;
       }
+    }
+
+    // ==================== AGENTE IA: EXECUTIVE CHEF STAGIONALE ====================
+    let lastChefProposal = null;
+
+    async function runChefAgent() {
+      const btn = document.getElementById('btn-chef-agent');
+      const out = document.getElementById('chef-agent-out');
+      const stagione = document.getElementById('ch-season').value;
+      const stile = document.getElementById('ch-style').value;
+      const target = document.getElementById('ch-target').value;
+      const cls = (document.getElementById('sim-cls')?.value || 'SALENTO40').trim().toUpperCase();
+
+      btn.disabled = true; btn.textContent = '⏳ Elaborazione Chef IA...';
+      out.classList.remove('hidden');
+      out.innerHTML = '<div class="warn-box" style="margin:0;">👨‍🍳 L’Agente Executive Chef sta analizzando stagionalità del Salento, tradizioni contadine e disponibilità su Salento SimulaMarket...</div>';
+
+      try {
+        const res = await fetch('/api/chef_agent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stagione, stile_struttura: stile, target_ospiti: target, codice_classe: cls })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Errore Agente Chef');
+        lastChefProposal = data.menu;
+        const m = data.menu;
+        const totCop = m.portate.reduce((s, p) => s + Number(p.priceNet || 0), 0);
+        out.innerHTML = `
+          <div style="background:#fff;border:1.5px solid #fcd34d;border-radius:10px;padding:12px 14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+              <div>
+                <strong style="color:#0f766e;font-size:0.95rem;">✨ ${escapeHtml(m.titolo_menu)}</strong>
+                <span class="pill" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;margin-left:6px;">${escapeHtml(data.stagione)} · € ${fmtEur(totCop)}/cop.</span>
+              </div>
+              <button class="btn btn-ok btn-sm" onclick="applyChefMenu()">✅ Applica questo Menu &amp; Riallinea Economato</button>
+            </div>
+            <div style="font-size:0.82rem;color:#14532d;background:#f0fdf4;border-radius:8px;padding:7px 9px;margin-bottom:7px;">
+              <strong>🌱 Stagionalità &amp; Territorio:</strong> ${escapeHtml(m.nota_stagionalita)}
+            </div>
+            <div style="display:grid;gap:6px;margin-bottom:7px;">
+              ${m.portate.map(p => `
+                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:7px 9px;font-size:0.82rem;">
+                  <div style="display:flex;justify-content:space-between;"><strong>${escapeHtml(p.type)}: ${escapeHtml(p.name)}</strong><strong class="mono">€ ${fmtEur(p.priceNet)}</strong></div>
+                  <div style="color:#475569;margin-top:2px;">🇮🇹 ${escapeHtml(p.story_it)}</div>
+                  <div style="color:#64748b;font-style:italic;margin-top:1px;">🇬🇧 ${escapeHtml(p.story_en)}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div style="font-size:0.8rem;color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 9px;">
+              <strong>♻️ Consiglio Anti-Spreco (Educazione Civica):</strong> ${escapeHtml(m.consiglio_antispreco)}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = `<div class="err-box" style="margin:0;">❌ ${escapeHtml(err.message)}</div>`;
+      } finally {
+        btn.disabled = false; btn.textContent = '🤖 Suggerisci Menu Stagionale';
+      }
+    }
+
+    function applyChefMenu() {
+      if (!lastChefProposal) return;
+      state.menu.evento = lastChefProposal.titolo_menu;
+      state.menu.courses = lastChefProposal.portate.map(p => ({ ...p }));
+      document.getElementById('m-evento').value = state.menu.evento;
+      syncOrderFromMenu();
+      renderAll();
+      alert(`✅ Menu "${lastChefProposal.titolo_menu}" applicato! Anche le quantità dell'Economato in Tappa 2 sono state riallineate al fabbisogno reale.`);
     }
 
     // ==================== RENDER TAPPA 3 ====================
