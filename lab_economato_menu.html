@@ -55,6 +55,8 @@
     .btn-law { background: var(--law); color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
     .btn-amber:hover { background: #b45309; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
     .btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
     .btn-outline:hover { background: #f8fafc; }
 
@@ -107,6 +109,17 @@
     .warn-box { background: var(--accent-soft); border: 1.5px solid #fcd34d; color: #78350f; border-radius: 11px; padding: 12px 14px; font-size: 0.86rem; margin: 10px 0; }
     .err-box { background: var(--err-soft); border: 1.5px solid #fca5a5; color: #991b1b; border-radius: 11px; padding: 12px 14px; font-size: 0.88rem; margin: 10px 0; font-weight: 700; }
     .ok-box { background: var(--ok-soft); border: 1.5px solid #86efac; color: #14532d; border-radius: 11px; padding: 12px 14px; font-size: 0.88rem; margin: 10px 0; font-weight: 700; }
+
+    /* SACRIFICE & WASTE METER */
+    .impact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+    .impact-kpi {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 11px; text-align: center;
+    }
+    .impact-kpi .v { font-size: 1.15rem; font-weight: 900; font-family: ui-monospace, Consolas, monospace; margin-top: 2px; }
+    .emergency-box {
+      background: linear-gradient(135deg, #fff1f2 0%, #fffbeb 100%);
+      border: 2px solid #fb7185; border-radius: 12px; padding: 13px 15px; margin: 12px 0;
+    }
 
     /* MENU CARD & INVOICE PREVIEW */
     .menu-paper {
@@ -200,7 +213,7 @@
           <a href="./index.html" class="btn btn-ghost">← Torna al PMS</a>
           <a href="https://salento-simulamarket.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost">🏪 Apri SimulaMarket ↗</a>
           <a href="https://contascuola-app.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost">📊 Apri ContaScuola ↗</a>
-          <span class="pill">🍽️ F&amp;B Management · Economato · IVA · Partita Doppia</span>
+          <span class="pill">🍽️ F&amp;B Management · Economato · Anti-Spreco · Partita Doppia</span>
         </div>
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
           <button class="btn btn-ghost" onclick="loadPreset('mezzana')">🌾 Preset Tenuta Mezzana</button>
@@ -211,7 +224,7 @@
       </div>
       <h1 style="margin:0;font-size:1.42rem;">🍽️ Chef, Economato &amp; Contabilità: Menu Ristorante → Ordine SimulaMarket → Fatture &amp; Partita Doppia</h1>
       <p style="margin:4px 0 0;opacity:0.92;font-size:0.89rem;">
-        Progetta il menu del ristorante dell’hotel, calcola il fabbisogno di derrate (Food Cost), trasmetti l’ordine coerente sul portale <strong>Salento SimulaMarket</strong>, emetti la fattura attiva (IVA 10%) e contabilizza in Partita Doppia fatture passive, attive e regolamenti bancari.
+        Progetta il menu del ristorante dell’hotel, calcola la resa delle materie prime e il fabbisogno (Food Cost), trasmetti l’ordine coerente sul portale <strong>Salento SimulaMarket</strong>, gestisci gli imprevisti anti-spreco e contabilizza tutto in Partita Doppia.
       </p>
     </div>
   </header>
@@ -263,12 +276,12 @@
     <!-- STEPPER -->
     <nav class="stepper no-print" aria-label="Tappe del laboratorio Economato">
       <button id="st-btn-1" class="step-btn active" onclick="goStep(1)">
-        <span class="s-num">Tappa 1 · Cucina &amp; F&amp;B</span>
+        <span class="s-num">Tappa 1 · Cucina &amp; Resa</span>
         <span class="s-lbl">🍽️ Menu &amp; Fabbisogno</span>
       </button>
       <button id="st-btn-2" class="step-btn" onclick="goStep(2)">
         <span class="s-num">Tappa 2 · Economato</span>
-        <span class="s-lbl">🏪 Ordine SimulaMarket</span>
+        <span class="s-lbl">🏪 SimulaMarket &amp; Sprechi</span>
       </button>
       <button id="st-btn-3" class="step-btn" onclick="goStep(3)">
         <span class="s-num">Tappa 3 · Ciclo Attivo</span>
@@ -283,14 +296,14 @@
     <!-- 2-COLUMN WORKSPACE -->
     <div class="workspace-grid">
       <div id="stage-container" class="no-print">
-        <!-- TAPPA 1: MENU & DISTINTA BASE -->
+        <!-- TAPPA 1: MENU & DISTINTA BASE CON RESA E SCARTO -->
         <section id="step-1" class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h2 class="card-title">🍽️ Tappa 1 · Menu del Ristorante, Distinta Base &amp; Food Cost</h2>
+            <h2 class="card-title">🍽️ Tappa 1 · Menu del Ristorante, Resa delle Materie Prime &amp; Food Cost</h2>
             <button class="btn btn-law btn-sm" onclick="speakText(getSpeech(1))">🔊 Ascolta Guida F&amp;B</button>
           </div>
           <div class="teal-box">
-            <strong>👨‍🍳 Obiettivo dell’Economo &amp; F&amp;B Manager:</strong> prima di fare ordini ai fornitori, l’economato parte sempre dal <strong>Menu</strong> e dal <strong>numero di coperti prenotati</strong>. Ogni piatto ha una <em>Distinta Base</em> (grammature per porzione) che determina il fabbisogno coerente di materie prime, evitando sprechi o rotture di stock!
+            <strong>👨‍🍳 Il valore nascosto dietro ogni piatto (Peso Lordo vs Peso Netto):</strong> prima di ordinare ai produttori, l’economo parte dal <strong>Menu</strong> e dal <strong>numero di coperti</strong>. In cucina 1 kg di verdura o legumi raccolti nei campi non diventa 1 kg nel piatto: c’è una <strong>resa di lavorazione</strong> (mondatura e calo peso). Conoscere questo "sacrificio" di materia prima evita ordini sbagliati e insegna a recuperare ogni scarto utile!
           </div>
 
           <div class="form-3" style="margin-top:10px;">
@@ -383,18 +396,18 @@
           </div>
         </section>
 
-        <!-- TAPPA 2: ORDINE SIMULAMARKET & FATTURA PASSIVA -->
+        <!-- TAPPA 2: ORDINE SIMULAMARKET, SACRIFICIO RISORSE & IMPREVISTO -->
         <section id="step-2" class="card hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h2 class="card-title">🏪 Tappa 2 · Ordine Coerente su Salento SimulaMarket &amp; Fattura Passiva</h2>
-            <button class="btn btn-law btn-sm" onclick="speakText(getSpeech(2))">🔊 Ascolta Regola Acquisti &amp; IVA</button>
+            <h2 class="card-title">🏪 Tappa 2 · Ordine su Salento SimulaMarket, Impronta delle Risorse &amp; Imprevisti</h2>
+            <button class="btn btn-law btn-sm" onclick="speakText(getSpeech(2))">🔊 Ascolta Regola Acquisti &amp; Sprechi</button>
           </div>
 
           <div class="law-box">
             <strong>⚖️ Aliquote IVA di legge sugli Acquisti Economato (D.P.R. 633/1972):</strong>
-            Nella stessa fattura d’acquisto l’economo incontra <strong>aliquote diverse per legge</strong>:
+            Nella stessa fattura d’acquisto l’economo applica le <strong>aliquote stabilite dalla legge</strong> per categoria didattica:
             <strong>4%</strong> per olio EVO, farine, legumi e ortaggi freschi ·
-            <strong>10%</strong> per conserve, miele, carni, pesce e formaggi particolari ·
+            <strong>10%</strong> per conserve e preparazioni alimentari ·
             <strong>22%</strong> per vino/alcolici, imballaggi e servizi di trasporto!
           </div>
 
@@ -442,10 +455,35 @@
           <!-- RIGHE ORDINE ECONOMATO COERENTE -->
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;">
             <h3 style="margin:0;font-size:0.96rem;color:#991b1b;">📦 Carrello Ordine Economato (Coerente col Fabbisogno della Tappa 1)</h3>
-            <button class="btn btn-outline btn-sm" onclick="syncOrderFromMenu()">🔄 Riallinea quantità al fabbisogno Menu</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="syncOrderFromMenu()">🔄 Riallinea quantità al Menu</button>
+              <button id="btn-emergency-toggle" class="btn btn-danger btn-sm" onclick="toggleEmergencyCancel()">⚠️ Simula Imprevisto: −10 Coperti</button>
+            </div>
           </div>
           <div id="order-table-wrap"></div>
+
+          <!-- CONTATORE DEL SACRIFICIO DELLE MATERIE PRIME & EDUCAZIONE CIVICA -->
           <div id="coherence-banner"></div>
+
+          <!-- SIMULAZIONE IMPREVISTO SALA (-10 COPERTI ALL'ULTIMO MINUTO) -->
+          <div id="emergency-panel" class="emergency-box hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong style="color:#9f1239;font-size:0.96rem;">🚨 Emergenza in Sala: 10 ospiti hanno disdetto all'ultimo minuto (l'ordine al contadino è già stato consegnato!)</strong>
+              <button class="btn btn-outline btn-sm" onclick="toggleEmergencyCancel(false)">Annulla simulazione ✕</button>
+            </div>
+            <p style="margin:6px 0 10px;font-size:0.84rem;color:#4c0519;">
+              Hai già pagato/ordinato le derrate per <strong><span id="em-orig-cop">40</span> coperti</strong>, ma in sala ne arriveranno <strong>10 in meno</strong>. Cosa decide l'Economo insieme allo Chef?
+            </p>
+            <div class="form-2">
+              <button id="em-choice-waste" class="btn btn-outline" style="justify-content:flex-start;text-align:left;padding:10px;" onclick="setEmergencyStrategy('waste')">
+                <span>🗑️ <strong>Scelta A — Nessun recupero (Spreco totale):</strong><br/><small style="font-weight:400;">Le 10 porzioni preparate finiscono nell'umido. Il costo resta tutto sulle spalle del ristorante.</small></span>
+              </button>
+              <button id="em-choice-recover" class="btn btn-outline" style="justify-content:flex-start;text-align:left;padding:10px;" onclick="setEmergencyStrategy('recover')">
+                <span>♻️ <strong>Scelta B — Recupero Creativo / Piatto del Giorno:</strong><br/><small style="font-weight:400;">Trasformi subito le derrate fresche in conserve/piatto fuori carta del giorno dopo (recuperi il 70% del valore).</small></span>
+              </button>
+            </div>
+            <div id="emergency-result" style="margin-top:10px;"></div>
+          </div>
 
           <!-- VERIFICA TAPPA 2 -->
           <div class="verify-box">
@@ -648,7 +686,7 @@
           <div id="rubric-grid" class="rubric-grid"></div>
           <div class="field" style="margin-top:10px;">
             <label for="final-note">Osservazione F&amp;B / Contabile per il Docente (facoltativa — no dati personali):</label>
-            <textarea id="final-note" class="inp" rows="2" placeholder="Es. Ho mantenuto il Food Cost sotto il 30%, trasmesso l'ordine SDI su SimulaMarket e inviato entrambe le fatture a ContaScuola..."></textarea>
+            <textarea id="final-note" class="inp" rows="2" placeholder="Es. Ho analizzato la resa delle materie prime, mantenuto il Food Cost sotto il 30% evitando sprechi d'acqua e cibo, e contabilizzato le fatture..."></textarea>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
             <button class="btn btn-outline" onclick="downloadDossierDoc()">📄 Scarica Dossier (.doc / Word)</button>
@@ -670,16 +708,16 @@
         </div>
 
         <div class="ai-pills">
-          <button class="ai-pill" onclick="askTutorQuick('Come si calcola il Food Cost % del mio menu e qual è la fascia ideale?')">🍽️ Come calcolo il Food Cost?</button>
+          <button class="ai-pill" onclick="askTutorQuick('Cosa significa la differenza tra peso lordo e peso netto (resa) nelle materie prime di cucina?')">🌱 Resa &amp; Peso Lordo/Netto</button>
+          <button class="ai-pill" onclick="askTutorQuick('Come si calcola il Food Cost % del mio menu e quanti coperti servono per ripagare uno spreco?')">🍽️ Food Cost &amp; Sprechi</button>
           <button class="ai-pill" onclick="askTutorQuick('Perché sulla fattura passiva dell\'economato ci sono IVA 4%, 10% e 22% mentre al ristorante applico il 10%?')">🧾 Perché IVA 4/10/22%?</button>
           <button class="ai-pill" onclick="askTutorQuick('Mi aiuti a capire quali conti vanno in DARE e AVERE nella fattura passiva e attiva del ristorante?')">📒 DARE/AVERE Fatture</button>
-          <button class="ai-pill" onclick="askTutorQuick('Come funziona la liquidazione IVA tra IVA a debito del ristorante e IVA a credito dell\'economato?')">🏛️ Liquidazione IVA</button>
         </div>
 
         <div class="ai-msgs" id="ai-msgs">
           <div class="msg msg-ai">👋 Benvenuto in Cucina ed Economato! Sono il tuo <strong>Tutor IA F&amp;B &amp; Contabilità</strong>.
 
-Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fatture: clicca un pulsante qui sopra o chiedimi aiuto su <em>Distinta Base, Food Cost, aliquote IVA, SimulaMarket o Partita Doppia</em>!</div>
+Conosco in tempo reale il tuo menu, la resa delle materie prime, le derrate ordinate e le fatture: clicca un pulsante qui sopra o chiedimi aiuto su <em>Resa &amp; Scarti, Food Cost, aliquote IVA, SimulaMarket o Partita Doppia</em>!</div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:#f1f5f9;border-top:1px solid #e2e8f0;font-size:0.74rem;color:var(--muted);">
@@ -711,14 +749,28 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       cls: '',
       stud: '',
       pin: '',
+      emergencyActive: false,
+      emergencyStrategy: 'waste',
       menu: {
         struttura: 'Agriturismo Tenuta Mezzana (Cutrofiano)',
         evento: 'Menu Contadino Salentino Km 0',
         coperti: 40,
         courses: [
-          { type: 'Antipasto', name: 'Fave e cicorie selvatiche con olio EVO', priceNet: 8, olioL: 0.05, agrKg: 0.20, consKg: 0, vinoBt: 0 },
-          { type: 'Primo Piatto', name: 'Ciceri e tria con grano Senatore Cappelli', priceNet: 12, olioL: 0.05, agrKg: 0.15, consKg: 0, vinoBt: 0 },
-          { type: 'Secondo & Calice', name: 'Conserve, formaggi di masseria e calice Negroamaro DOP', priceNet: 15, olioL: 0, agrKg: 0, consKg: 0.15, vinoBt: 0.25 }
+          {
+            type: 'Antipasto', name: 'Fave e cicorie selvatiche con olio EVO', priceNet: 8,
+            olioL: 0.05, agrKg: 0.20, consKg: 0, vinoBt: 0,
+            resaPct: 68, reuseTip: 'Acqua di cottura delle cicorie riutilizzata per brodo vegetale; gambi teneri saltati per bruschette.'
+          },
+          {
+            type: 'Primo Piatto', name: 'Ciceri e tria con grano Senatore Cappelli', priceNet: 12,
+            olioL: 0.05, agrKg: 0.15, consKg: 0, vinoBt: 0,
+            resaPct: 92, reuseTip: 'Ritagli della sfoglia di pasta fritti ("tria") come guarnizione croccante zero sprechi.'
+          },
+          {
+            type: 'Secondo & Calice', name: 'Conserve, formaggi di masseria e calice Negroamaro DOP', priceNet: 15,
+            olioL: 0, agrKg: 0, consKg: 0.15, vinoBt: 0.25,
+            resaPct: 95, reuseTip: 'Croste edibili di formaggio stagionato recuperate per insaporire zuppe di legumi del giorno dopo.'
+          }
         ]
       },
       order: {
@@ -726,10 +778,10 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
         sdiRef: '',
         pag: 'BONIFICO',
         lines: [
-          { key: 'olio', desc: 'Olio EVO Salentino DOP (latta 1 L)', um: 'L', qty: 5, unitPrice: 12, vat: 4 },
-          { key: 'agr', desc: 'Farina Senatore Cappelli, ceci e ortaggi freschi', um: 'kg', qty: 15, unitPrice: 6, vat: 4 },
-          { key: 'cons', desc: 'Conserve tipiche e formaggi stagionati di masseria', um: 'kg', qty: 8, unitPrice: 15, vat: 10 },
-          { key: 'vino', desc: 'Vino Negroamaro DOP Salento (bottiglia 0,75 L)', um: 'bt', qty: 12, unitPrice: 10, vat: 22 }
+          { key: 'olio', desc: 'Olio EVO Salentino DOP (latta 1 L)', um: 'L', qty: 5, unitPrice: 12, vat: 4, waterPerUnit: 3000 },
+          { key: 'agr', desc: 'Farina Senatore Cappelli, ceci e ortaggi freschi', um: 'kg', qty: 15, unitPrice: 6, vat: 4, waterPerUnit: 1200 },
+          { key: 'cons', desc: 'Conserve tipiche e formaggi stagionati di masseria', um: 'kg', qty: 8, unitPrice: 15, vat: 10, waterPerUnit: 2200 },
+          { key: 'vino', desc: 'Vino Negroamaro DOP Salento (bottiglia 0,75 L)', um: 'bt', qty: 12, unitPrice: 10, vat: 22, waterPerUnit: 650 }
         ]
       },
       invoice: {
@@ -777,11 +829,18 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       const agrPerCover = round2(state.menu.courses.reduce((s, c) => s + (Number(c.agrKg) || 0), 0));
       const consPerCover = round2(state.menu.courses.reduce((s, c) => s + (Number(c.consKg) || 0), 0));
       const vinoPerCover = round2(state.menu.courses.reduce((s, c) => s + (Number(c.vinoBt) || 0), 0));
+
+      // Calcolo peso lordo necessario in base alla resa media delle portate agricole
+      const avgResaAgr = state.menu.courses[0]?.resaPct ? (Number(state.menu.courses[0].resaPct) / 100) : 0.70;
+      const agrNetNeed = round2(cop * agrPerCover);
+      const agrGrossFieldKg = avgResaAgr > 0 ? round2(agrNetNeed / avgResaAgr) : agrNetNeed;
+
       return {
         cop,
         pricePerCover,
         olioNeed: round2(cop * olioPerCover),
-        agrNeed: round2(cop * agrPerCover),
+        agrNeed: agrNetNeed,
+        agrGrossFieldKg,
         consNeed: round2(cop * consPerCover),
         vinoNeed: round2(cop * vinoPerCover),
         ricavoMenuNet: round2(cop * pricePerCover)
@@ -826,6 +885,9 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
           if (d.stud) state.stud = d.stud;
           if (d.pin) state.pin = d.pin;
           if (d.authed) state.authed = true;
+          if (d.menu) Object.assign(state.menu, d.menu);
+          if (d.order) Object.assign(state.order, d.order);
+          if (d.invoice) Object.assign(state.invoice, d.invoice);
           if (d.verified) Object.assign(state.verified, d.verified);
           if (d.scores) Object.assign(state.scores, d.scores);
         }
@@ -841,6 +903,14 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       document.getElementById('inp-cls').value = state.cls || '';
       document.getElementById('inp-stud').value = state.stud || '';
       document.getElementById('inp-pin').value = state.pin || '';
+      document.getElementById('m-struttura').value = state.menu.struttura;
+      document.getElementById('m-evento').value = state.menu.evento;
+      document.getElementById('m-coperti').value = state.menu.coperti;
+      document.getElementById('f-cliente').value = state.invoice.cliente;
+      document.getElementById('f-piva').value = state.invoice.piva;
+      document.getElementById('f-num').value = state.invoice.numero;
+      document.getElementById('f-extra-desc').value = state.invoice.extraDesc;
+      document.getElementById('f-extra-imp').value = state.invoice.extraImp;
       if (state.authed && state.cls && state.stud) markAuthed();
     }
 
@@ -848,6 +918,7 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       try {
         localStorage.setItem('hotelscuola_lab_economato_v1', JSON.stringify({
           cls: state.cls, stud: state.stud, pin: state.pin, authed: state.authed,
+          menu: state.menu, order: state.order, invoice: state.invoice,
           verified: state.verified, scores: state.scores
         }));
       } catch (_) {}
@@ -888,23 +959,48 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
 
     // ==================== PRESETS ====================
     function loadPreset(kind) {
+      state.emergencyActive = false;
       if (kind === 'mezzana') {
         state.menu.struttura = 'Agriturismo Tenuta Mezzana (Cutrofiano)';
         state.menu.evento = 'Menu Contadino Salentino Km 0';
         state.menu.coperti = 40;
         state.menu.courses = [
-          { type: 'Antipasto', name: 'Fave e cicorie selvatiche con olio EVO', priceNet: 8, olioL: 0.05, agrKg: 0.20, consKg: 0, vinoBt: 0 },
-          { type: 'Primo Piatto', name: 'Ciceri e tria con grano Senatore Cappelli', priceNet: 12, olioL: 0.05, agrKg: 0.15, consKg: 0, vinoBt: 0 },
-          { type: 'Secondo & Calice', name: 'Conserve, formaggi di masseria e calice Negroamaro DOP', priceNet: 15, olioL: 0, agrKg: 0, consKg: 0.15, vinoBt: 0.25 }
+          {
+            type: 'Antipasto', name: 'Fave e cicorie selvatiche con olio EVO', priceNet: 8,
+            olioL: 0.05, agrKg: 0.20, consKg: 0, vinoBt: 0,
+            resaPct: 68, reuseTip: 'Acqua di cottura delle cicorie riutilizzata per brodo vegetale; gambi teneri saltati per bruschette.'
+          },
+          {
+            type: 'Primo Piatto', name: 'Ciceri e tria con grano Senatore Cappelli', priceNet: 12,
+            olioL: 0.05, agrKg: 0.15, consKg: 0, vinoBt: 0,
+            resaPct: 92, reuseTip: 'Ritagli della sfoglia di pasta fritti ("tria") come guarnizione croccante zero sprechi.'
+          },
+          {
+            type: 'Secondo & Calice', name: 'Conserve, formaggi di masseria e calice Negroamaro DOP', priceNet: 15,
+            olioL: 0, agrKg: 0, consKg: 0.15, vinoBt: 0.25,
+            resaPct: 95, reuseTip: 'Croste edibili di formaggio stagionato recuperate per insaporire zuppe di legumi del giorno dopo.'
+          }
         ];
       } else {
         state.menu.struttura = 'Hotel I Delfini (Gallipoli)';
         state.menu.evento = 'Cena di Gala Aziendale — Sapori dello Ionio';
         state.menu.coperti = 60;
         state.menu.courses = [
-          { type: 'Antipasto', name: 'Bruschette all’olio EVO e verdure grigliate Km 0', priceNet: 10, olioL: 0.05, agrKg: 0.15, consKg: 0, vinoBt: 0 },
-          { type: 'Primo Piatto', name: 'Orecchiette di grano duro con salsa di pomodoro fiaschetto', priceNet: 14, olioL: 0.05, agrKg: 0.15, consKg: 0.05, vinoBt: 0 },
-          { type: 'Secondo & Calice', name: 'Degustazione tipica salentina con calice Salice Salentino DOP', priceNet: 16, olioL: 0, agrKg: 0, consKg: 0.15, vinoBt: 0.25 }
+          {
+            type: 'Antipasto', name: 'Bruschette all’olio EVO e verdure grigliate Km 0', priceNet: 10,
+            olioL: 0.05, agrKg: 0.15, consKg: 0, vinoBt: 0,
+            resaPct: 75, reuseTip: 'Parti esterne degli ortaggi grigliati frullate in crema vellutata per antipasti.'
+          },
+          {
+            type: 'Primo Piatto', name: 'Orecchiette di grano duro con salsa di pomodoro fiaschetto', priceNet: 14,
+            olioL: 0.05, agrKg: 0.15, consKg: 0.05, vinoBt: 0,
+            resaPct: 88, reuseTip: 'Bucce e semi di pomodoro fiaschetto essiccati per polvere aromatica da cucina.'
+          },
+          {
+            type: 'Secondo & Calice', name: 'Degustazione tipica salentina con calice Salice Salentino DOP', priceNet: 16,
+            olioL: 0, agrKg: 0, consKg: 0.15, vinoBt: 0.25,
+            resaPct: 95, reuseTip: 'Eventuali calici residui di bottiglie aperte impiegati per riduzioni e salse.'
+          }
         ];
       }
       document.getElementById('m-struttura').value = state.menu.struttura;
@@ -912,6 +1008,7 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       document.getElementById('m-coperti').value = state.menu.coperti;
       syncOrderFromMenu();
       renderAll();
+      persistSaved();
     }
 
     function syncOrderFromMenu() {
@@ -928,6 +1025,7 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       renderStep2();
       renderStep3();
       updateHud();
+      persistSaved();
     }
 
     // ==================== RENDER TAPPA 1 ====================
@@ -939,6 +1037,7 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       renderStep2();
       renderStep3();
       updateHud();
+      persistSaved();
     }
 
     function updateCourse(idx, field, val) {
@@ -946,10 +1045,14 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       renderMenuPreview();
       renderStep3();
       updateHud();
+      persistSaved();
     }
 
     function renderCoursesEditor() {
-      document.getElementById('courses-editor').innerHTML = state.menu.courses.map((c, idx) => `
+      document.getElementById('courses-editor').innerHTML = state.menu.courses.map((c, idx) => {
+        const resa = Number(c.resaPct) || 85;
+        const scarto = 100 - resa;
+        return `
         <div class="course-card">
           <div class="form-3">
             <div class="field" style="grid-column:span 2;">
@@ -962,14 +1065,17 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
             </div>
           </div>
           <div class="muted" style="font-size:0.78rem;margin-top:5px;">
-            📏 <strong>Distinta Base per 1 coperto:</strong>
+            📏 <strong>Distinta Base (peso netto nel piatto):</strong>
             ${c.olioL ? `Olio EVO ${c.olioL} L · ` : ''}
             ${c.agrKg ? `Farina/Legumi/Ortaggi ${c.agrKg} kg · ` : ''}
             ${c.consKg ? `Conserve/Formaggi ${c.consKg} kg · ` : ''}
-            ${c.vinoBt ? `Vino DOP ${c.vinoBt} bt (1 bt / 4 coperti)` : ''}
+            ${c.vinoBt ? `Vino DOP ${c.vinoBt} bt · ` : ''}
+            <span style="color:#0f766e;font-weight:700;">Resa lavorazione: ${resa}% (scarto mondatura ${scarto}%)</span>
           </div>
+          ${c.reuseTip ? `<div style="font-size:0.76rem;color:#15803d;margin-top:3px;">♻️ <strong>Recupero scarti di cucina:</strong> ${escapeHtml(c.reuseTip)}</div>` : ''}
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderMenuPreview() {
@@ -981,7 +1087,8 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
         ${state.menu.courses.map(c => `<div style="display:flex;justify-content:space-between;border-bottom:1px dotted #d6c59c;padding:4px 0;font-size:0.88rem;"><span><strong>${escapeHtml(c.type)}:</strong> ${escapeHtml(c.name)}</span><span class="mono">€ ${fmtEur(c.priceNet)}</span></div>`).join('')}
         <div style="margin-top:10px;font-size:0.82rem;background:#fefce8;border:1px solid #fde047;border-radius:8px;padding:8px 10px;">
           <strong>📦 Fabbisogno minimo di cucina per ${mm.cop} coperti (da coprire nell'ordine Economato):</strong><br/>
-          • Olio EVO: <strong>${mm.olioNeed} L</strong> (0,10 L × ${mm.cop}) · Farina/Legumi/Ortaggi: <strong>${mm.agrNeed} kg</strong> · Conserve/Formaggi: <strong>${mm.consNeed} kg</strong> · Vino DOP: <strong>${mm.vinoNeed} bottiglie</strong> (0,25 bt × ${mm.cop})
+          • Olio EVO: <strong>${mm.olioNeed} L</strong> (0,10 L × ${mm.cop}) · Farina/Legumi/Ortaggi puliti: <strong>${mm.agrNeed} kg</strong> (equivalenti a circa <strong>${mm.agrGrossFieldKg} kg raccolti nei campi</strong> prima della mondatura!)<br/>
+          • Conserve/Formaggi: <strong>${mm.consNeed} kg</strong> · Vino DOP: <strong>${mm.vinoNeed} bottiglie</strong> (0,25 bt × ${mm.cop})
         </div>
       `;
     }
@@ -1045,11 +1152,13 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
         um: p.unita_misura || 'pz',
         qty: matchedIdx >= 0 ? state.order.lines[matchedIdx].qty : 5,
         unitPrice: Number(p.prezzo_netto) || 10,
-        vat: Number(p.aliquota_iva) || 10
+        vat: Number(p.aliquota_iva) || 10,
+        waterPerUnit: matchedIdx >= 0 ? state.order.lines[matchedIdx].waterPerUnit : 1000
       };
       if (matchedIdx >= 0) state.order.lines[matchedIdx] = newLine;
       else state.order.lines.push(newLine);
       renderStep2();
+      persistSaved();
       document.getElementById('sim-msg').innerHTML = `✅ Prodotto <strong>${escapeHtml(p.titolo)}</strong> (IVA ${p.aliquota_iva}%) inserito nel carrello Economato!`;
     }
 
@@ -1086,6 +1195,7 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
         state.order.pag = pag;
         msg.innerHTML = `📡 <strong>Ordine &amp; Fattura SDI ${escapeHtml(state.order.sdiRef)} emessi con successo su Salento SimulaMarket!</strong> (${pag}) — Ora verifica i totali della Fattura Passiva qui sotto.`;
         renderStep2();
+        persistSaved();
       } catch (err) {
         msg.textContent = '❌ Errore SimulaMarket: ' + err.message;
       } finally {
@@ -1098,6 +1208,18 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       renderStep2();
       renderStep3();
       updateHud();
+      persistSaved();
+    }
+
+    // ==================== EMERGENZA SALA (-10 COPERTI) ====================
+    function toggleEmergencyCancel(forceVal) {
+      state.emergencyActive = typeof forceVal === 'boolean' ? forceVal : !state.emergencyActive;
+      renderStep2();
+    }
+
+    function setEmergencyStrategy(strat) {
+      state.emergencyStrategy = strat;
+      renderStep2();
     }
 
     function renderStep2() {
@@ -1144,7 +1266,7 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
         </table>
       `;
 
-      // Controllo coerenza quantitativa + Indicatore Educazione Civica Anti-Spreco (Agenda 2030 Ob. 12)
+      // Controllo coerenza + Contatore del Sacrificio delle Materie Prime
       const qOlio = om.rows[0]?.qty || 0;
       const qAgr = om.rows[1]?.qty || 0;
       const qCons = om.rows[2]?.qty || 0;
@@ -1157,27 +1279,83 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
 
       const wastes = [];
       let wasteEur = 0;
-      const checkExcess = (qty, need, up, label, um) => {
+      let wasteWaterLiters = 0;
+      const checkExcess = (qty, need, up, waterL, label, um) => {
         const safeMax = Math.max(need + 2, need * 1.28);
         if (qty > safeMax) {
           const exc = round2(qty - need);
           wasteEur = round2(wasteEur + exc * up);
+          wasteWaterLiters += Math.round(exc * waterL);
           wastes.push(`${label} (+${exc} ${um} in eccesso)`);
         }
       };
-      checkExcess(qOlio, mm.olioNeed, om.rows[0]?.unitPrice || 12, 'Olio EVO', 'L');
-      checkExcess(qAgr, mm.agrNeed, om.rows[1]?.unitPrice || 6, 'Farina/Ortaggi', 'kg');
-      checkExcess(qCons, mm.consNeed, om.rows[2]?.unitPrice || 15, 'Conserve/Formaggi', 'kg');
-      checkExcess(qVino, mm.vinoNeed, om.rows[3]?.unitPrice || 10, 'Vino DOP', 'bt');
+      checkExcess(qOlio, mm.olioNeed, om.rows[0]?.unitPrice || 12, 3000, 'Olio EVO', 'L');
+      checkExcess(qAgr, mm.agrNeed, om.rows[1]?.unitPrice || 6, 1200, 'Farina/Ortaggi', 'kg');
+      checkExcess(qCons, mm.consNeed, om.rows[2]?.unitPrice || 15, 2200, 'Conserve/Formaggi', 'kg');
+      checkExcess(qVino, mm.vinoNeed, om.rows[3]?.unitPrice || 10, 650, 'Vino DOP', 'bt');
 
       const cb = document.getElementById('coherence-banner');
       const im = getInvoiceMath();
+      const marginPerCover = mm.cop > 0 ? Math.max(1, im.margine / mm.cop) : 20;
+      const lostCoversToPayWaste = Math.ceil(wasteEur / marginPerCover);
+      const wastedMealsEq = Math.max(1, Math.round(wasteEur / Math.max(1, om.totImp / mm.cop)));
+
       if (shortages.length) {
-        cb.innerHTML = `<div class="err-box">⚠️ <strong>Rottura di Stock!</strong> L'ordine non copre il fabbisogno del menu per ${mm.cop} coperti: ${shortages.join(' · ')}. Aumenta le quantità o clicca "🔄 Riallinea quantità al fabbisogno Menu"!</div>`;
+        cb.innerHTML = `<div class="err-box">⚠️ <strong>Rottura di Stock!</strong> L'ordine non copre il fabbisogno del menu per ${mm.cop} coperti: ${shortages.join(' · ')}. Aumenta le quantità o clicca "🔄 Riallinea quantità al Menu"!</div>`;
       } else if (wastes.length) {
-        cb.innerHTML = `<div class="warn-box">♻️ <strong>Allerta Educazione Civica — Rischio Spreco Alimentare (Agenda 2030 Ob. 12):</strong> Stai ordinando molto oltre il fabbisogno reale (${wastes.join(' · ')}), con circa <strong>€ ${fmtEur(wasteEur)}</strong> di cibo a rischio spreco che gonfiano inutilmente il Food Cost al <strong>${im.foodCostPct}%</strong>! Riduci gli eccessi o clicca "🔄 Riallinea quantità".</div>`;
+        cb.innerHTML = `
+          <div class="warn-box">
+            <strong>♻️ Contatore del Sacrificio delle Materie Prime &amp; Spreco (Agenda 2030 Ob. 12):</strong><br/>
+            Stai ordinando molto oltre il fabbisogno reale (${wastes.join(' · ')}). Ecco cosa viene bruciato se quelle derrate restano invendute:
+            <div class="impact-grid">
+              <div class="impact-kpi" style="border-color:#fca5a5;">
+                <div style="font-size:0.72rem;color:#991b1b;font-weight:700;">COSTO SPRECATO</div>
+                <div class="v" style="color:#b91c1c;">€ ${fmtEur(wasteEur)}</div>
+                <div style="font-size:0.7rem;color:var(--muted);">Food Cost sale al ${im.foodCostPct}%</div>
+              </div>
+              <div class="impact-kpi" style="border-color:#93c5fd;">
+                <div style="font-size:0.72rem;color:#1e3a8a;font-weight:700;">ACQUA AGRICOLA PERSA</div>
+                <div class="v" style="color:#1d4ed8;">~${wasteWaterLiters.toLocaleString('it-IT')} L</div>
+                <div style="font-size:0.7rem;color:var(--muted);">Per coltivare ciò che butti</div>
+              </div>
+              <div class="impact-kpi" style="border-color:#fcd34d;">
+                <div style="font-size:0.72rem;color:#92400e;font-weight:700;">PASTI EQUIVALENTI</div>
+                <div class="v" style="color:#b45309;">~${wastedMealsEq} pasti</div>
+                <div style="font-size:0.7rem;color:var(--muted);">Porzioni finite nell'umido</div>
+              </div>
+              <div class="impact-kpi" style="border-color:#c4b5fd;">
+                <div style="font-size:0.72rem;color:#5b21b6;font-weight:700;">COPERTI DA REGALARE</div>
+                <div class="v" style="color:#6d28d9;">+${lostCoversToPayWaste} cop.</div>
+                <div style="font-size:0.7rem;color:var(--muted);">Serviti solo per coprire lo spreco</div>
+              </div>
+            </div>
+          </div>`;
       } else {
-        cb.innerHTML = `<div class="ok-box" style="font-weight:600;">✅ <strong>Ordine Coerente &amp; Anti-Spreco (Agenda 2030 Ob. 12 ✓):</strong> Copre integralmente i ${mm.cop} coperti senza eccedenze inutili · Food Cost stimato: <strong>${im.foodCostPct}%</strong> ${im.foodCostPct <= 35 ? '(fascia ottimale 25–35% ✓)' : '(attenzione: sopra il 35%)'}.</div>`;
+        cb.innerHTML = `<div class="ok-box" style="font-weight:600;">✅ <strong>Ordine Coerente &amp; Zero Sprechi (Agenda 2030 Ob. 12 ✓):</strong> Copre integralmente i ${mm.cop} coperti rispettando il lavoro agricolo senza eccedenze · Food Cost stimato: <strong>${im.foodCostPct}%</strong> ${im.foodCostPct <= 35 ? '(fascia ottimale 25–35% ✓)' : '(attenzione: sopra il 35%)'}.</div>`;
+      }
+
+      // Pannello Emergenza Sala (-10 coperti)
+      const emPanel = document.getElementById('emergency-panel');
+      if (state.emergencyActive) {
+        emPanel.classList.remove('hidden');
+        document.getElementById('em-orig-cop').textContent = String(mm.cop);
+        const effCop = Math.max(1, mm.cop - 10);
+        const ricavoRidotto = round2(effCop * mm.pricePerCover);
+        const quotaDerrate10 = round2((om.totImp / mm.cop) * 10);
+        const recupero70 = round2(quotaDerrate10 * 0.70);
+        const margineWaste = round2(ricavoRidotto - om.totImp);
+        const margineRecover = round2(ricavoRidotto - om.totImp + recupero70);
+
+        document.getElementById('em-choice-waste').style.borderColor = state.emergencyStrategy === 'waste' ? '#dc2626' : '#cbd5e1';
+        document.getElementById('em-choice-waste').style.background = state.emergencyStrategy === 'waste' ? '#fee2e2' : '#fff';
+        document.getElementById('em-choice-recover').style.borderColor = state.emergencyStrategy === 'recover' ? '#15803d' : '#cbd5e1';
+        document.getElementById('em-choice-recover').style.background = state.emergencyStrategy === 'recover' ? '#dcfce7' : '#fff';
+
+        document.getElementById('emergency-result').innerHTML = state.emergencyStrategy === 'waste'
+          ? `<div class="err-box" style="margin:0;">🗑️ <strong>Esito Scelta A (Spreco Totale):</strong> Incassi solo per ${effCop} coperti (€ ${fmtEur(ricavoRidotto)}), ma paghi tutte le derrate (€ ${fmtEur(om.totImp)}). Il tuo Margine F&amp;B crolla da € ${fmtEur(im.margine)} a <strong>€ ${fmtEur(margineWaste)}</strong> e 10 pasti completi vengono buttati!</div>`
+          : `<div class="ok-box" style="margin:0;">♻️ <strong>Esito Scelta B (Recupero Creativo):</strong> Trasformando subito le derrate fresche dei 10 coperti disdetti in piatto fuori carta / conserve recuperi <strong>€ ${fmtEur(recupero70)}</strong> di valore, salvi 10 pasti dall'umido e riporti il Margine F&amp;B a <strong>€ ${fmtEur(margineRecover)}</strong>!</div>`;
+      } else {
+        emPanel.classList.add('hidden');
       }
     }
 
@@ -1243,10 +1421,15 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
     function applyChefMenu() {
       if (!lastChefProposal) return;
       state.menu.evento = lastChefProposal.titolo_menu;
-      state.menu.courses = lastChefProposal.portate.map(p => ({ ...p }));
+      state.menu.courses = lastChefProposal.portate.map((p, i) => ({
+        resaPct: i === 0 ? 70 : (i === 1 ? 90 : 95),
+        reuseTip: lastChefProposal.consiglio_antispreco || 'Recupero integrale degli scarti di mondatura in cucina.',
+        ...p
+      }));
       document.getElementById('m-evento').value = state.menu.evento;
       syncOrderFromMenu();
       renderAll();
+      persistSaved();
       alert(`✅ Menu "${lastChefProposal.titolo_menu}" applicato! Anche le quantità dell'Economato in Tappa 2 sono state riallineate al fabbisogno reale.`);
     }
 
@@ -1300,7 +1483,6 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       if (!state.authed) return alert('Effettua prima il login in alto con Codice Classe, Codice Studente e PIN!');
       const om = getOrderMath();
       const today = new Date().toISOString().slice(0, 10);
-      const avgVat = om.totImp > 0 ? Math.round((om.totIva / om.totImp) * 100) : 10;
       try {
         const res = await fetch(CONTASCUOLA_API, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1313,12 +1495,12 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
               nome_resort: state.menu.struttura,
               direzione: 'PASSIVO',
               reparto: 'Economato & F&B',
-              tipo_documento: 'Fattura Passiva Economato',
+              tipo_documento: 'Fattura Passiva Economato (Multi-IVA)',
               numero_documento: state.order.sdiRef || ('ECO-' + String(Date.now()).slice(-4)),
               data_documento: today,
               controparte: state.order.fornitore,
-              descrizione: `Derrate alimentari e bevande per ${state.menu.evento} (${state.menu.coperti} coperti · multi-aliquota 4/10/22%)`,
-              aliquota_iva: avgVat,
+              descrizione: `Derrate alimentari e bevande per ${state.menu.evento} (${state.menu.coperti} coperti · aliquote 4%/10%/22%)`,
+              aliquota_iva: 0,
               imponibile: om.totImp,
               iva: om.totIva,
               escluso_art15: 0,
@@ -1544,7 +1726,7 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
     function renderRubric() {
       const r = calcGrade();
       document.getElementById('rubric-grid').innerHTML = `
-        <div class="rubric-box"><div class="muted">Menu &amp; Distinta</div><div class="big">${r.m.toFixed(1)} / 2.5</div></div>
+        <div class="rubric-box"><div class="muted">Menu &amp; Resa</div><div class="big">${r.m.toFixed(1)} / 2.5</div></div>
         <div class="rubric-box"><div class="muted">Economato SDI</div><div class="big">${r.e.toFixed(1)} / 2.5</div></div>
         <div class="rubric-box"><div class="muted">Fattura Attiva</div><div class="big">${r.f.toFixed(1)} / 2.0</div></div>
         <div class="rubric-box"><div class="muted">Partita Doppia</div><div class="big">${r.p.toFixed(1)} / 3.0</div></div>
@@ -1598,7 +1780,7 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
 
           <h3>1. Menu Ristorante &amp; Fabbisogno — ${escapeHtml(state.menu.struttura)}</h3>
           <p><strong>${escapeHtml(state.menu.evento)}</strong> (${mm.cop} coperti · Prezzo netto € ${fmtEur(mm.pricePerCover)}/cop.)</p>
-          <ul>${state.menu.courses.map(c => `<li><strong>${escapeHtml(c.type)}:</strong> ${escapeHtml(c.name)} — € ${fmtEur(c.priceNet)}</li>`).join('')}</ul>
+          <ul>${state.menu.courses.map(c => `<li><strong>${escapeHtml(c.type)}:</strong> ${escapeHtml(c.name)} — € ${fmtEur(c.priceNet)} (Resa lavorazione: ${c.resaPct || 85}%)</li>`).join('')}</ul>
 
           <h3>2. Ordine Economato &amp; Fattura Passiva ${state.order.sdiRef ? `[SDI ${escapeHtml(state.order.sdiRef)}]` : ''}</h3>
           <p>Fornitore: <strong>${escapeHtml(state.order.fornitore)}</strong> · Pagamento: ${escapeHtml(state.order.pag)}</p>
@@ -1696,12 +1878,12 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       const om = getOrderMath();
       const im = getInvoiceMath();
       return [
-        `Laboratorio PMS HotelScuola — Gestione Economato, Menu Ristorante, Salento SimulaMarket & Partita Doppia (Tappa attiva: ${state.step}/4).`,
+        `Laboratorio PMS HotelScuola — Gestione Economato, Menu Ristorante, Anti-Spreco & Partita Doppia (Tappa attiva: ${state.step}/4).`,
         `Struttura: ${state.menu.struttura}, Menu: "${state.menu.evento}", Coperti: ${mm.cop}, Prezzo menu netto: € ${fmtEur(mm.pricePerCover)}/cop.`,
-        `Fabbisogno cucina: Olio EVO ${mm.olioNeed} L, Farina/Legumi/Ortaggi ${mm.agrNeed} kg, Conserve/Formaggi ${mm.consNeed} kg, Vino DOP ${mm.vinoNeed} bt.`,
+        `Fabbisogno cucina: Olio EVO ${mm.olioNeed} L, Farina/Legumi/Ortaggi puliti ${mm.agrNeed} kg (circa ${mm.agrGrossFieldKg} kg lordi raccolti nei campi), Conserve/Formaggi ${mm.consNeed} kg, Vino DOP ${mm.vinoNeed} bt.`,
         `Ordine Economato (Fattura Passiva ${state.order.sdiRef || 'bozza'}): Imponibile € ${fmtEur(om.totImp)}, IVA ns/credito € ${fmtEur(om.totIva)}, Totale € ${fmtEur(om.totFatt)}.`,
         `Fattura Attiva Ristorante (IVA 10% di legge): Imponibile € ${fmtEur(im.imp)}, IVA ns/debito € ${fmtEur(im.iva10)}, Totale € ${fmtEur(im.tot)}, Margine F&B € ${fmtEur(im.margine)} (Food Cost ${im.foodCostPct}%), Liquidazione IVA € ${fmtEur(im.ivaLiq)}.`,
-        'ISTRUZIONE PEDAGOGICA: rispondi come Chef Economo & Commercialista con tono incoraggiante, spiegando formule, D.P.R. 633/1972 e regole Dare/Avere senza spoilerare subito i numeri se lo studente non li ha ancora verificati.'
+        'ISTRUZIONE PEDAGOGICA: rispondi come Chef Economo & Commercialista valorizzando il sacrificio in termini di materie prime, acqua e lavoro agricolo dietro ogni piatto, e spiegando formule, D.P.R. 633/1972 e regole Dare/Avere senza spoilerare subito i numeri se lo studente non li ha ancora verificati.'
       ].join('\n');
     }
 
@@ -1756,7 +1938,7 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
         state.lastAiReply = reply;
         state.aiHistory.push({ role: 'assistant', content: reply });
       } catch (err) {
-        const fb = '📘 Ricorda: nel ristorante si applica IVA 10% (somministrazione); negli acquisti economato si usano le aliquote di legge dei singoli beni (4% olio/farina/ortaggi, 10% conserve, 22% vino). In Partita Doppia: Acquisto = DARE Derrate + IVA credito / AVERE Debiti v/fornitori; Vendita = DARE Crediti v/clienti / AVERE Ricavi ristorazione + IVA debito.';
+        const fb = '📘 Ricorda: dietro ogni piatto c’è una resa di lavorazione (peso lordo nei campi vs peso netto nel piatto). Nel ristorante si applica IVA 10% (somministrazione); negli acquisti economato si usano le aliquote di legge dei singoli beni (4% olio/farina/ortaggi, 10% conserve, 22% vino). In Partita Doppia: Acquisto = DARE Derrate + IVA credito / AVERE Debiti v/fornitori; Vendita = DARE Crediti v/clienti / AVERE Ricavi ristorazione + IVA debito.';
         thinking.textContent = fb + `\n\n(${err.message})`;
         state.lastAiReply = fb;
       } finally { btn.disabled = false; }
@@ -1773,8 +1955,8 @@ Conosco in tempo reale il tuo menu, i coperti, le derrate dell'ordine e le fattu
       if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
     }
     function getSpeech(step) {
-      if (step === 1) return 'Tappa uno: progettazione del menu e fabbisogno dell’economato. Parti sempre dai coperti prenotati e dalle dosi per porzione nella distinta base. Ricorda che il servizio di ristorazione applica per legge l’IVA ridotta del 10 per cento.';
-      if (step === 2) return 'Tappa due: ordine coerente su Salento SimulaMarket. Attenzione alle aliquote IVA stabilite dalla legge: 4 per cento per olio e farine, 10 per cento per conserve e formaggi, 22 per cento per il vino. Verifica che le quantità ordinate coprano tutto il fabbisogno del menu.';
+      if (step === 1) return 'Tappa uno: progettazione del menu e resa delle materie prime. Parti sempre dai coperti prenotati e dalle dosi per porzione nella distinta base, osservando quanto prodotto grezzo serve nei campi per ottenere il piatto finito. Ricorda che il servizio di ristorazione applica per legge l’IVA ridotta del 10 per cento.';
+      if (step === 2) return 'Tappa due: ordine coerente su Salento SimulaMarket e controllo degli sprechi. Attenzione alle aliquote IVA stabilite dalla legge: 4 per cento per olio e farine, 10 per cento per conserve, 22 per cento per il vino. Verifica che le quantità ordinate coprano il fabbisogno senza sprecare cibo e acqua.';
       if (step === 3) return 'Tappa tre: emissione della fattura attiva del ristorante con IVA 10 per cento e calcolo del margine lordo Food and Beverage. Ricorda di sottrarre i costi netti delle derrate dai ricavi netti, senza mai includere l’IVA.';
       return 'Tappa quattro: contabilizzazione in Partita Doppia. Per la fattura passiva registri Derrate e IVA a credito in DARE contro Debiti verso fornitori in AVERE. Per la fattura attiva registri Crediti verso clienti in DARE contro Ricavi ristorazione e IVA a debito in AVERE.';
     }
