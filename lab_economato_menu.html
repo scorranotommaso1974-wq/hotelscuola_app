@@ -213,6 +213,7 @@
           <a href="./index.html" class="btn btn-ghost">← Torna al PMS</a>
           <a href="https://salento-simulamarket.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost">🏪 Apri SimulaMarket ↗</a>
           <a href="https://contascuola-app.vercel.app/" target="_blank" rel="noopener" class="btn btn-ghost">📊 Apri ContaScuola ↗</a>
+          <button type="button" class="btn btn-ghost" style="background:#f59e0b;color:#0f172a;border-color:#fde047;" onclick="openOrsoChefModal()">🐻 Orsacchiotto Chef</button>
           <span class="pill">🍽️ F&amp;B Management · Economato · Anti-Spreco · Partita Doppia</span>
         </div>
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
@@ -590,6 +591,17 @@
             • <strong>Fattura Passiva (Economato):</strong> Costo (<code>Derrate alimentari e bevande c/acquisti</code>, VE−) e <code>IVA ns/credito</code> (VF+) vanno in <strong>DARE</strong>; <code>Debiti v/fornitori</code> (VF−) in <strong>AVERE</strong>.<br/>
             • <strong>Fattura Attiva (Ristorante):</strong> <code>Crediti v/clienti</code> (VF+) va in <strong>DARE</strong>; Ricavo (<code>Ricavi ristorazione</code>, VE+) e <code>IVA ns/debito</code> (VF−) vanno in <strong>AVERE</strong>.<br/>
             • <strong>Regolamenti Bancari:</strong> Quando paghi il fornitore chiudi <code>Debiti v/fornitori</code> in DARE e <code>Banca X c/c</code> in AVERE; quando incassi dal cliente registri <code>Banca X c/c</code> in DARE e chiudi <code>Crediti v/clienti</code> in AVERE.
+          </div>
+
+          <div class="teal-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <strong>🐻 Dubbi su Dare/Avere, Dispensa Rimanenze o IVA 4% vs 10%?</strong><br/>
+              <span style="font-size:0.84rem;">Apri il ripasso animato <strong>Orsacchiotto Chef in Economato</strong> direttamente qui sopra, senza perdere i dati del tuo menu!</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-amber btn-sm" onclick="openOrsoChefModal()">👨‍🍳 Apri Orsacchiotto Chef (Qui)</button>
+              <a href="https://contascuola-app.vercel.app/ciclo_turismo.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm">🧳 Ciclo Valigia Turismo ↗</a>
+            </div>
           </div>
 
           <div class="verify-box">
@@ -1985,9 +1997,37 @@ Conosco in tempo reale il tuo menu, la resa delle materie prime, le derrate ordi
       updateHud();
     }
 
+    function openOrsoChefModal() {
+      const m = document.getElementById('orso-chef-modal');
+      const f = document.getElementById('orso-chef-iframe');
+      if (f && !f.getAttribute('src')) {
+        f.setAttribute('src', 'https://contascuola-app.vercel.app/ciclo_orsacchiotto?scenario=chef&embed=1');
+      }
+      if (m) m.classList.remove('hidden');
+    }
+    function closeOrsoChefModal() {
+      const m = document.getElementById('orso-chef-modal');
+      if (m) m.classList.add('hidden');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOrsoChefModal(); });
+
     loadSaved();
     renderAll();
     checkAiHealth();
   </script>
+
+  <!-- POP-UP INTERNO: ORSACCHIOTTO CHEF IN ECONOMATO -->
+  <div id="orso-chef-modal" class="hidden no-print" onclick="if(event.target===this) closeOrsoChefModal()" style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px;">
+    <div style="background:#fff;width:min(1180px,98vw);height:min(88vh,860px);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.4);border:2px solid #0f766e;">
+      <div style="background:linear-gradient(135deg,#0f172a,#0f766e);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="font-weight:800;font-size:0.95rem;">👨‍🍳 Orsacchiotto Chef in Economato · Ripasso Visivo Partita Doppia, Dispensa &amp; IVA</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a href="https://contascuola-app.vercel.app/ciclo_orsacchiotto?scenario=chef" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">↗ Schermo Intero</a>
+          <button type="button" class="btn btn-danger btn-sm" onclick="closeOrsoChefModal()">✕ Torna al mio Economato</button>
+        </div>
+      </div>
+      <iframe id="orso-chef-iframe" title="Orsacchiotto Chef in Economato" style="flex:1;width:100%;border:0;background:#f8fafc;"></iframe>
+    </div>
+  </div>
 </body>
 </html>
