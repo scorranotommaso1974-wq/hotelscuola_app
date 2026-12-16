@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Verifica di Recupero · Gestione Struttura Ricettiva (3ª Turismo) | HotelScuola PMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-soft: #ccfbf1;
+      --navy: #1d4ed8;
+      --navy-soft: #dbeafe;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.58;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .hidden { display: none !important; }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 65%, #1e3a8a 100%);
+      color: #fff;
+      padding: 16px 20px 20px;
+      border-bottom: 4px solid #f59e0b;
+    }
+    .hero-in { max-width: 1060px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color: #fef3c7;
+    }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); border-color: #86efac; }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); border-color: #fcd34d; }
+    .pill-err { background: var(--err-soft); color: var(--err); border-color: #fca5a5; }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: #5eead4; }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.32); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: #115e59; }
+    .btn-navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+
+    .wrap { max-width: 1060px; margin: 18px auto 60px; padding: 0 18px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+    }
+
+    .input, .select, .textarea {
+      font-family: inherit; font-size: 14px; padding: 10px 12px;
+      border-radius: 10px; border: 1.5px solid var(--border); background: #fff; color: var(--text); width: 100%;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,0.12); }
+    .textarea[readonly] { background: #f8fafc; color: #334155; cursor: not-allowed; }
+    .label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+
+    .case-box {
+      background: #f0fdfa; border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 12px 14px; font-size: 13.5px; margin-bottom: 10px;
+    }
+    .telemetry-strip {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted);
+    }
+    .submitted-banner {
+      border: 2px solid var(--ok); background: var(--ok-soft); color: #14532d;
+      border-radius: 14px; padding: 16px 18px;
+    }
+    .report-box {
+      border: 2px solid var(--navy); border-radius: 14px; padding: 16px; background: #f8fafc;
+    }
+    .oral-q {
+      background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 10px;
+      padding: 10px 12px; font-size: 13.5px; color: #78350f;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero no-print">
+    <div class="hero-in">
+      <div class="topbar">
+        <div class="row-wrap">
+          <a href="/index.html" class="btn btn-ghost btn-sm">← Torna a HotelScuola PMS</a>
+          <span class="pill">🏨 3ª Turismo · Prova di Recupero (Tracce A / B)</span>
+        </div>
+        <div class="row-wrap">
+          <span id="timer-pill" class="pill mono">⏱️ Tempo: 00:00</span>
+          <span id="focus-pill" class="pill">🔒 Finestra attiva</span>
+        </div>
+      </div>
+      <h1 style="margin:0;font-size:20px;">📋 Verifica Operativa di Recupero: Gestione della Struttura Ricettiva</h1>
+      <p style="margin:4px 0 0;font-size:13px;color:#ccfbf1;">
+        Rispondi con parole tue ai 3 casi aziendali. L'incolla e il trascinamento da fonti esterne sono disabilitati; al termine consegna l'elaborato (le risposte si congelano e si salvano in Console Docente) e chiama il docente al banco per le 2 domande orali lampo.
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <!-- IDENTIFICAZIONE STUDENTESSA + SCELTA TRACCIA A / B -->
+    <section class="card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <strong style="font-size:15px;">🔐 Identificazione Studente &amp; Traccia Assegnata (GDPR)</strong>
+        <span class="pill pill-primary">🔒 Solo Codice Anonimo · Salvataggio Cloud</span>
+      </div>
+      <div class="grid-4">
+        <div>
+          <label class="label" for="st-cls">Codice Classe</label>
+          <input id="st-cls" class="input mono" value="3ATUR" placeholder="es. 3ATUR" />
+        </div>
+        <div>
+          <label class="label" for="st-code">Codice Studente (anonimo)</label>
+          <input id="st-code" class="input mono" placeholder="es. 3A-12" />
+        </div>
+        <div>
+          <label class="label" for="st-track">Traccia Assegnata dal Docente</label>
+          <select id="st-track" class="select" onchange="switchTrack(this.value)">
+            <option value="A">Traccia A · Camera 205 &amp; Banchetto 50</option>
+            <option value="B">Traccia B · Camera 312 &amp; Cena Gala 40</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button id="btn-start" class="btn btn-primary" style="width:100%;" onclick="startExam()">▶️ Avvia Prova di Recupero</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELEMETRIA LIVE -->
+    <div class="telemetry-strip">
+      <span>📄 Traccia attiva: <strong id="tel-track" class="mono">A</strong></span>
+      <span>✍️ Battute tastiera: <strong id="tel-keys" class="mono">0</strong></span>
+      <span>🚫 Incolla/Drop bloccati: <strong id="tel-paste" class="mono">0</strong></span>
+      <span>👀 Uscite scheda: <strong id="tel-blur" class="mono">0</strong></span>
+      <span>📝 Parole scritte: <strong id="tel-words" class="mono">0</strong></span>
+    </div>
+
+    <!-- DOMANDA 1 -->
+    <section class="card stack">
+      <div class="row-between">
+        <strong style="font-size:16px;color:var(--primary);">1. Ciclo Ospite, Main Courante &amp; Fatturazione al Check-out</strong>
+        <span class="pill pill-primary">Max 3,5 punti</span>
+      </div>
+      <div id="case-1" class="case-box"></div>
+      <div>
+        <label class="label" for="ans-1">La tua risposta (minimo 40–60 parole, usa parole tue senza copiare):</label>
+        <textarea id="ans-1" class="textarea" rows="5" placeholder="Scrivi qui la tua analisi del Caso 1..." onpaste="blockExternal(event, 1)" ondrop="blockExternal(event, 1)" oninput="trackTyping(1)"></textarea>
+      </div>
+    </section>
+
+    <!-- DOMANDA 2 -->
+    <section class="card stack">
+      <div class="row-between">
+        <strong style="font-size:16px;color:var(--primary);">2. Economato, Approvvigionamenti &amp; Controllo del Food Cost</strong>
+        <span class="pill pill-primary">Max 3,5 punti</span>
+      </div>
+      <div id="case-2" class="case-box"></div>
+      <div>
+        <label class="label" for="ans-2">La tua risposta:</label>
+        <textarea id="ans-2" class="textarea" rows="5" placeholder="Scrivi qui la tua analisi del Caso 2..." onpaste="blockExternal(event, 2)" ondrop="blockExternal(event, 2)" oninput="trackTyping(2)"></textarea>
+      </div>
+    </section>
+
+    <!-- DOMANDA 3 -->
+    <section class="card stack">
+      <div class="row-between">
+        <strong style="font-size:16px;color:var(--primary);">3. Gestione dell'Overbooking &amp; Tutela della Reputazione dell'Hotel</strong>
+        <span class="pill pill-primary">Max 3,0 punti</span>
+      </div>
+      <div id="case-3" class="case-box"></div>
+      <div>
+        <label class="label" for="ans-3">La tua risposta:</label>
+        <textarea id="ans-3" class="textarea" rows="4" placeholder="Scrivi qui la tua analisi del Caso 3..." onpaste="blockExternal(event, 3)" ondrop="blockExternal(event, 3)" oninput="trackTyping(3)"></textarea>
+      </div>
+    </section>
+
+    <!-- BARRA CONSEGNA DEFINITIVA -->
+    <div id="submit-bar" class="card row-between no-print">
+      <div style="font-size:13px;color:var(--muted);">
+        Al termine, clicca su <strong>Consegna Definitiva</strong>: le 3 risposte verranno congelate e inviate alla Console Docente di HotelScuola. Poi chiama il professore al banco!
+      </div>
+      <div class="row-wrap">
+        <button id="btn-submit" class="btn btn-ok" onclick="submitExam()">✅ Consegna Definitiva (Congela &amp; Salva)</button>
+      </div>
+    </div>
+
+    <!-- CONFERMA CONSEGNA VISIBILE ALLA STUDENTESSA (Report protetto da PIN Docente!) -->
+    <section id="submitted-banner" class="submitted-banner stack hidden">
+      <div class="row-between">
+        <div>
+          <strong style="font-size:16px;">✅ Elaborato consegnato e congelato correttamente!</strong>
+          <div id="sub-proto-text" style="font-size:13px;margin-top:4px;"></div>
+        </div>
+        <div class="row-wrap no-print">
+          <button id="btn-unlock-teacher" class="btn btn-navy" onclick="unlockTeacherReport()">🔒 Sblocca Scheda Valutazione Docente (PIN)</button>
+        </div>
+      </div>
+      <div style="font-size:13px;">
+        ✋ <strong>Rimani su questa schermata e chiama il docente al banco</strong> per le 2 domande orali lampo (60 secondi).
+      </div>
+    </section>
+
+    <!-- REPORT RISERVATO DOCENTE (visibile SOLO dopo PIN Docente!) -->
+    <section id="teacher-report" class="report-box stack hidden">
+      <div class="row-between">
+        <div>
+          <span class="pill pill-primary">📋 SCHEDA RISERVATA DOCENTE · RECUPERO 3ª TURISMO</span>
+          <h2 style="margin:6px 0 0;font-size:18px;">Esito Analisi Elaborato — <span id="rep-stud" class="mono"></span></h2>
+        </div>
+        <div class="row-wrap">
+          <span id="rep-auth-badge" class="pill pill-ok">Autenticità: Verificata</span>
+          <span id="rep-grade-badge" class="pill pill-primary" style="font-size:14px;">Voto stimato: — / 10</span>
+        </div>
+      </div>
+
+      <div id="rep-telemetry-summary" style="font-size:12.5px;background:#fff;padding:10px 12px;border-radius:10px;border:1px solid var(--border);"></div>
+
+      <div id="rep-ai-analysis" style="font-size:13.5px;background:#fff;padding:12px 14px;border-radius:10px;border:1px solid var(--border);white-space:pre-wrap;"></div>
+
+      <div class="oral-q">
+        <strong>🎤 Promemoria Docente (Verifica Orale Lampo 60 sec):</strong> usa le 2 domande mirate al punto 3 qui sopra per confermare al banco la comprensione reale prima di verbalizzare il voto sul registro.
+      </div>
+
+      <div class="row-wrap no-print">
+        <button class="btn btn-primary" onclick="downloadVerbaleDoc()">📄 Scarica Verbale Completo (.doc / Word)</button>
+        <button class="btn" onclick="window.print()">🖨️ Stampa Verbale</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TRACCE = {
+      A: {
+        c1: '<strong>Caso 1 (Traccia A) — Camera 205 (Ospite aziendale):</strong> Un cliente business lascia l\'hotel dopo 2 notti. Nella sua <em>Main Courante</em> risultano: pernottamento con colazione (€ 220,00 lordi), cena al ristorante (€ 55,00 lordi), noleggio sala meeting (€ 122,00 lordi) e imposta di soggiorno comunale (€ 6,00).<br/><strong>Spiega con parole tue:</strong> (a) a cosa serve la Main Courante durante il soggiorno; (b) perché al check-out non puoi applicare un\'unica aliquota IVA su tutto il totale, indicando come tratti l\'imposta di soggiorno (Art. 15) e quali conti movimenti in Partita Doppia se l\'azienda paga a 30 giorni.',
+        c2: '<strong>Caso 2 (Traccia A) — Banchetto 50 coperti &amp; Disdetta last-minute:</strong> Il reparto ristorazione dell\'hotel organizza un menu da € 35,00 netti a coperto per 50 ospiti. L\'economo ordina le derrate spendendo € 520,00 netti (con IVA mista al 4%, 10% e 22%). Due ore prima dell\'evento 10 ospiti disdicono.<br/><strong>Spiega con parole tue:</strong> (a) come si calcola il Food Cost percentuale previsto prima della disdetta e se è sostenibile; (b) quale differenza contabile e ambientale c\'è tra buttare le eccedenze oppure riutilizzare le materie prime fresche il giorno successivo, e perché l\'IVA degli acquisti non riduce il margine del banchetto.',
+        c3: '<strong>Caso 3 (Traccia A) — Emergenza Reception ore 19:30:</strong> L\'hotel ha tutte le 40 camere occupate, ma per un errore di sincronizzazione tra il booking online e il PMS arriva una coppia con prenotazione già confermata e pagata.<br/><strong>Spiega con parole tue:</strong> quali passi operativi deve seguire subito il Front Office Manager per gestire la riprotezione dell\'ospite senza danneggiare l\'immagine della struttura e quali costi extra comporta questa situazione per l\'hotel.'
+      },
+      B: {
+        c1: '<strong>Caso 1 (Traccia B) — Camera 312 (Soggiorno 3 notti con extra):</strong> Un ospite aziendale effettua il check-out dopo 3 notti. Nella sua <em>Main Courante</em> risultano: pernottamento con colazione (€ 330,00 lordi), cene al ristorante (€ 88,00 lordi), servizio parcheggio privato e accesso SPA (€ 61,00 lordi) e imposta di soggiorno comunale (€ 9,00).<br/><strong>Spiega con parole tue:</strong> (a) qual è la funzione della Main Courante rispetto al registro giornaliero; (b) quali aliquote IVA diverse vanno applicate al check-out, perché l\'imposta di soggiorno è esclusa IVA (Art. 15) e quali conti movimenti in Partita Doppia se la fattura è regolata tramite bonifico a 30 giorni.',
+        c2: '<strong>Caso 2 (Traccia B) — Cena di Gala 40 coperti &amp; Disdetta improvvisa:</strong> L\'hotel prepara una cena di gala da € 42,00 netti a coperto per 40 ospiti. L\'economo acquista materie prime per € 470,00 netti (con IVA mista 4%, 10% e 22%). Nel pomeriggio 8 ospiti annullano la presenza.<br/><strong>Spiega con parole tue:</strong> (a) come calcoli il Food Cost percentuale prima della disdetta e se rientra nella fascia sana del settore; (b) perché il recupero creativo delle derrate riduce sia lo spreco alimentare sia il danno economico, e perché l\'IVA pagata ai fornitori non è un costo del ristorante.',
+        c3: '<strong>Caso 3 (Traccia B) — Emergenza Reception ore 20:15 (Famiglia OTA):</strong> Tutte le 35 camere dell\'albergo sono piene, ma a causa di un ritardo di aggiornamento sul portale OTA arriva una famiglia con soggiorno già prepagato.<br/><strong>Spiega con parole tue:</strong> come deve comportarsi immediatamente il Front Office Manager per riproteggere la famiglia evitando recensioni negative e quali costi aggiuntivi ricadono interamente sull\'hotel.'
+      }
+    };
+
+    const DRAFT_KEY = 'hotelscuola_recupero_tur3_draft_v1';
+
+    const state = {
+      traccia: 'A',
+      startedAt: null,
+      elapsedSec: 0,
+      timer: null,
+      keystrokes: 0,
+      pasteAttempts: 0,
+      tabLeaves: 0,
+      submitted: false,
+      teacherPayload: null
+    };
+
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderCases() {
+      const tr = TRACCE[state.traccia] || TRACCE.A;
+      document.getElementById('case-1').innerHTML = tr.c1;
+      document.getElementById('case-2').innerHTML = tr.c2;
+      document.getElementById('case-3').innerHTML = tr.c3;
+      document.getElementById('tel-track').textContent = state.traccia;
+    }
+
+    function switchTrack(val) {
+      if (state.submitted) return;
+      state.traccia = val === 'B' ? 'B' : 'A';
+      renderCases();
+      saveDraft();
+    }
+
+    function startExam() {
+      if (state.startedAt || state.submitted) return;
+      const stud = (document.getElementById('st-code').value || '').trim();
+      if (!stud) {
+        alert('Inserisci prima il tuo Codice Studente anonimo (es. 3A-12)!');
+        document.getElementById('st-code').focus();
+        return;
+      }
+      state.startedAt = Date.now();
+      document.getElementById('btn-start').textContent = '⏱️ Prova in corso';
+      document.getElementById('btn-start').disabled = true;
+      document.getElementById('st-track').disabled = true;
+      state.timer = setInterval(() => {
+        state.elapsedSec = Math.floor((Date.now() - state.startedAt) / 1000);
+        document.getElementById('timer-pill').textContent = '⏱️ Tempo: ' + formatMMSS(state.elapsedSec);
+      }, 1000);
+    }
+
+    function blockExternal(ev) {
+      ev.preventDefault();
+      if (state.submitted) return;
+      state.pasteAttempts += 1;
+      document.getElementById('tel-paste').textContent = String(state.pasteAttempts);
+      alert('⚠️ Funzione Incolla / Trascina disabilitata in questa prova di recupero. Scrivi la risposta con parole tue!');
+    }
+
+    function getWordCount() {
+      const allText = [1, 2, 3].map(i => document.getElementById('ans-' + i).value).join(' ').trim();
+      return allText ? allText.split(/\s+/).length : 0;
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          cls: document.getElementById('st-cls').value,
+          stud: document.getElementById('st-code').value,
+          traccia: state.traccia,
+          a1: document.getElementById('ans-1').value,
+          a2: document.getElementById('ans-2').value,
+          a3: document.getElementById('ans-3').value
+        }));
+      } catch (_) {}
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.cls) document.getElementById('st-cls').value = d.cls;
+        if (d.stud) document.getElementById('st-code').value = d.stud;
+        if (d.traccia === 'A' || d.traccia === 'B') {
+          state.traccia = d.traccia;
+          document.getElementById('st-track').value = d.traccia;
+        }
+        if (d.a1) document.getElementById('ans-1').value = d.a1;
+        if (d.a2) document.getElementById('ans-2').value = d.a2;
+        if (d.a3) document.getElementById('ans-3').value = d.a3;
+        document.getElementById('tel-words').textContent = String(getWordCount());
+      } catch (_) {}
+    }
+
+    function trackTyping() {
+      if (state.submitted) return;
+      if (!state.startedAt && (document.getElementById('st-code').value || '').trim()) startExam();
+      state.keystrokes += 1;
+      document.getElementById('tel-keys').textContent = String(state.keystrokes);
+      document.getElementById('tel-words').textContent = String(getWordCount());
+      saveDraft();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.startedAt && !state.submitted) {
+        state.tabLeaves += 1;
+        document.getElementById('tel-blur').textContent = String(state.tabLeaves);
+        const fp = document.getElementById('focus-pill');
+        fp.textContent = `⚠️ Cambio scheda (${state.tabLeaves})`;
+        fp.style.background = '#fee2e2';
+        fp.style.color = '#991b1b';
+      }
+    });
+
+    function heuristicAiSignals(texts) {
+      const combined = texts.join('\n');
+      const flags = [];
+      if (/in conclusione|in sintesi|pertanto,|inoltre,|infine,|è fondamentale sottolineare|riveste un ruolo cruciale/i.test(combined)) {
+        flags.push('Connettivi enciclopedici tipici di generatori di testo (es. "in sintesi", "è fondamentale sottolineare").');
+      }
+      if (/•|\*\*|###|1\)\s+[A-ZÀ-Ú]+:/.test(combined)) {
+        flags.push('Formattazione strutturata con elenchi puntati o grassetti markdown insolita per digitazione diretta.');
+      }
+      const words = combined.trim() ? combined.trim().split(/\s+/).length : 0;
+      if (words > 60 && state.keystrokes < words * 3.2) {
+        flags.push(`Rapporto battute/parole anomalo (${state.keystrokes} battute per ${words} parole).`);
+      }
+      if (state.pasteAttempts > 0) {
+        flags.push(`${state.pasteAttempts} tentativi di incolla/trascinamento bloccati.`);
+      }
+      if (state.tabLeaves > 0) {
+        flags.push(`Uscita dalla scheda browser ${state.tabLeaves} volte durante la prova.`);
+      }
+      return flags;
+    }
+
+    async function submitExam() {
+      if (state.submitted) return;
+      const cls = (document.getElementById('st-cls').value || '3ATUR').trim().toUpperCase();
+      const stud = (document.getElementById('st-code').value || '').trim().toUpperCase();
+      const a1 = document.getElementById('ans-1').value.trim();
+      const a2 = document.getElementById('ans-2').value.trim();
+      const a3 = document.getElementById('ans-3').value.trim();
+
+      if (!stud) {
+        alert('Inserisci il tuo Codice Studente anonimo prima di consegnare!');
+        document.getElementById('st-code').focus();
+        return;
+      }
+      if (!a1 || !a2 || !a3) {
+        alert('Completa tutte e 3 le risposte prima della consegna definitiva!');
+        return;
+      }
+      if (!window.confirm('Confermi la consegna definitiva? Dopo la consegna le risposte non potranno più essere modificate.')) {
+        return;
+      }
+
+      if (state.timer) clearInterval(state.timer);
+      state.submitted = true;
+
+      // Congela subito tutte le caselle (impedisce modifiche post-consegna)
+      [1, 2, 3].forEach(i => { document.getElementById('ans-' + i).readOnly = true; });
+      document.getElementById('st-cls').readOnly = true;
+      document.getElementById('st-code').readOnly = true;
+      document.getElementById('st-track').disabled = true;
+      document.getElementById('btn-start').disabled = true;
+
+      const btn = document.getElementById('btn-submit');
+      btn.disabled = true;
+      btn.textContent = '⏳ Invio in Console Docente e analisi in corso...';
+
+      const words = getWordCount();
+      const localFlags = heuristicAiSignals([a1, a2, a3]);
+      const tel = {
+        tempo: formatMMSS(state.elapsedSec),
+        keystrokes: state.keystrokes,
+        words,
+        pasteAttempts: state.pasteAttempts,
+        tabLeaves: state.tabLeaves
+      };
+
+      try {
+        const res = await fetch('/api/pms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'recupero_turismo_submit',
+            codice_classe: cls,
+            codice_studente: stud,
+            traccia: state.traccia,
+            risposta_1: a1,
+            risposta_2: a2,
+            risposta_3: a3,
+            telemetria: tel,
+            local_flags: localFlags
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Errore salvataggio sul server PMS');
+
+        state.teacherPayload = { cls, stud, traccia: state.traccia, tel, localFlags, a1, a2, a3, ...data };
+        try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+
+        document.getElementById('submit-bar').classList.add('hidden');
+        document.getElementById('submitted-banner').classList.remove('hidden');
+        document.getElementById('sub-proto-text').innerHTML =
+          `Studente: <strong class="mono">${stud} (${cls})</strong> · Traccia <strong>${state.traccia}</strong> · Protocollo: <strong class="mono">${data.id}</strong> · ${data.cloud_saved ? '☁️ Salvato in Console Docente HotelScuola' : '⚠️ Salvato localmente (verifica connessione)'}`;
+        document.getElementById('submitted-banner').scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        // Riabilita solo in caso di errore di rete reale
+        state.submitted = false;
+        [1, 2, 3].forEach(i => { document.getElementById('ans-' + i).readOnly = false; });
+        btn.disabled = false;
+        btn.textContent = '✅ Riprova Consegna Definitiva';
+        alert('❌ Errore di rete durante la consegna: ' + (err.message || err));
+      }
+    }
+
+    async function unlockTeacherReport() {
+      if (!state.teacherPayload) return;
+      const pin = window.prompt('Inserisci il PIN Docente per visualizzare valutazione IA, telemetria e domande orali:');
+      if (!pin) return;
+      try {
+        const res = await fetch('/api/pms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'recupero_turismo_verify_teacher',
+            teacher_pin: pin.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          alert('❌ ' + (data.error || 'PIN Docente errato!'));
+          return;
+        }
+        renderTeacherReport();
+      } catch (err) {
+        alert('Errore verifica PIN: ' + (err.message || err));
+      }
+    }
+
+    function renderTeacherReport() {
+      const p = state.teacherPayload;
+      if (!p) return;
+      const rep = document.getElementById('teacher-report');
+      rep.classList.remove('hidden');
+      document.getElementById('rep-stud').textContent = `${p.stud} (${p.cls}) · Traccia ${p.traccia}`;
+      document.getElementById('rep-grade-badge').textContent = `Voto stimato: ${p.grade_est || '—'} / 10`;
+
+      const badge = document.getElementById('rep-auth-badge');
+      badge.className = p.high_risk ? 'pill pill-err' : 'pill pill-ok';
+      badge.textContent = p.high_risk ? '⚠️ Verifica Orale Consigliata' : '✅ Stile Coerente con Studente';
+
+      document.getElementById('rep-telemetry-summary').innerHTML = `
+        <strong>📊 Telemetria di scrittura:</strong> Tempo: <strong>${p.tel.tempo}</strong> ·
+        Parole: <strong>${p.tel.words}</strong> ·
+        Battute: <strong>${p.tel.keystrokes}</strong> ·
+        Incolla/Drop bloccati: <strong>${p.tel.pasteAttempts}</strong> ·
+        Uscite scheda: <strong>${p.tel.tabLeaves}</strong>
+        ${p.localFlags.length ? `<div style="color:#b91c1c;margin-top:4px;"><strong>⚠️ Indizi rilevati:</strong> ${p.localFlags.join(' ')}</div>` : '<div style="color:#15803d;margin-top:4px;">✅ Ritmo di digitazione naturale e nessun cambio scheda rilevato.</div>'}
+      `;
+      document.getElementById('rep-ai-analysis').textContent = p.ai_analysis || '';
+      document.getElementById('btn-unlock-teacher').classList.add('hidden');
+      rep.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function downloadVerbaleDoc() {
+      const p = state.teacherPayload;
+      if (!p) return;
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const html = `<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Verbale Recupero 3a Turismo</title>
+        <style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;margin:1.8cm;color:#111;}h1{color:#0f766e;font-size:15pt;border-bottom:2px solid #0f766e;padding-bottom:6px;}h2{color:#0f766e;font-size:12pt;margin-top:14px;}.box{background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:6px;white-space:pre-wrap;}</style></head><body>
+        <h1>Verbale Prova di Recupero — Gestione Struttura Ricettiva (3ª Turismo)</h1>
+        <p><strong>Data:</strong> ${new Date().toLocaleDateString('it-IT')} · <strong>Classe:</strong> ${esc(p.cls)} · <strong>Codice Studente:</strong> ${esc(p.stud)} · <strong>Traccia:</strong> ${esc(p.traccia)} · <strong>Protocollo:</strong> ${esc(p.id)}</p>
+        <p><strong>Telemetria:</strong> Tempo ${esc(p.tel.tempo)} · Parole ${p.tel.words} · Battute ${p.tel.keystrokes} · Incolla bloccati ${p.tel.pasteAttempts} · Uscite scheda ${p.tel.tabLeaves}</p>
+        <h2>Risposta 1 (Main Courante, IVA &amp; PD)</h2><div class="box">${esc(p.a1)}</div>
+        <h2>Risposta 2 (Economato &amp; Food Cost)</h2><div class="box">${esc(p.a2)}</div>
+        <h2>Risposta 3 (Overbooking &amp; Reputazione)</h2><div class="box">${esc(p.a3)}</div>
+        <h2>Analisi Docente &amp; Domande Orali Lampo (Voto stimato: ${esc(p.grade_est || '—')}/10)</h2><div class="box">${esc(p.ai_analysis)}</div>
+        <p style="margin-top:20px;"><strong>Voto finale confermato dopo verifica orale:</strong> ______ / 10 &nbsp;&nbsp;&nbsp; <strong>Firma Docente:</strong> _______________________</p>
+        </body></html>`;
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Verbale_Recupero_3TUR_${p.stud}_${new Date().toISOString().slice(0, 10)}.doc`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    loadDraft();
+    renderCases();
+  </script>
+</body>
+</html>

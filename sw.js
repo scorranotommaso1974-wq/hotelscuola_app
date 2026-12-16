@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hotelscuola-pms-v34';
+const CACHE_NAME = 'hotelscuola-pms-v35';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const SHELL_ASSETS = [
   './agrihub_tour_builder.html',
   './lab_economato_menu.html',
   './lab_ciclo_turismo.html',
+  './recupero_turismo_3.html',
   './escape_hotel.html',
   './educazione_civica.html',
   './ponte_hotel.html',

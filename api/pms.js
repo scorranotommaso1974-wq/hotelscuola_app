@@ -385,7 +385,8 @@ module.exports = async function handler(req, res) {
       'get_resort_by_slug',
       'teacher_overview', 'teacher_wallet_update', 'teacher_delete_resort', 'teacher_reassign_resort',
       'teacher_restore_audit', 'teacher_pins_generate_batch', 'teacher_pin_set', 'teacher_pin_delete',
-      'escape_submit', 'escape_leaderboard', 'escape_reset_classe'
+      'escape_submit', 'escape_leaderboard', 'escape_reset_classe',
+      'recupero_turismo_submit', 'recupero_turismo_verify_teacher'
     ]);
     if (!PUBLIC_OR_TEACHER_ACTIONS.has(action) && codiceClasse && codiceStudente) {
       const check = await verifyStudentPin(cfg, codiceClasse, codiceStudente, studentPin, teacherPin);
@@ -2528,6 +2529,170 @@ module.exports = async function handler(req, res) {
         return res.status(503).json({ error: 'Errore salvataggio consegna Economato sul Cloud: ' + err.message });
       }
       return res.status(200).json({ ok: true, id: auditId, tappe_superate: tappeOk, voto_decimi: voto });
+    }
+
+    // ------------------------------------------------------------------------
+    // Verifica PIN Docente per sbloccare Scheda Valutazione Recupero 3ª TUR
+    // ------------------------------------------------------------------------
+    if (action === 'recupero_turismo_verify_teacher') {
+      if (teacherPin !== getTeacherPin()) {
+        return res.status(401).json({ ok: false, error: 'PIN Docente non valido (predefinito: 2026).' });
+      }
+      return res.status(200).json({ ok: true });
+    }
+
+    // ------------------------------------------------------------------------
+    // Consegna Prova di Recupero 3ª Turismo (salva subito su audit_log + valuta con Gemini)
+    // ------------------------------------------------------------------------
+    if (action === 'recupero_turismo_submit') {
+      const cls = String(codiceClasse || body.codice_classe || '3ATUR').trim().toUpperCase().slice(0, 24);
+      const stud = String(codiceStudente || body.codice_studente || '').trim().toUpperCase().slice(0, 40);
+      if (!stud) {
+        return res.status(400).json({ error: 'Inserisci il Codice Studente assegnato dal docente prima di consegnare.' });
+      }
+      const traccia = String(body.traccia || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+      const a1 = String(body.risposta_1 || '').trim().slice(0, 2000);
+      const a2 = String(body.risposta_2 || '').trim().slice(0, 2000);
+      const a3 = String(body.risposta_3 || '').trim().slice(0, 2000);
+      const tel = body.telemetria || {};
+      const localFlags = Array.isArray(body.local_flags) ? body.local_flags.slice(0, 8) : [];
+
+      const tracciaRef = traccia === 'B'
+        ? {
+            c1: 'Camera 312 (3 notti: € 330 camera+colaz IVA 10%, € 88 ristorante IVA 10%, € 61 parcheggio/spa IVA 22%, € 9 imposta soggiorno Art. 15; fattura a 30 gg in PD)',
+            c2: 'Cena Gala 40 coperti x € 42 netti = € 1.680; derrate € 470 netti -> Food Cost = 470/1680 = 28,0% (ottimo < 30%); disdetta 8 coperti; recupero vs spreco; IVA acquisti non entra nel margine',
+            c3: 'Overbooking ore 20:15 con famiglia da OTA già prepagata: riprotezione in hotel pari/superiore a spese hotel, transfer, gestione calma/recensioni, costi extra'
+          }
+        : {
+            c1: 'Camera 205 (2 notti: € 220 camera+colaz IVA 10%, € 55 cena IVA 10%, € 122 sala meeting IVA 22%, € 6 imposta soggiorno Art. 15; fattura a 30 gg in PD)',
+            c2: 'Banchetto 50 coperti x € 35 netti = € 1.750; derrate € 520 netti -> Food Cost = 520/1750 = 29,7% (sostenibile < 30%); disdetta 10 coperti; recupero vs spreco; IVA acquisti non entra nel margine',
+            c3: 'Overbooking ore 19:30 su 40 camere: riprotezione in hotel pari/superiore a spese hotel, transfer, tutela immagine/reputazione, costi extra'
+          };
+
+      const promptTeacher = [
+        `Agisci come docente di Economia Aziendale e Discipline Turistiche (3ª superiore ITE Turismo). Valuta questa prova scritta di recupero (Traccia ${traccia}).`,
+        `Telemetria browser: tempo=${tel.tempo || '00:00'}, battute=${tel.keystrokes || 0}, parole=${tel.words || 0}, incolla_bloccati=${tel.pasteAttempts || 0}, uscite_scheda=${tel.tabLeaves || 0}.`,
+        `RISPOSTA 1 (${tracciaRef.c1}):\n${a1}`,
+        `RISPOSTA 2 (${tracciaRef.c2}):\n${a2}`,
+        `RISPOSTA 3 (${tracciaRef.c3}):\n${a3}`,
+        'Restituisci in italiano chiaro, conciso e ben leggibile dal docente al banco:',
+        '1) VALUTAZIONE CONTENUTI: voto proposto in decimi (es. 7.5/10) con punteggio sintetico e motivazione su D1 (/3.5), D2 (/3.5) e D3 (/3.0);',
+        '2) INDIZI AUTENTICITÀ STILISTICA: Basso / Medio / Alto rischio copia/IA (2 righe, ricordando che sono indizi da confermare oralmente);',
+        '3) DUE DOMANDE ORALI LAMPO (60 sec al banco): mirate su due passaggi esatti scritti dalla studentessa per verificare la reale comprensione.'
+      ].join('\n\n');
+
+      let aiReply = '';
+      let engine = 'offline-fallback';
+      const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
+      if (apiKey) {
+        const models = Array.from(new Set([process.env.GEMINI_MODEL || '', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'].filter(Boolean)));
+        for (const mdl of models) {
+          try {
+            const gRes = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ role: 'user', parts: [{ text: promptTeacher }] }],
+                  generationConfig: { temperature: 0.3, maxOutputTokens: 1100 }
+                })
+              }
+            );
+            const gData = await gRes.json().catch(() => ({}));
+            if (gRes.ok) {
+              const parts = gData?.candidates?.[0]?.content?.parts || [];
+              const txt = parts.map((p) => p.text || '').join('\n').trim();
+              if (txt) {
+                aiReply = txt;
+                engine = `gemini-direct:${mdl}`;
+                break;
+              }
+            }
+          } catch (_) {}
+        }
+      }
+
+      if (!aiReply) {
+        try {
+          const bRes = await fetch('https://contascuola-app.vercel.app/api/tutor', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              stile: 'semplice',
+              contesto: 'Valutazione docente prova di recupero 3ª Turismo con controllo autenticità e 2 domande orali.',
+              messages: [{ role: 'user', content: promptTeacher.slice(0, 2150) }]
+            })
+          });
+          const bData = await bRes.json().catch(() => ({}));
+          if (bRes.ok && bData.risposta) {
+            aiReply = String(bData.risposta).trim();
+            engine = `gemini-bridge:${bData.model || 'contascuola'}`;
+          }
+        } catch (_) {}
+      }
+
+      const w1 = a1 ? a1.split(/\s+/).length : 0;
+      const w2 = a2 ? a2.split(/\s+/).length : 0;
+      const w3 = a3 ? a3.split(/\s+/).length : 0;
+      let gradeStr = '';
+      if (aiReply) {
+        const gm = aiReply.match(/(\d+(?:[.,]\d+)?)\s*\/\s*10/);
+        if (gm) gradeStr = gm[1].replace(',', '.');
+      } else {
+        const est = Math.min(8.5, Math.max(4.5, Math.round(((Math.min(w1, 60) + Math.min(w2, 60) + Math.min(w3, 50)) / 170) * 8.5 * 10) / 10));
+        gradeStr = est.toFixed(1);
+        aiReply = [
+          `1) VALUTAZIONE INDICATIVA (analisi offline): ${gradeStr}/10`,
+          `Lunghezza elaborato: D1 = ${w1} parole · D2 = ${w2} parole · D3 = ${w3} parole.`,
+          `2) TELEMETRIA & INDIZI: ${localFlags.length ? localFlags.join(' ') : 'Ritmo naturale, nessun tentativo di incolla o cambio scheda.'}`,
+          '3) DUE DOMANDE ORALI LAMPO AL BANCO:',
+          '- Domanda A (Caso 1): Perché l\'imposta di soggiorno è esclusa IVA (Art. 15) e quali conti muovi in Dare e Avere se l\'azienda paga a 30 giorni?',
+          '- Domanda B (Caso 2/3): Come hai calcolato il Food Cost % e qual è la prima azione del Front Office Manager davanti a un overbooking serale?'
+        ].join('\n\n');
+      }
+
+      const highRisk = localFlags.length >= 2 || /alto rischio/i.test(aiReply);
+      const auditId = uid();
+      let cloudSaved = false;
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'hotelscuola',
+          codice_classe: cls,
+          codice_studente: stud,
+          azienda_nome: `Verifica Recupero 3ª TUR (Traccia ${traccia})`,
+          azione: 'RECUPERO_TURISMO_3',
+          categoria: 'CREA',
+          descrizione: `📋 Verifica Recupero 3ª TUR (Traccia ${traccia}) · Voto stimato ${gradeStr || '—'}/10 · Tempo ${tel.tempo || '—'} · Parole ${w1 + w2 + w3} · Incolla bloccati: ${tel.pasteAttempts || 0} · Uscite scheda: ${tel.tabLeaves || 0}${highRisk ? ' [⚠️ VERIFICA ORALE]' : ' [OK]'}`,
+          snapshot: {
+            traccia,
+            voto_stimato: gradeStr,
+            high_risk: highRisk,
+            telemetria: tel,
+            local_flags: localFlags,
+            risposta_1: a1,
+            risposta_2: a2,
+            risposta_3: a3,
+            ai_analysis: aiReply,
+            engine
+          }
+        });
+        cloudSaved = true;
+      } catch (_) {
+        cloudSaved = false;
+      }
+
+      return res.status(200).json({
+        ok: true,
+        id: auditId,
+        cloud_saved: cloudSaved,
+        traccia,
+        grade_est: gradeStr,
+        high_risk: highRisk,
+        ai_analysis: aiReply,
+        engine
+      });
     }
 
     return res.status(400).json({ error: `Azione non riconosciuta: ${action}` });
