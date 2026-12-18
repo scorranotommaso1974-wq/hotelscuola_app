@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Hotel Variazioni Rush! — Gioco VFA · VFP · VEN · VEP | HotelScuola PMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --teal: #0f766e;
+      --navy: #1e3a8a;
+      --vfa: #15803d; --vfa-bg: #dcfce7; --vfa-bd: #86efac;
+      --vfp: #1d4ed8; --vfp-bg: #dbeafe; --vfp-bd: #93c5fd;
+      --ven: #b91c1c; --ven-bg: #fee2e2; --ven-bd: #fca5a5;
+      --vep: #b45309; --vep-bg: #fef3c7; --vep-bd: #fcd34d;
+      --font-main: 'Atkinson Hyperlegible', system-ui, sans-serif;
+    }
+    body.dsa-mode {
+      --bg: #fdf6e3;
+      --surface: #fffbf0;
+      --surface-alt: #f5ebd6;
+      --font-main: 'OpenDyslexic', 'Lexend', sans-serif;
+      letter-spacing: 0.04em;
+      line-height: 1.65;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(135deg, #0f172a, #0f766e);
+      color: #fff;
+      padding: 10px 16px;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.18);
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .container { max-width: 1120px; margin: 18px auto 54px; padding: 0 14px; }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0f766e 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn {
+      font-family: inherit; font-weight: 800; font-size: 13.5px;
+      padding: 9px 14px; border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15,23,42,0.1); }
+    .btn:active { transform: translateY(0); }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.34); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.24); }
+    .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; border-color: #b45309; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+    }
+    .tab-btn {
+      padding: 13px 14px; border-radius: 14px; text-align: left;
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .tab-btn.active {
+      border-color: var(--teal); background: #f0fdfa;
+      box-shadow: 0 6px 16px rgba(15,118,110,0.16);
+    }
+
+    /* 4 Porte VFA / VFP / VEN / VEP */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .door-card {
+      border-radius: 15px; padding: 14px 15px; border: 2.5px solid;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .door-VFA { background: var(--vfa-bg); border-color: var(--vfa-bd); color: #14532d; }
+    .door-VFP { background: var(--vfp-bg); border-color: var(--vfp-bd); color: #1e3a8a; }
+    .door-VEN { background: var(--ven-bg); border-color: var(--ven-bd); color: #7f1d1d; }
+    .door-VEP { background: var(--vep-bg); border-color: var(--vep-bd); color: #78350f; }
+
+    .v-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 3px 9px; border-radius: 999px; font-weight: 900; font-size: 12px;
+      border: 1.5px solid;
+    }
+    .vp-VFA { background: var(--vfa-bg); color: var(--vfa); border-color: var(--vfa-bd); }
+    .vp-VFP { background: var(--vfp-bg); color: var(--vfp); border-color: var(--vfp-bd); }
+    .vp-VEN { background: var(--ven-bg); color: var(--ven); border-color: var(--ven-bd); }
+    .vp-VEP { background: var(--vep-bg); color: var(--vep); border-color: var(--vep-bd); }
+
+    /* Arcade Stage */
+    .hud {
+      background: #0f172a; color: #fff; border-radius: 14px; padding: 11px 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .hud-stat {
+      background: rgba(255,255,255,0.12); padding: 4px 11px; border-radius: 999px;
+      font-size: 13px; font-weight: 800;
+    }
+    .progress-track {
+      height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #0f766e, #22c55e, #f59e0b);
+      transition: width 0.3s ease;
+    }
+    .event-stage {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2.5px solid #94a3b8;
+      border-radius: 18px;
+      padding: 22px 20px;
+      text-align: center;
+      position: relative;
+    }
+    .event-icon { font-size: 56px; line-height: 1; margin-bottom: 8px; }
+    .event-lvl {
+      display: inline-block; padding: 3px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; background: #e0f2fe; color: #0369a1;
+      margin-bottom: 8px;
+    }
+    .event-title { font-size: 20px; font-weight: 900; margin: 0 0 8px; color: #0f172a; }
+    .event-account {
+      display: inline-block; padding: 8px 16px; border-radius: 12px;
+      background: #0f172a; color: #fde047; font-size: 16px; font-weight: 800;
+      margin: 6px 0 4px;
+    }
+    .event-clue { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+
+    .answer-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px;
+    }
+    @media (max-width: 640px) { .answer-grid { grid-template-columns: 1fr; } }
+    .ans-btn {
+      font-family: inherit; text-align: left; cursor: pointer;
+      border-radius: 16px; padding: 15px 16px; border: 3px solid;
+      transition: transform 0.12s, box-shadow 0.12s, opacity 0.15s;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .ans-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,0.12); }
+    .ans-btn:disabled { cursor: default; opacity: 0.72; }
+    .ans-VFA { background: var(--vfa-bg); border-color: var(--vfa); color: #14532d; }
+    .ans-VFP { background: var(--vfp-bg); border-color: var(--vfp); color: #1e3a8a; }
+    .ans-VEN { background: var(--ven-bg); border-color: var(--ven); color: #7f1d1d; }
+    .ans-VEP { background: var(--vep-bg); border-color: var(--vep); color: #78350f; }
+    .ans-key {
+      width: 30px; height: 30px; border-radius: 9px; background: rgba(15,23,42,0.1);
+      display: grid; place-items: center; font-weight: 900; font-size: 13px; flex-shrink: 0;
+    }
+    .ans-correct { box-shadow: 0 0 0 4px #22c55e !important; opacity: 1 !important; transform: scale(1.01); }
+    .ans-wrong { box-shadow: 0 0 0 4px #ef4444 !important; opacity: 0.65 !important; }
+
+    .fb {
+      padding: 12px 15px; border-radius: 12px; font-size: 14px; font-weight: 700;
+      border: 2px solid;
+    }
+    .fb-ok { background: #dcfce7; border-color: #22c55e; color: #14532d; }
+    .fb-err { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+    .fb-info { background: #dbeafe; border-color: #60a5fa; color: #1e3a8a; }
+
+    .input {
+      font-family: inherit; font-size: 14px; padding: 8px 11px;
+      border-radius: 10px; border: 1.5px solid var(--border); background: #fff; color: var(--text);
+    }
+    .select-var {
+      font-family: inherit; font-weight: 800; font-size: 13px;
+      padding: 6px 10px; border-radius: 9px; border: 2px solid var(--border); background: #fff;
+    }
+
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.tbl th, table.tbl td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--surface-alt); font-size: 12px; text-transform: uppercase; color: var(--muted); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="row-wrap">
+        <span style="font-size:24px;">🎯</span>
+        <div>
+          <strong style="font-size:15.5px;">Hotel Variazioni Rush! — VFA · VFP · VEN · VEP</strong>
+          <div style="font-size:11.5px;opacity:0.88;">Palestra &amp; Gioco 3ª Turismo integrato in HotelScuola PMS</div>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <a href="/index.html" class="btn btn-ghost btn-sm">🏨 Torna al PMS</a>
+        <button type="button" id="btn-sound" class="btn btn-ghost btn-sm" onclick="toggleSound()">🔊 Suoni ON</button>
+        <button type="button" id="btn-dsa" class="btn btn-ghost btn-sm" onclick="toggleDsa()">👁️ Modalità DSA</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <!-- HERO + IDENTIFICATIVO ANONIMO -->
+    <section class="hero stack" style="gap:12px;">
+      <div class="row-between">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#fde047;letter-spacing:0.06em;">✨ SPECIALE 3ª TURISMO · IMPARA GIOCANDO</div>
+          <h1 style="margin:4px 0 4px;font-size:24px;">Le 4 Porte della Partita Doppia in Albergo</h1>
+          <p style="margin:0;font-size:14px;color:#e2e8f0;max-width:740px;">
+            Prima ripassa in <strong>60 secondi</strong> il trucco delle 2 domande, poi sfida i compagni su <strong>18 casi reali di Reception, Ristorante, Spa ed Economato</strong> e conquista il <strong>🏆 Podio Live Classe</strong>!
+          </p>
+        </div>
+        <div class="row-wrap" style="background:rgba(255,255,255,0.12);padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.24);">
+          <div>
+            <div style="font-size:10.5px;font-weight:800;color:#fde047;">CLASSE</div>
+            <input id="inp-cls" class="input mono" style="width:98px;text-transform:uppercase;padding:5px 8px;" value="3ATUR" placeholder="3ATUR" />
+          </div>
+          <div>
+            <div style="font-size:10.5px;font-weight:800;color:#fde047;">CODICE STUDENTE</div>
+            <input id="inp-stud" class="input mono" style="width:118px;text-transform:uppercase;padding:5px 8px;" placeholder="es. 3A-07" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 TAB PRINCIPALI -->
+    <nav class="tabs" aria-label="Modalità di gioco">
+      <button type="button" id="tab-bussola" class="tab-btn active" onclick="switchTab('bussola')">
+        <div style="font-size:12px;font-weight:800;color:var(--teal);">STEP 1 · 60 SECONDI</div>
+        <div style="font-size:15px;font-weight:900;">🧭 La Bussola (VFA/VFP/VEN/VEP)</div>
+        <div style="font-size:12px;color:var(--muted);">Il trucco facilissimo delle 2 domande</div>
+      </button>
+      <button type="button" id="tab-arcade" class="tab-btn" onclick="switchTab('arcade')">
+        <div style="font-size:12px;font-weight:800;color:#b91c1c;">STEP 2 · GARA ARCADE</div>
+        <div style="font-size:15px;font-weight:900;">⚡ Reception Rush! (18 Carte)</div>
+        <div style="font-size:12px;color:var(--muted);">Combo 🔥, 3 livelli &amp; punteggio Kahoot</div>
+      </button>
+      <button type="button" id="tab-coppie" class="tab-btn" onclick="switchTab('coppie')">
+        <div style="font-size:12px;font-weight:800;color:var(--navy);">STEP 3 · BOSS FINALE</div>
+        <div style="font-size:15px;font-weight:900;">⚖️ Bilancia Dare / Avere (4 Casi)</div>
+        <div style="font-size:12px;color:var(--muted);">Metti i badge su fatture e incassi reali</div>
+      </button>
+      <button type="button" id="tab-podio" class="tab-btn" onclick="switchTab('podio')">
+        <div style="font-size:12px;font-weight:800;color:#b45309;">LIVE LIM</div>
+        <div style="font-size:15px;font-weight:900;">🏆 Podio Live Classe</div>
+        <div style="font-size:12px;color:var(--muted);">Classifica in diretta su Supabase</div>
+      </button>
+    </nav>
+
+    <!-- ==================== VIEW 1: BUSSOLA IN 60 SECONDI ==================== -->
+    <section id="view-bussola" class="stack">
+      <div class="card" style="background:linear-gradient(135deg,#eef2ff,#f0fdfa);border-color:#99f6e4;">
+        <div class="row-between">
+          <div>
+            <strong style="font-size:16px;color:#0f172a;">💡 Il Trucco delle 2 Domande (non puoi più sbagliare!)</strong>
+            <div style="font-size:13.5px;color:#334155;margin-top:4px;">
+              Davanti a qualsiasi conto dell’albergo chiediti sempre:
+              <strong>1) Parla di SOLDI, CREDITI, DEBITI o IVA?</strong> → allora è <strong>FINANZIARIA (VF)</strong>.<br/>
+              <strong>2) Spiega PERCHÉ spendiamo (COSTO) o guadagniamo (RICAVO)?</strong> → allora è <strong>ECONOMICA (VE)</strong>.
+            </div>
+          </div>
+          <button type="button" class="btn btn-teal" onclick="speakGuide()">🔊 Ascolta Spiegazione</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <article class="door-card door-VFA">
+          <div class="row-between">
+            <span class="v-pill vp-VFA">VFA · DARE (Sinistra)</span>
+            <span style="font-size:24px;">🟢</span>
+          </div>
+          <strong style="font-size:16px;">Variazione Finanziaria Attiva</strong>
+          <div style="font-size:13px;"><strong>Buona notizia per le tasche!</strong></div>
+          <ul style="margin:4px 0 0;padding-left:18px;font-size:13px;">
+            <li><strong>+ Denaro</strong> in Cassa o Banca (POS/bonifico)</li>
+            <li><strong>+ Crediti</strong> v/clienti (<code>05.01</code>)</li>
+            <li><strong>+ IVA ns/credito</strong> (<code>16.01</code>)</li>
+            <li><strong>− Debiti</strong> (quando paghi un fornitore <code>14.01</code> o il Comune <code>14.13</code>!)</li>
+          </ul>
+        </article>
+
+        <article class="door-card door-VFP">
+          <div class="row-between">
+            <span class="v-pill vp-VFP">VFP · AVERE (Destra)</span>
+            <span style="font-size:24px;">🔵</span>
+          </div>
+          <strong style="font-size:16px;">Variazione Finanziaria Passiva</strong>
+          <div style="font-size:13px;"><strong>Uscita di soldi o nuovo debito!</strong></div>
+          <ul style="margin:4px 0 0;padding-left:18px;font-size:13px;">
+            <li><strong>− Denaro</strong> da Cassa o Banca (paghi!)</li>
+            <li><strong>+ Debiti</strong> v/fornitori (<code>14.01</code>) o v/Comune Art. 15 (<code>14.13</code>)</li>
+            <li><strong>+ IVA ns/debito</strong> (<code>16.02</code>)</li>
+            <li><strong>− Crediti</strong> (quando il cliente ti paga e chiude <code>05.01</code>!)</li>
+          </ul>
+        </article>
+
+        <article class="door-card door-VEN">
+          <div class="row-between">
+            <span class="v-pill vp-VEN">VEN · DARE (Sinistra)</span>
+            <span style="font-size:24px;">🔴</span>
+          </div>
+          <strong style="font-size:16px;">Variazione Economica Negativa</strong>
+          <div style="font-size:13px;"><strong>Un COSTO per far girare l’hotel!</strong></div>
+          <ul style="margin:4px 0 0;padding-left:18px;font-size:13px;">
+            <li><strong>Derrate alimentari</strong> e bevande (<code>20.05</code>)</li>
+            <li><strong>Lavanderia, energia, telefono</strong> (<code>20.10 / 20.19</code>)</li>
+            <li><strong>Provvigioni Booking/OTA</strong> (<code>20.11</code>)</li>
+            <li><strong>Beni strumentali</strong> (arredi/attrezzature <code>01.12</code>)</li>
+          </ul>
+        </article>
+
+        <article class="door-card door-VEP">
+          <div class="row-between">
+            <span class="v-pill vp-VEP">VEP · AVERE (Destra)</span>
+            <span style="font-size:24px;">🟡</span>
+          </div>
+          <strong style="font-size:16px;">Variazione Economica Positiva</strong>
+          <div style="font-size:13px;"><strong>Un RICAVO che fa crescere l’hotel!</strong></div>
+          <ul style="margin:4px 0 0;padding-left:18px;font-size:13px;">
+            <li><strong>Ricavi camere / alloggio</strong> (<code>30.09</code>)</li>
+            <li><strong>Ricavi ristorante e bar</strong> (<code>30.10</code>)</li>
+            <li><strong>Ricavi centro benessere Spa</strong> (<code>30.11</code>)</li>
+            <li><strong>Ricavi tour / servizi extra</strong> (<code>30.03</code>)</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="card" style="border-left:5px solid #f59e0b;background:#fffbeb;">
+        <strong style="font-size:14.5px;color:#92400e;">⚠️ Le 3 Trappole Preferite dai Prof (imparale prima della gara!):</strong>
+        <div class="grid-2" style="margin-top:8px;font-size:13px;">
+          <div>1. <strong>Imposta di soggiorno Art. 15 (<code>14.13</code>):</strong> NON è un ricavo dell’hotel! È un <strong>debito verso il Comune</strong> → <span class="v-pill vp-VFP">VFP</span> al check-out, <span class="v-pill vp-VFA">VFA</span> quando la versi al Comune!</div>
+          <div>2. <strong>Quando paghi un fornitore (<code>14.01</code> in Dare):</strong> il debito sparisce! Meno debiti = buona notizia finanziaria → <span class="v-pill vp-VFA">VFA</span>!</div>
+          <div>3. <strong>Prassi Registri IVA:</strong> ogni fattura con IVA passa <strong>sempre</strong> prima da <code>14.01 Debiti v/fornitori</code> o <code>05.01 Crediti v/clienti</code>, e poi nella scrittura successiva si regola in Banca!</div>
+          <div style="display:flex;align-items:center;justify-content:flex-end;">
+            <button type="button" class="btn btn-gold" style="font-size:15px;padding:11px 18px;" onclick="switchTab('arcade')">⚡ Capito! Inizia Reception Rush →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: RECEPTION RUSH ARCADE ==================== -->
+    <section id="view-arcade" class="stack hidden">
+      <div class="hud">
+        <div class="row-wrap">
+          <span class="hud-stat" id="hud-q">Carta 1 / 18</span>
+          <span class="hud-stat" id="hud-score" style="color:#fde047;">⭐ 0 pt</span>
+          <span class="hud-stat" id="hud-streak" style="color:#fb923c;">🔥 Combo ×0</span>
+          <span class="hud-stat" id="hud-acc">Precisione: —</span>
+        </div>
+        <div class="row-wrap">
+          <label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="chk-zen" onchange="toggleZenMode()" /> Modalità Calma (senza timer)
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="startArcade()">↻ Nuova Partita</button>
+        </div>
+      </div>
+
+      <div class="progress-track"><div id="prog-fill" class="progress-fill" style="width:0%;"></div></div>
+
+      <div id="arcade-play" class="stack">
+        <div class="event-stage">
+          <div class="row-between" style="margin-bottom:4px;">
+            <span id="ev-lvl" class="event-lvl">Livello 1 · Basi Hotel</span>
+            <span id="ev-timer" class="mono" style="font-size:13px;font-weight:800;color:var(--teal);">⏱️ 0s</span>
+          </div>
+          <div id="ev-icon" class="event-icon">🛎️</div>
+          <h2 id="ev-title" class="event-title">...</h2>
+          <div id="ev-account" class="event-account mono">...</div>
+          <p id="ev-clue" class="event-clue">...</p>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-sm" onclick="speakCurrentCard()">🔊 Leggi ad alta voce</button>
+          </div>
+        </div>
+
+        <div class="answer-grid">
+          <button type="button" id="ans-VFA" class="ans-btn ans-VFA" onclick="answerCard('VFA')">
+            <div>
+              <div style="font-size:18px;font-weight:900;">🟢 VFA — DARE</div>
+              <div style="font-size:12.5px;">+Soldi · +Crediti · +IVA credito · −Debiti</div>
+            </div>
+            <span class="ans-key">1</span>
+          </button>
+          <button type="button" id="ans-VFP" class="ans-btn ans-VFP" onclick="answerCard('VFP')">
+            <div>
+              <div style="font-size:18px;font-weight:900;">🔵 VFP — AVERE</div>
+              <div style="font-size:12.5px;">−Soldi · +Debiti · +IVA debito · −Crediti</div>
+            </div>
+            <span class="ans-key">2</span>
+          </button>
+          <button type="button" id="ans-VEN" class="ans-btn ans-VEN" onclick="answerCard('VEN')">
+            <div>
+              <div style="font-size:18px;font-weight:900;">🔴 VEN — DARE</div>
+              <div style="font-size:12.5px;">+Costi d’esercizio · +Beni strumentali</div>
+            </div>
+            <span class="ans-key">3</span>
+          </button>
+          <button type="button" id="ans-VEP" class="ans-btn ans-VEP" onclick="answerCard('VEP')">
+            <div>
+              <div style="font-size:18px;font-weight:900;">🟡 VEP — AVERE</div>
+              <div style="font-size:12.5px;">+Ricavi alloggio/ristorante/Spa · +PN</div>
+            </div>
+            <span class="ans-key">4</span>
+          </button>
+        </div>
+
+        <div id="arcade-fb" class="fb hidden"></div>
+        <div class="row-between">
+          <span style="font-size:12px;color:var(--muted);">💡 Suggerimento: da tastiera puoi premere anche i tasti <strong>1 · 2 · 3 · 4</strong> e <strong>Invio</strong>!</span>
+          <button type="button" id="btn-next-card" class="btn btn-navy hidden" onclick="nextCard()">Prossima Carta →</button>
+        </div>
+      </div>
+
+      <div id="arcade-end" class="card stack hidden" style="text-align:center;border:3px solid #f59e0b;background:linear-gradient(180deg,#fffbeb,#ffffff);">
+        <div style="font-size:52px;">🏆🎉</div>
+        <h2 style="margin:0;font-size:24px;color:#0f172a;">Reception Rush Completato!</h2>
+        <div id="end-summary" style="font-size:15px;color:#334155;"></div>
+        <div class="row-wrap" style="justify-content:center;margin-top:6px;">
+          <button type="button" class="btn btn-gold" onclick="submitScoreToCloud()">☁️ Registra sul Podio Live Classe</button>
+          <button type="button" class="btn btn-navy" onclick="switchTab('coppie')">⚖️ Passa allo Step 3 (Bilancia Dare/Avere) →</button>
+          <button type="button" class="btn" onclick="startArcade()">↻ Rigioca per battere il record</button>
+        </div>
+        <div id="end-cloud-fb" class="fb hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: BILANCIA DARE / AVERE (4 CASI) ==================== -->
+    <section id="view-coppie" class="stack hidden">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <strong style="font-size:16px;">⚖️ Step 3 · Metti i Badge VFA / VFP / VEN / VEP sulle Scritture dell’Hotel</strong>
+            <div style="font-size:13px;color:var(--muted);">Completa tutti e 4 i casi reali per guadagnare <strong>+400 punti bonus</strong> validi per il Podio Classe!</div>
+          </div>
+          <span id="coppie-badge" class="v-pill vp-VFA">0 / 4 Casi risolti</span>
+        </div>
+      </div>
+      <div id="coppie-list" class="stack"></div>
+      <div class="row-wrap" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-gold" onclick="submitScoreToCloud()">🏆 Salva Punteggio Totale (Arcade + Bilancia) sul Podio</button>
+      </div>
+      <div id="coppie-cloud-fb" class="fb hidden"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: PODIO LIVE CLASSE ==================== -->
+    <section id="view-podio" class="card stack hidden">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;font-size:19px;">🏆 Podio Live Classe — Hotel Variazioni Rush!</h2>
+          <div style="font-size:13px;color:var(--muted);">Proiettabile sulla LIM: classifica in diretta della classe <strong id="podio-cls-lbl" class="mono">3ATUR</strong></div>
+        </div>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-teal btn-sm" onclick="loadLeaderboard()">🔄 Aggiorna Podio</button>
+          <button type="button" class="btn btn-gold btn-sm" onclick="submitScoreToCloud()">☁️ Invia il mio punteggio</button>
+        </div>
+      </div>
+      <div id="podio-fb" class="fb hidden"></div>
+      <div style="overflow-x:auto;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Pos.</th>
+              <th>Studente</th>
+              <th class="num">Punti Totali</th>
+              <th class="num">Carte OK</th>
+              <th class="num">Bilancia</th>
+              <th class="num">Max Combo</th>
+              <th class="num">Tempo</th>
+              <th>Ora</th>
+            </tr>
+          </thead>
+          <tbody id="podio-tbody">
+            <tr><td colspan="8" style="color:var(--muted);text-align:center;">Clicca «Aggiorna Podio» per caricare la classifica live della classe.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 18 CARTE REALI DI ALBERGO (3 LIVELLI PROGRESSIVI) — VERIFICATE 100%
+    // =========================================================================
+    const CARDS = [
+      // LIVELLO 1: BASI HOTEL (6 carte)
+      {
+        lvl: 1, lvlName: 'Livello 1 · Basi Hotel', icon: '🛏️',
+        title: 'Una famiglia fa check-out e fatturiamo il soggiorno di 3 notti',
+        account: '30.09 Ricavi prestazioni alberghiere (Alloggio)',
+        clue: 'L’hotel guadagna un ricavo vendendo le sue camere.',
+        ans: 'VEP',
+        why: 'È un RICAVO tipico dell’albergo → Variazione Economica Positiva (VEP) in AVERE.'
+      },
+      {
+        lvl: 1, lvlName: 'Livello 1 · Basi Hotel', icon: '🍅',
+        title: 'Lo Chef riceve fattura dal fruttivendolo per ortaggi e olio km 0',
+        account: '20.05 Derrate alimentari e bevande c/acquisti',
+        clue: 'Sosteniamo un costo per comprare gli ingredienti della cucina.',
+        ans: 'VEN',
+        why: 'È un COSTO d’esercizio per acquisto materie → Variazione Economica Negativa (VEN) in DARE.'
+      },
+      {
+        lvl: 1, lvlName: 'Livello 1 · Basi Hotel', icon: '💳',
+        title: 'Un ospite paga il conto della camera col POS della Reception',
+        account: '06.01 Banca X c/c (+€ 450,00)',
+        clue: 'Entrano soldi veri sul conto corrente bancario dell’hotel!',
+        ans: 'VFA',
+        why: 'Aumenta il denaro in Banca (+disponibilità liquide) → Variazione Finanziaria Attiva (VFA) in DARE.'
+      },
+      {
+        lvl: 1, lvlName: 'Livello 1 · Basi Hotel', icon: '📦',
+        title: 'Registriamo la fattura della lavanderia industriale (pagamento a 30 gg)',
+        account: '14.01 Debiti v/fornitori (+€ 610,00)',
+        clue: 'Sorge un nuovo debito verso il fornitore che dovremo pagare.',
+        ans: 'VFP',
+        why: 'Aumentano i debiti verso fornitori → Variazione Finanziaria Passiva (VFP) in AVERE.'
+      },
+      {
+        lvl: 1, lvlName: 'Livello 1 · Basi Hotel', icon: '🍽️',
+        title: 'Fatturiamo la cena tipica salentina servita al ristorante dell’hotel',
+        account: '30.10 Ricavi ristorazione e bar',
+        clue: 'Il ristorante genera un nuovo ricavo per la nostra struttura.',
+        ans: 'VEP',
+        why: 'È un RICAVO di gestione caratteristica → Variazione Economica Positiva (VEP) in AVERE.'
+      },
+      {
+        lvl: 1, lvlName: 'Livello 1 · Basi Hotel', icon: '🧾',
+        title: 'Emettiamo fattura a un Tour Operator per un gruppo in mezza pensione',
+        account: '05.01 Crediti v/clienti (+€ 2.200,00)',
+        clue: 'Nasce il nostro diritto di incassare € 2.200 dal Tour Operator!',
+        ans: 'VFA',
+        why: 'Aumentano i crediti verso clienti → Variazione Finanziaria Attiva (VFA) in DARE.'
+      },
+
+      // LIVELLO 2: REGISTRI IVA, PAGAMENTI & SERVIZI (6 carte)
+      {
+        lvl: 2, lvlName: 'Livello 2 · IVA & Pagamenti', icon: '🧮',
+        title: 'Nella fattura di acquisto derrate calcoliamo l’IVA 4% sugli alimenti',
+        account: '16.01 IVA ns/credito (+€ 40,00)',
+        clue: 'È un credito fiscale verso lo Stato che recupereremo in liquidazione.',
+        ans: 'VFA',
+        why: 'L’IVA sugli acquisti è un CREDITO verso l’Erario → Variazione Finanziaria Attiva (VFA) in DARE.'
+      },
+      {
+        lvl: 2, lvlName: 'Livello 2 · IVA & Pagamenti', icon: '🏛️',
+        title: 'Nella fattura emessa al cliente applichiamo l’IVA 10% sull’alloggio',
+        account: '16.02 IVA ns/debito (+€ 50,00)',
+        clue: 'Riscuotiamo l’IVA dal cliente ma dovremo versarla allo Stato!',
+        ans: 'VFP',
+        why: 'L’IVA sulle vendite è un DEBITO verso l’Erario → Variazione Finanziaria Passiva (VFP) in AVERE.'
+      },
+      {
+        lvl: 2, lvlName: 'Livello 2 · IVA & Pagamenti', icon: '🏦',
+        title: 'Facciamo un bonifico per saldare il fornitore di derrate: guarda il DEBITO!',
+        account: '14.01 Debiti v/fornitori (si azzera! −€ 1.040,00)',
+        clue: 'Attenzione: il nostro debito verso il fornitore DIMINUISCE a zero!',
+        ans: 'VFA',
+        why: 'Diminuisce un debito (−Debiti = buona notizia finanziaria!) → Variazione Finanziaria Attiva (VFA) in DARE.'
+      },
+      {
+        lvl: 2, lvlName: 'Livello 2 · IVA & Pagamenti', icon: '💸',
+        title: 'Il Tour Operator ci paga il bonifico: guarda il CREDITO che si chiude!',
+        account: '05.01 Crediti v/clienti (si chiude! −€ 2.200,00)',
+        clue: 'Poiché ha pagato, il nostro credito verso di lui si estingue.',
+        ans: 'VFP',
+        why: 'Diminuisce un credito (−Crediti) → Variazione Finanziaria Passiva (VFP) in AVERE (mentre Banca è VFA in Dare).'
+      },
+      {
+        lvl: 2, lvlName: 'Livello 2 · IVA & Pagamenti', icon: '🌐',
+        title: 'Arriva la fattura mensile di Booking.com per le commissioni sulle prenotazioni',
+        account: '20.11 Provvigioni OTA / Agenzie di viaggio',
+        clue: 'Paghiamo un servizio commerciale al portale per averci portato ospiti.',
+        ans: 'VEN',
+        why: 'Le provvigioni OTA sono un COSTO per servizi → Variazione Economica Negativa (VEN) in DARE.'
+      },
+      {
+        lvl: 2, lvlName: 'Livello 2 · IVA & Pagamenti', icon: '🧖‍♀️',
+        title: 'Una coppia prenota il percorso benessere + massaggio nella nostra Spa',
+        account: '30.11 Ricavi centro benessere e Spa',
+        clue: 'L’area wellness genera un ricavo accessorio (soggetto a IVA 22%).',
+        ans: 'VEP',
+        why: 'È un RICAVO per servizi Spa → Variazione Economica Positiva (VEP) in AVERE.'
+      },
+
+      // LIVELLO 3: BOSS ALBERGHIERO (6 carte)
+      {
+        lvl: 3, lvlName: 'Livello 3 · Boss Alberghiero 🔥', icon: '🏰',
+        title: 'TRAPPOLE ART. 15! Addebiti in fattura € 24 di Imposta di soggiorno al cliente',
+        account: '14.13 Debiti v/Comune per imposta di soggiorno',
+        clue: 'Occhio: quei € 24 NON sono un guadagno dell’hotel, appartengono al Comune!',
+        ans: 'VFP',
+        why: 'Esatto! Non è un ricavo (VEP), ma un DEBITO verso il Comune (Art. 15 escluso IVA) → VFP in AVERE!'
+      },
+      {
+        lvl: 3, lvlName: 'Livello 3 · Boss Alberghiero 🔥', icon: '📤',
+        title: 'A fine mese versi al Comune l’imposta di soggiorno raccolta: guarda 14.13!',
+        account: '14.13 Debiti v/Comune (si estingue! −€ 240,00)',
+        clue: 'Il debito verso il Comune sparisce perché lo stai pagando.',
+        ans: 'VFA',
+        why: 'Si estingue il debito verso il Comune (−Debiti) → Variazione Finanziaria Attiva (VFA) in DARE!'
+      },
+      {
+        lvl: 3, lvlName: 'Livello 3 · Boss Alberghiero 🔥', icon: '🎟️',
+        title: 'Check-out con ACCONTO già pagato a novembre: storniamo il conto acconti!',
+        account: '14.04 Clienti c/acconti (si chiude in DARE!)',
+        clue: 'Prima avevamo un debito/obbligo verso il cliente; ora gli abbiamo dato la camera.',
+        ans: 'VFA',
+        why: 'Lo storno di 14.04 chiude il debito per l’acconto ricevuto (−Debiti) → Variazione Finanziaria Attiva (VFA) in DARE!'
+      },
+      {
+        lvl: 3, lvlName: 'Livello 3 · Boss Alberghiero 🔥', icon: '🛋️',
+        title: 'Acquistiamo 10 nuovi letti e scrivanie per rinnovare le camere Superior',
+        account: '01.12 Mobili e arredi (Costo pluriennale)',
+        clue: 'È un costo che darà utilità all’albergo per tanti anni (immobilizzazione).',
+        ans: 'VEN',
+        why: 'Anche i costi pluriennali (beni strumentali) sono Variazioni Economiche Negative (VEN) in DARE!'
+      },
+      {
+        lvl: 3, lvlName: 'Livello 3 · Boss Alberghiero 🔥', icon: '📊',
+        title: 'Liquidazione IVA di fine mese: chiudiamo a zero il mastrino IVA ns/debito!',
+        account: '16.02 IVA ns/debito (chiuso in DARE)',
+        clue: 'Stiamo girando il saldo al conto Erario c/IVA, quindi 16.02 si azzera.',
+        ans: 'VFA',
+        why: 'Chiudendo 16.02 in DARE si estingue quel debito parziale → VFA in DARE (poi confluisce in 16.03 Erario c/IVA)!'
+      },
+      {
+        lvl: 3, lvlName: 'Livello 3 · Boss Alberghiero 🔥', icon: '💶',
+        title: 'Paghiamo con addebito automatico in banca la bolletta telefonica e Wi-Fi',
+        account: '06.01 Banca X c/c (−€ 122,00)',
+        clue: 'Escono soldi dal conto corrente bancario dell’albergo.',
+        ans: 'VFP',
+        why: 'Diminuisce il denaro sul conto corrente (−Banca) → Variazione Finanziaria Passiva (VFP) in AVERE!'
+      }
+    ];
+
+    // =========================================================================
+    // STEP 3: 4 SCRITTURE COMPLETE DI ALBERGO (PRASSI RIGOROSA REGISTRI IVA)
+    // =========================================================================
+    const BALANCE_CASES = [
+      {
+        id: 'c1',
+        title: 'Caso 1 · Fattura Acquisto Derrate km 0 (€ 500 + IVA 4% = € 520 · Registro IVA)',
+        note: 'Ricorda: ogni fattura con IVA passa SEMPRE prima da 14.01 Debiti v/fornitori!',
+        rows: [
+          { cod: '20.05', conto: 'Derrate alimentari c/acquisti', side: 'DARE', amt: '€ 500,00', ans: 'VEN' },
+          { cod: '16.01', conto: 'IVA ns/credito (4%)', side: 'DARE', amt: '€ 20,00', ans: 'VFA' },
+          { cod: '14.01', conto: 'Debiti v/fornitori', side: 'AVERE', amt: '€ 520,00', ans: 'VFP' }
+        ]
+      },
+      {
+        id: 'c2',
+        title: 'Caso 2 · Pagamento immediato del fornitore derrate con Bonifico (€ 520)',
+        note: 'Seconda scrittura subito dopo la fattura: chiudiamo il fornitore e facciamo uscire i soldi dalla banca!',
+        rows: [
+          { cod: '14.01', conto: 'Debiti v/fornitori (chiuso)', side: 'DARE', amt: '€ 520,00', ans: 'VFA' },
+          { cod: '06.01', conto: 'Banca X c/c', side: 'AVERE', amt: '€ 520,00', ans: 'VFP' }
+        ]
+      },
+      {
+        id: 'c3',
+        title: 'Caso 3 · Fattura Check-out Famiglia (Camera € 300 + IVA 10% € 30 + Art. 15 € 12 = € 342)',
+        note: 'Attenzione alla trappola dell’Imposta di soggiorno Art. 15!',
+        rows: [
+          { cod: '05.01', conto: 'Crediti v/clienti', side: 'DARE', amt: '€ 342,00', ans: 'VFA' },
+          { cod: '30.09', conto: 'Ricavi prestazioni alberghiere', side: 'AVERE', amt: '€ 300,00', ans: 'VEP' },
+          { cod: '16.02', conto: 'IVA ns/debito (10%)', side: 'AVERE', amt: '€ 30,00', ans: 'VFP' },
+          { cod: '14.13', conto: 'Debiti v/Comune (Art. 15)', side: 'AVERE', amt: '€ 12,00', ans: 'VFP' }
+        ]
+      },
+      {
+        id: 'c4',
+        title: 'Caso 4 · Incasso POS al Check-out della Famiglia (€ 342)',
+        note: 'Permutazione finanziaria pura: entra denaro in Banca e si chiude il credito verso il cliente!',
+        rows: [
+          { cod: '06.01', conto: 'Banca X c/c (POS)', side: 'DARE', amt: '€ 342,00', ans: 'VFA' },
+          { cod: '05.01', conto: 'Crediti v/clienti (chiuso)', side: 'AVERE', amt: '€ 342,00', ans: 'VFP' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATO GIOCO + WEB AUDIO API (ZERO FILE ESTERNI)
+    // =========================================================================
+    const game = {
+      deck: [],
+      idx: 0,
+      arcadeScore: 0,
+      balanceScore: 0,
+      correctCount: 0,
+      streak: 0,
+      maxStreak: 0,
+      answered: false,
+      finished: false,
+      startMs: 0,
+      elapsedSec: 0,
+      timerHandle: null,
+      zenMode: false,
+      soundOn: true,
+      solvedCases: new Set()
+    };
+
+    let audioCtx = null;
+    function beep(freq, dur, type = 'sine', gainVal = 0.08) {
+      if (!game.soundOn) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+    function playWin() { beep(587, 0.11); setTimeout(() => beep(880, 0.18), 90); }
+    function playErr() { beep(220, 0.22, 'triangle', 0.09); }
+
+    function toggleSound() {
+      game.soundOn = !game.soundOn;
+      document.getElementById('btn-sound').textContent = game.soundOn ? '🔊 Suoni ON' : '🔇 Suoni OFF';
+    }
+    function toggleDsa() {
+      document.body.classList.toggle('dsa-mode');
+      document.getElementById('btn-dsa').textContent = document.body.classList.contains('dsa-mode') ? '👁️ DSA ON' : '👁️ Modalità DSA';
+    }
+    function toggleZenMode() {
+      game.zenMode = document.getElementById('chk-zen').checked;
+      document.getElementById('ev-timer').textContent = game.zenMode ? '🧘 Calma' : `⏱️ ${game.elapsedSec}s`;
+    }
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'it-IT'; u.rate = 0.96;
+      window.speechSynthesis.speak(u);
+    }
+    function speakGuide() {
+      speak('Trucco delle due domande per la Partita Doppia in albergo. Prima domanda: il conto parla di soldi, crediti, debiti o IVA? Allora è una variazione finanziaria: V F A in Dare se entrano soldi, aumentano i crediti o calano i debiti; V F P in Avere se escono soldi, aumentano i debiti o calano i crediti. Seconda domanda: è un costo o un ricavo? Allora è una variazione economica: V E N in Dare per i costi, V E P in Avere per i ricavi. Attenzione: l imposta di soggiorno articolo 15 non è un ricavo, ma un debito verso il Comune!');
+    }
+    function speakCurrentCard() {
+      const c = game.deck[game.idx];
+      if (c) speak(`${c.title}. Conto da classificare: ${c.account}. ${c.clue}`);
+    }
+
+    function switchTab(name) {
+      ['bussola', 'arcade', 'coppie', 'podio'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
+        document.getElementById('tab-' + t).classList.toggle('active', t === name);
+      });
+      if (name === 'arcade' && !game.deck.length) startArcade();
+      if (name === 'coppie') renderBalanceCases();
+      if (name === 'podio') loadLeaderboard();
+    }
+
+    // Mescola dentro ciascun livello così la difficoltà resta progressiva 1 -> 2 -> 3
+    function buildDeck() {
+      const shuf = (arr) => arr.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      return [
+        ...shuf(CARDS.filter(c => c.lvl === 1)),
+        ...shuf(CARDS.filter(c => c.lvl === 2)),
+        ...shuf(CARDS.filter(c => c.lvl === 3))
+      ];
+    }
+
+    function startArcade() {
+      clearInterval(game.timerHandle);
+      game.deck = buildDeck();
+      game.idx = 0;
+      game.arcadeScore = 0;
+      game.correctCount = 0;
+      game.streak = 0;
+      game.maxStreak = 0;
+      game.answered = false;
+      game.finished = false;
+      game.startMs = Date.now();
+      game.elapsedSec = 0;
+      document.getElementById('arcade-play').classList.remove('hidden');
+      document.getElementById('arcade-end').classList.add('hidden');
+      game.timerHandle = setInterval(() => {
+        if (!game.finished && !game.zenMode) {
+          game.elapsedSec = Math.floor((Date.now() - game.startMs) / 1000);
+          document.getElementById('ev-timer').textContent = `⏱️ ${game.elapsedSec}s`;
+        }
+      }, 500);
+      renderCard();
+    }
+
+    function updateHud() {
+      const tot = game.deck.length || CARDS.length;
+      const done = game.finished ? tot : game.idx;
+      document.getElementById('hud-q').textContent = `Carta ${Math.min(game.idx + 1, tot)} / ${tot}`;
+      document.getElementById('hud-score').textContent = `⭐ ${game.arcadeScore + game.balanceScore} pt`;
+      document.getElementById('hud-streak').textContent = `🔥 Combo ×${game.streak}`;
+      const acc = done > 0 ? Math.round((game.correctCount / (game.answered ? game.idx + 1 : Math.max(1, game.idx))) * 100) : null;
+      document.getElementById('hud-acc').textContent = acc === null ? 'Precisione: —' : `Precisione: ${acc}%`;
+      document.getElementById('prog-fill').style.width = `${Math.round(((game.answered ? game.idx + 1 : game.idx) / tot) * 100)}%`;
+    }
+
+    function renderCard() {
+      const c = game.deck[game.idx];
+      game.answered = false;
+      document.getElementById('ev-lvl').textContent = c.lvlName;
+      document.getElementById('ev-icon').textContent = c.icon;
+      document.getElementById('ev-title').textContent = c.title;
+      document.getElementById('ev-account').textContent = c.account;
+      document.getElementById('ev-clue').textContent = c.clue;
+      ['VFA', 'VFP', 'VEN', 'VEP'].forEach(k => {
+        const b = document.getElementById('ans-' + k);
+        b.disabled = false;
+        b.classList.remove('ans-correct', 'ans-wrong');
+      });
+      document.getElementById('arcade-fb').classList.add('hidden');
+      document.getElementById('btn-next-card').classList.add('hidden');
+      updateHud();
+    }
+
+    function answerCard(choice) {
+      if (game.answered || game.finished) return;
+      game.answered = true;
+      const c = game.deck[game.idx];
+      const ok = choice === c.ans;
+      ['VFA', 'VFP', 'VEN', 'VEP'].forEach(k => {
+        const b = document.getElementById('ans-' + k);
+        b.disabled = true;
+        if (k === c.ans) b.classList.add('ans-correct');
+        else if (k === choice && !ok) b.classList.add('ans-wrong');
+      });
+      const fb = document.getElementById('arcade-fb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err');
+      if (ok) {
+        game.correctCount++;
+        game.streak++;
+        if (game.streak > game.maxStreak) game.maxStreak = game.streak;
+        const pts = 100 + Math.min(game.streak - 1, 5) * 20 + (c.lvl * 15);
+        game.arcadeScore += pts;
+        playWin();
+        fb.classList.add('fb-ok');
+        fb.innerHTML = `✅ <strong>ESATTO! +${pts} punti</strong> (Combo ×${game.streak}) — ${c.why}`;
+      } else {
+        game.streak = 0;
+        playErr();
+        fb.classList.add('fb-err');
+        fb.innerHTML = `❌ <strong>Era ${c.ans}!</strong> ${c.why}`;
+      }
+      const nextBtn = document.getElementById('btn-next-card');
+      nextBtn.textContent = game.idx < game.deck.length - 1 ? 'Prossima Carta →' : '🏁 Vedi Risultato Finale →';
+      nextBtn.classList.remove('hidden');
+      updateHud();
+    }
+
+    function nextCard() {
+      if (game.idx < game.deck.length - 1) {
+        game.idx++;
+        renderCard();
+      } else {
+        finishArcade();
+      }
+    }
+
+    function finishArcade() {
+      game.finished = true;
+      clearInterval(game.timerHandle);
+      game.elapsedSec = Math.max(1, Math.floor((Date.now() - game.startMs) / 1000));
+      updateHud();
+      document.getElementById('arcade-play').classList.add('hidden');
+      document.getElementById('arcade-end').classList.remove('hidden');
+      const pct = Math.round((game.correctCount / game.deck.length) * 100);
+      const medal = pct >= 90 ? '🥇 Direttore d’Albergo Contabile!' : pct >= 75 ? '🥈 Capo Ricevimento Esperto!' : '🥉 Ottimo Allenamento — Riprova per l’Oro!';
+      document.getElementById('end-summary').innerHTML = `
+        <div style="font-size:18px;font-weight:900;color:#0f766e;margin-bottom:6px;">${medal}</div>
+        Carte corrette: <strong>${game.correctCount} / ${game.deck.length} (${pct}%)</strong> ·
+        Punteggio Arcade: <strong>${game.arcadeScore} pt</strong> ·
+        Bonus Bilancia: <strong>+${game.balanceScore} pt</strong> ·
+        Max Combo: <strong>🔥 ×${game.maxStreak}</strong> ·
+        Tempo: <strong>${game.elapsedSec}s</strong>
+      `;
+    }
+
+    // Scorciatoie tastiera 1-4 + Invio
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('view-arcade').classList.contains('hidden')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      const map = { '1': 'VFA', '2': 'VFP', '3': 'VEN', '4': 'VEP' };
+      if (map[e.key] && !game.answered && !game.finished) answerCard(map[e.key]);
+      else if (e.key === 'Enter' && game.answered && !game.finished) nextCard();
+    });
+
+    // =========================================================================
+    // STEP 3: BILANCIA DARE / AVERE (4 CASI)
+    // =========================================================================
+    function renderBalanceCases() {
+      document.getElementById('coppie-badge').textContent = `${game.solvedCases.size} / ${BALANCE_CASES.length} Casi risolti (+${game.balanceScore} pt)`;
+      document.getElementById('coppie-list').innerHTML = BALANCE_CASES.map((cs, ci) => {
+        const done = game.solvedCases.has(cs.id);
+        return `
+          <div class="card stack" style="gap:10px;border-color:${done ? '#22c55e' : 'var(--border)'};background:${done ? '#f0fdf4' : 'var(--surface)'};">
+            <div class="row-between">
+              <strong style="font-size:15px;">${done ? '✅ ' : ''}${cs.title}</strong>
+              <span style="font-size:12px;color:var(--muted);">${cs.note}</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="tbl">
+                <thead>
+                  <tr><th>Codice</th><th>Conto</th><th>Sezione</th><th class="num">Importo</th><th>Scegli Variazione</th></tr>
+                </thead>
+                <tbody>
+                  ${cs.rows.map((r, ri) => `
+                    <tr>
+                      <td class="mono" style="font-weight:800;">${r.cod}</td>
+                      <td><strong>${r.conto}</strong></td>
+                      <td><span class="mono" style="font-weight:800;color:${r.side === 'DARE' ? '#15803d' : '#1d4ed8'};">${r.side}</span></td>
+                      <td class="num mono">${r.amt}</td>
+                      <td>
+                        <select id="sel-${cs.id}-${ri}" class="select-var" ${done ? 'disabled' : ''}>
+                          <option value="">— Scegli —</option>
+                          <option value="VFA" ${done && r.ans === 'VFA' ? 'selected' : ''}>🟢 VFA (Fin. Attiva · Dare)</option>
+                          <option value="VFP" ${done && r.ans === 'VFP' ? 'selected' : ''}>🔵 VFP (Fin. Passiva · Avere)</option>
+                          <option value="VEN" ${done && r.ans === 'VEN' ? 'selected' : ''}>🔴 VEN (Econ. Negativa · Dare)</option>
+                          <option value="VEP" ${done && r.ans === 'VEP' ? 'selected' : ''}>🟡 VEP (Econ. Positiva · Avere)</option>
+                        </select>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="row-between">
+              <button type="button" class="btn btn-teal btn-sm" onclick="verifyBalanceCase('${cs.id}')" ${done ? 'disabled' : ''}>
+                ${done ? '✅ Caso superato (+100 pt)' : '⚖️ Verifica Variazioni Caso ' + (ci + 1)}
+              </button>
+              <div id="fb-${cs.id}" class="fb hidden" style="padding:6px 12px;font-size:13px;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function verifyBalanceCase(id) {
+      const cs = BALANCE_CASES.find(c => c.id === id);
+      if (!cs) return;
+      const fb = document.getElementById('fb-' + id);
+      const wrong = [];
+      cs.rows.forEach((r, ri) => {
+        const val = document.getElementById(`sel-${id}-${ri}`)?.value;
+        if (val !== r.ans) wrong.push(`${r.cod} ${r.conto}`);
+      });
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err');
+      if (wrong.length) {
+        playErr();
+        fb.classList.add('fb-err');
+        fb.textContent = `❌ Ricontrolla: ${wrong.join(' · ')} (ricorda: VFA/VEN vanno sempre in DARE, VFP/VEP in AVERE!)`;
+        return;
+      }
+      if (!game.solvedCases.has(id)) {
+        game.solvedCases.add(id);
+        game.balanceScore += 100;
+      }
+      playWin();
+      renderBalanceCases();
+      updateHud();
+    }
+
+    // =========================================================================
+    // CLOUD SYNC & PODIO LIVE CLASSE (/api/pms)
+    // =========================================================================
+    function getIdentity() {
+      const cls = (document.getElementById('inp-cls').value || '').trim().toUpperCase();
+      const stud = (document.getElementById('inp-stud').value || '').trim().toUpperCase();
+      return { cls, stud };
+    }
+
+    async function submitScoreToCloud() {
+      const { cls, stud } = getIdentity();
+      const fbEls = ['end-cloud-fb', 'coppie-cloud-fb', 'podio-fb'].map(id => document.getElementById(id));
+      const setFb = (clsName, msg) => fbEls.forEach(el => {
+        if (!el) return;
+        el.classList.remove('hidden', 'fb-ok', 'fb-err', 'fb-info');
+        el.classList.add(clsName);
+        el.textContent = msg;
+      });
+      if (!cls || !stud) {
+        setFb('fb-err', '⚠️ Inserisci prima Codice Classe (es. 3ATUR) e Codice Studente anonimo (es. 3A-07) in alto!');
+        return;
+      }
+      const totPts = game.arcadeScore + game.balanceScore;
+      setFb('fb-info', '⏳ Salvataggio punteggio sul Podio Live Classe...');
+      try {
+        const res = await fetch('/api/pms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'variazioni_hotel_submit',
+            codice_classe: cls,
+            codice_studente: stud,
+            punti_totali: totPts,
+            punti_arcade: game.arcadeScore,
+            punti_bilancia: game.balanceScore,
+            carte_ok: game.correctCount,
+            carte_tot: CARDS.length,
+            bilancia_ok: game.solvedCases.size,
+            max_combo: game.maxStreak,
+            tempo_sec: game.elapsedSec || 0
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Errore ' + res.status);
+        setFb('fb-ok', `🏆 Punteggio salvato sul Podio Live (${stud} · ${cls}): ${totPts} punti! (${game.correctCount}/${CARDS.length} carte · ${game.solvedCases.size}/4 casi Bilancia)`);
+        loadLeaderboard();
+      } catch (err) {
+        setFb('fb-err', '❌ Errore salvataggio cloud: ' + (err.message || 'riprova tra poco.'));
+      }
+    }
+
+    async function loadLeaderboard() {
+      const { cls } = getIdentity();
+      const targetCls = cls || '3ATUR';
+      document.getElementById('podio-cls-lbl').textContent = targetCls;
+      const tbody = document.getElementById('podio-tbody');
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);">⏳ Caricamento classifica live...</td></tr>';
+      try {
+        const res = await fetch('/api/pms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'variazioni_hotel_leaderboard', codice_classe: targetCls })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Errore ' + res.status);
+        const rows = data.rows || [];
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Nessun punteggio ancora registrato per la classe <strong>${targetCls}</strong>. Gioca a Reception Rush e sali per primo sul podio!</td></tr>`;
+          return;
+        }
+        const medals = ['🥇', '🥈', '🥉'];
+        tbody.innerHTML = rows.map((r, i) => `
+          <tr style="${i < 3 ? 'background:#fffbeb;font-weight:700;' : ''}">
+            <td>${medals[i] || (i + 1) + '°'}</td>
+            <td class="mono"><strong>${r.studente}</strong></td>
+            <td class="num mono" style="color:#0f766e;font-weight:900;">${r.punti} pt</td>
+            <td class="num">${r.carte_ok}/${r.carte_tot}</td>
+            <td class="num">${r.bilancia_ok}/4</td>
+            <td class="num">🔥 ×${r.max_combo}</td>
+            <td class="num mono">${r.tempo_sec}s</td>
+            <td style="font-size:12px;color:var(--muted);">${r.ora}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#b91c1c;">Errore caricamento podio: ${err.message || 'riprova'}</td></tr>`;
+      }
+    }
+
+    // Ripristina classe/studente dalla sessione PMS se già salvata in localStorage
+    (function hydrateFromPms() {
+      try {
+        const savedCls = localStorage.getItem('hotelscuola_classe') || localStorage.getItem('pms_classe');
+        const savedStud = localStorage.getItem('hotelscuola_studente') || localStorage.getItem('pms_studente');
+        if (savedCls) document.getElementById('inp-cls').value = savedCls.toUpperCase();
+        if (savedStud) document.getElementById('inp-stud').value = savedStud.toUpperCase();
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
